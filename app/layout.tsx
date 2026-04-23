@@ -1,0 +1,92 @@
+import type React from "react"
+import type { Metadata, Viewport } from "next"
+import { Inter } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
+import Script from "next/script"
+import "./globals.css"
+
+const inter = Inter({ subsets: ["latin"], display: "swap" })
+
+export const metadata: Metadata = {
+  title: "Fake Document Generator - Create ID Cards, Passports & Bank Statements | Verif Tools",
+  description: "Verif Tools is a service for creating high-quality photos of ID documents. You can create passports, ID cards, driver's licenses, bills, and bank statements of different countries in just 2 minutes.",
+  keywords: "verif tools, fake passport generator, ID card creator, driver license template, bank statement maker, utility bill generator",
+  authors: [{ name: "Verif Tools" }],
+  creator: "Verif Tools Team",
+  publisher: "Verif Tools",
+  robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  alternates: {
+    canonical: "https://veriftools.ch/",
+    languages: {
+      "x-default": "https://veriftools.ch/",
+      en: "https://veriftools.ch/en/",
+      pt: "https://veriftools.ch/pt/",
+      ru: "https://veriftools.ch/ru/",
+      es: "https://veriftools.ch/es/",
+      fr: "https://veriftools.ch/fr/",
+      de: "https://veriftools.ch/de/",
+    },
+  },
+  openGraph: {
+    type: "website",
+    title: "Fake Document Generator - Create ID Cards, Passports & Bank Statements",
+    description: "Verif Tools is a service for creating high-quality photos of ID documents. You can create passports, ID cards, driver's licenses, bills, and bank statements of different countries in just 2 minutes.",
+    url: "https://veriftools.ch/",
+    siteName: "Verif Tools",
+    images: [{
+      url: "https://veriftools.ch/img/og_preview.jpg",
+      width: 1200,
+      height: 630,
+      alt: "Verif Tools - Professional fake document generator interface",
+    }],
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fake Document Generator - Verif Tools",
+    description: "Verif Tools is a service for creating high-quality photos of ID documents. You can create passports, ID cards, driver's licenses, bills, and bank statements of different countries in just 2 minutes.",
+    images: ["https://veriftools.ch/img/og_preview.jpg"],
+    site: "@veriftools",
+    creator: "@veriftools",
+  },
+    generator: 'v0.app'
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#ffffff",
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <html lang="pt" dir="ltr">
+      <head>
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
+      <body className={inter.className} itemScope itemType="http://schema.org/WebPage">
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-WVPKPK97SQ');
+          `}
+        </Script>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-WVPKPK97SQ"
+          strategy="afterInteractive"
+        />
+        {children}
+        <Analytics />
+      </body>
+    </html>
+  )
+}
