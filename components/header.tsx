@@ -2,9 +2,7 @@
 
 import { useState } from "react"
 import { ShoppingCart } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { LanguageDropdown } from "./language-dropdown"
-import { Logo } from "./logo"
 import { LoginModal } from "./login-modal"
 
 export function Header() {
@@ -30,21 +28,21 @@ export function Header() {
         <div className="header-content">
           {isLoggedIn ? (
             <>
-              <div className="relative">
-                <ShoppingCart className="h-6 w-6 text-brand-orange" />
+              <a className="header-content__cart" href="/cart">
+                <div className="header-content__cart-icon">
+                  <ShoppingCart className="h-6 w-6" style={{ color: "var(--orange)" }} />
+                </div>
                 {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand-orange text-xs text-white">
-                    {cartCount}
-                  </span>
+                  <div className="header-content__cart-items">{cartCount}</div>
                 )}
-              </div>
-              <span className="text-sm text-gray-700">{userEmail}</span>
+              </a>
+              <span className="header-content__email">{userEmail}</span>
               <button
                 type="button"
                 className="button grey"
                 onClick={() => setIsLoggedIn(false)}
               >
-                Terminar sessão
+                Log out
               </button>
             </>
           ) : (
@@ -54,14 +52,14 @@ export function Header() {
                 className="button grey"
                 onClick={handleSignup}
               >
-                Inscrever-se
+                Sign up
               </button>
               <button
                 type="button"
                 className="button green"
                 onClick={handleLogin}
               >
-                Iniciar sessão
+                Log in
               </button>
             </>
           )}
@@ -69,8 +67,8 @@ export function Header() {
         </div>
       </header>
 
-      <LoginModal 
-        isOpen={isLoginModalOpen} 
+      <LoginModal
+        isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
         mode={loginMode}
       />
