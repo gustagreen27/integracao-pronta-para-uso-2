@@ -64,23 +64,26 @@ export function MenuItemComponent({ item, level }: MenuItemProps) {
             </svg>
           </div>
         </div>
-      ) : level === 3 ? (
-        <Link href={buildPath(item)} className="generator-menu__type-button">
+      ) : level >= 3 ? (
+        <Link href={buildPath(item)} className="generator-menu__type-button" itemProp="url">
           <div className="generator-menu__type-icon">
             <div className="generator-menu__icon" style={{ backgroundImage: `url('${item.icon}')` }}></div>
           </div>
-          <div className="generator-menu__type-content">
-            <h3 itemProp="name">{item.name}</h3>
+          <div className="generator-menu__type-content" itemProp="name">
+            <h4>{item.name}</h4>
           </div>
         </Link>
       ) : (
-        <div className="generator-menu__type-button" style={{ opacity: 0.5, cursor: "not-allowed" }}>
+        <div className="generator-menu__type-button">
           <div className="generator-menu__type-icon">
             <div className="generator-menu__icon" style={{ backgroundImage: `url('${item.icon}')` }}></div>
           </div>
-          <div className="generator-menu__type-content">
-            <h3 itemProp="name">{item.name}</h3>
-            <span style={{ fontSize: "0.75rem", color: "#999" }}>(Em breve)</span>
+          <div className="generator-menu__type-content" itemProp="name">
+            <h3>{item.name}</h3>
+            <div
+              className="generator-menu__icon arrow"
+              style={{ backgroundImage: "url(/img/svg/arrow.svg)" }}
+            />
           </div>
         </div>
       )}

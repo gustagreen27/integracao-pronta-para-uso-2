@@ -1,23 +1,24 @@
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { MainContent } from "@/components/main-content"
-import { Logo } from "@/components/logo"
 
 export default function Home() {
   return (
-    <div className="page-wrapper">
+    <div className="default" dir="ltr">
       <Header />
-      <div className="page-container">
-        <div className="page-sidebar">
-          <div className="logo-container">
-            <Logo />
-          </div>
-          <Sidebar />
-        </div>
-        <div className="page-content">
+      <div
+        itemScope
+        itemType="https://schema.org/WebApplication"
+        className="web-app main-content"
+      >
+        <Sidebar />
+        <main>
           <MainContent />
-        </div>
+        </main>
       </div>
+      <footer itemScope itemType="https://schema.org/WPFooter">
+        {" "}Verif Tools © 2020 - <span itemProp="copyrightYear">2026</span>
+      </footer>
     </div>
   )
 }

@@ -1,200 +1,171 @@
-import { Card } from "@/components/ui/card"
+const newsItems = [
+  {
+    title: "Backgrounds for passports",
+    description: "Here you can see all the available backgrounds for creating passports. Choose the number of the background you like and use it when creating images.",
+    href: "/en/news/passport_backgrounds",
+  },
+  {
+    title: "Backgrounds for ID cards, Drivers's Licences and Residence Permits",
+    description: "Background №1\nBackground №2\nBackground №3\nBackground №4\nBackground №5\nBackground №6",
+    href: "/en/news/backgrounds",
+  },
+  {
+    title: "How to get proof of address without bills",
+    description: "Are you in need of proof of address for a specific purpose, but don't have any bills or official documents in your name?",
+    href: "/en/news/how-to-get-proof-of--address-without-bills",
+  },
+  {
+    title: "How to create document on Verif Tools?",
+    description: "So, this is a quick guide that will tell you how to use our service. First, let's look at how our service can be useful. Surely you often need photos of documents for your absolutely honest purpose.",
+    href: "/en/news/how-to-use-veriftools",
+  },
+  {
+    title: "How to top up balance on Verif Tools",
+    description: "Step 1: First of all, in order to top up your balance, you need to register or log in to our website. It's very easy – just login and password!",
+    href: "/en/news/balance",
+  },
+  {
+    title: "How to make signature?",
+    description: "Step 1: First of all, you need to draw a signature on paper. IMPORTANT: the sheet should be white, and the signature must be created in black pen.",
+    href: "/en/news/signature",
+  },
+  {
+    title: "How to print and make selfie?",
+    description: "A small tutorial on how to print document and create a selfie with a document using our service.",
+    href: "/en/news/how-to-make-selfie",
+  },
+  {
+    title: "Something went wrong! How can I solve this problem?",
+    description: "How do I get a photo without a watermark? How to use the site, you can find out in this article.",
+    href: "/en/news/error-helper",
+  },
+  {
+    title: "How to remove the traces of Photoshop and clean the metadata?",
+    description: "To clean the EXIF on your photo generated on our website, we offer a recommendation from our team. This requires Facebook.",
+    href: "/en/news/how-to-clean-exif",
+  },
+  {
+    title: "How make money on Verif Tools? Referral program guide.",
+    description: "We released a long-awaited referral system. Now you can not only use our service to create high-quality images, but you can also earn money by promoting and advertising our site.",
+    href: "/en/news/referral-system-guide",
+  },
+  {
+    title: "AI Only ID documents bypass KYC verification",
+    description: 'Allegedly, a website named "Only" and "VerifTools" is purportedly churning out highly authentic-looking IDs through the use of artificial intelligence.',
+    href: "/en/news/only-ai",
+  },
+  {
+    title: "Only",
+    description: 'How to access the site? How to try this? A noteworthy development has emerged whereby a website is leveraging "neural networks" to fabricate counterfeit digital IDs.',
+    href: "/en/news/only",
+  },
+  {
+    title: "How to generate passport from any country. Verif Tools is Revolution in the KYC Landscape",
+    description: "In our increasingly digitized world, technological advancements have undeniably enhanced many aspects of our lives.",
+    href: "/en/news/how_to_generate__passport_from_any_country",
+  },
+  {
+    title: "US Driver's License generator. How to create Driver's License.",
+    description: "In today's digital world, where online identification and identity verification are becoming increasingly vital, hackers and fraudsters are finding new ways to bypass the system.",
+    href: "/en/news/us-drivers-licnese-generator",
+  },
+  {
+    title: "US passport generator. USA passport online",
+    description: "In today's era, where technology plays a pivotal role in our daily lives, a new, significantly serious threat to security and personal identification has emerged.",
+    href: "/en/news/us-passport-generator--usa-passport-online",
+  },
+  {
+    title: "IDGod ID",
+    description: "With the emergence of Verif Tools, creating high-quality documents has become even easier. Fast, reliable, efficient - that's how you can describe this innovative service.",
+    href: "/en/news/id-god--id",
+  },
+  {
+    title: "How to create a good ID. Document Creation Service in the Digital Age",
+    description: "Verif Tools is a revolutionary online service that offers advanced capabilities for generating high-quality images of various documents, including passports, with exceptional detail and accuracy.",
+    href: "/en/news/-id",
+  },
+  {
+    title: "Driving licence generator - make dl online - Verif Tools",
+    description: "At a time of constant digital innovation, digital realm often provides solutions to real-life challenges once thought insurmountable.",
+    href: "/en/news/driving-licence-generator",
+  },
+  {
+    title: "Mass document generation using Excel",
+    description: "We are pleased to introduce a new way to mass-generate documents using Excel. This is an easy way to use our API for mass document generation.",
+    href: "/en/news/exel-mass-generation",
+  },
+]
+
+const faqItems = [
+  { label: "How to create document on Verif Tools?", href: "/news/how-to-use-veriftools" },
+  { label: "Typical problems with generating images", href: "/news/error-helper" },
+  { label: "How to top up balance on Verif Tools?", href: "/news/balance" },
+  { label: "How to create signature?", href: "/news/signature" },
+  { label: "How to remove Photoshop traces from photos?", href: "/news/how-to-clean-exif" },
+  { label: "Referral program guide", href: "/news/referral-system-guide" },
+  { label: "How to print document and make selfie?", href: "/news/how-to-make-selfie/" },
+  { label: "Verif Tools API", href: "https://api.veriftools.com/api/schema/swagger-ui/" },
+  { label: "Other question? Write to support!", href: "https://t.me/veriftools_martin" },
+]
 
 export function MainContent() {
-  const newsItems = [
-    {
-      title: "Fundos para passaportes",
-      description:
-        "Aqui você pode ver todos os fundos disponíveis para criar passaportes. Escolha o número de fundos que você gosta e use-o ao criar imagens.",
-      image: "/passport-backgrounds.jpg",
-    },
-    {
-      title: "Antecedentes para Cartões de Identidade, Carteiras de Habilitação e Autorizações de Residência",
-      description: "Contexto nº 1\nContexto nº 2\nContexto nº 3",
-      image: "/id-card-backgrounds.jpg",
-    },
-    {
-      title: "Como obter comprovante de endereço falso sem faturas",
-      description:
-        "Precisa de um comprovante de endereço para uma finalidade específica, mas não possui nenhuma conta ou documento of",
-      image: "/proof-of-address.png",
-    },
-    {
-      title: "Como criar um documento no Verif Tools?",
-      description:
-        "Então, este é um guia rápido que lhe dirá como usar nosso serviço. Primeiro, vamos ver como nosso serviço pode ser útil.",
-      image: "/document-creation-tutorial.jpg",
-    },
-    {
-      title: "Como recarregar o saldo no Verif Tools",
-      description:
-        "Passo 1: Primeiro, para recarregar seu saldo, você precisa se registrar ou fazer login em nosso site. É muito fácil – basta fazer login e inserir sua senha!",
-      image: "/payment-balance-recharge.jpg",
-    },
-    {
-      title: "Como fazer assinatura?",
-      description:
-        "Passo 1: Primeiro de tudo, você precisa desenhar uma assinatura no papel. IMPORTANTE: a folha deve ser branca, e a assinatura deve ser criada em caneta preta.",
-      image: "/signature-creation.jpg",
-    },
-    {
-      title: "Como imprimir e fazer selfie?",
-      description:
-        "Um pequeno tutorial sobre como imprimir um documento e criar uma selfie com um documento usando nosso serviço.",
-      image: "/document-selfie-tutorial.jpg",
-    },
-    {
-      title: "Algo deu errado! Como posso resolver este problema?",
-      description:
-        "Como faço para obter uma foto sem marca d'água? Como usar o site, você pode descobrir neste artigo.",
-      image: "/troubleshooting-guide.jpg",
-    },
-    {
-      title: "Como remover os vestígios do Photoshop e limpar os metadados?",
-      description:
-        "Para limpar o EXIF na sua foto gerada em nosso site, oferecemos uma recomendação da nossa equipe. Isso requer o Facebook.",
-      image: "/exif-metadata-removal.jpg",
-    },
-    {
-      title: "Como ganhar dinheiro com o Verif Tools? Guia do programa de referência.",
-      description:
-        "Lançamos um sistema de indicação muito aguardado. Agora você não só pode usar nosso serviço para criar imagens de alta qualidade, como também pode ganhar dinheiro",
-      image: "/referral-program-money.jpg",
-    },
-    {
-      title: "Documentos de identificação falsos OnlyFake ignoram a verificação KYC",
-      description:
-        'Supostamente, um site chamado "OnlyFake" e "VerifTools" está supostamente produzindo identidades falsas com aparência altamente autêntica',
-      image: "/kyc-verification-bypass.jpg",
-    },
-    {
-      title: "OnlyFake",
-      description:
-        'Como acessar o site? Como experimentar? Um desenvolvimento notável surgiu em um site que está utilizando "redes neurais" para fabricar identidades digitais falsas',
-      image: "/onlyfake-neural-networks.jpg",
-    },
-    {
-      title: "Como gerar passaporte falso de qualquer país. Verif Tools é uma revolução no cenário KYC",
-      description:
-        "Em nosso mundo cada vez mais digitalizado, os avanços tecnológicos têm inegavelmente melhorado muitos aspectos de nossas vidas diárias.",
-      image: "/passport-generator-revolution.jpg",
-    },
-    {
-      title: "Gerador de carteira de motorista dos EUA. Como criar carteira de motorista falsa.",
-      description:
-        "No mundo digital de hoje, onde a identificação e a verificação de identidade online estão se tornando cada vez mais vitais",
-      image: "/usa-drivers-license-generator.jpg",
-    },
-    {
-      title: "Gerador de passaporte dos EUA. Passaporte falso dos EUA online",
-      description:
-        "Na era atual, em que a tecnologia desempenha um papel fundamental em nossas vidas diárias, surgiu uma nova e significativa ameaça à segurança",
-      image: "/usa-passport-generator.jpg",
-    },
-    {
-      title: "IDGod ID falso",
-      description:
-        "Com o surgimento do Verif Tools, criar documentos de alta qualidade se tornou ainda mais fácil. Rápido, confiável, eficiente",
-      image: "/idgod-fake-id.jpg",
-    },
-    {
-      title: "Como criar uma boa identidade falsa. Serviço de criação de documentos na era digital",
-      description:
-        "O Verif Tools é um serviço online revolucionário que oferece recursos avançados para gerar imagens de alta qualidade de diversos documentos",
-      image: "/placeholder.svg?height=200&width=300",
-    },
-    {
-      title: "Gerador de carteira de motorista - crie dl falso online - Verif Tools",
-      description:
-        "Em uma era de constante inovação digital, o mundo digital frequentemente oferece soluções para desafios da vida real",
-      image: "/placeholder.svg?height=200&width=300",
-    },
-    {
-      title: "Geração de documentos em massa usando Excel",
-      description:
-        "Temos o prazer de apresentar uma nova maneira de gerar documentos em massa usando o Excel. Esta é uma maneira fácil de usar nossa API",
-      image: "/placeholder.svg?height=200&width=300",
-    },
-  ]
-
-  const faqItems = [
-    "Como criar um documento no Verif Tools?",
-    "Problemas típicos na geração de imagens",
-    "Como recarregar o saldo da Verif Tools?",
-    "Como criar uma assinatura?",
-    "Como remover os vestígios do Photoshop das fotografias?",
-    "Guia do programa de referência",
-    "Como imprimir um documento e tirar uma selfie?",
-    "Verif Tools API",
-    "Outra questão? Escreva para o apoio!",
-  ]
-
   return (
-    <main className="flex-1 p-8 bg-white">
-      <section className="mb-12">
-        <h2 className="mb-4 text-2xl font-bold text-brand-orange">O que é a Verif Tools?</h2>
-        <p className="text-gray-700 leading-relaxed mb-4">
-          Verif Tools é um serviço para criar fotografias de alta qualidade de documentos de identificação.
+    <div className="home">
+      <div className="home-block">
+        <h1 className="homepage_title">What is Verif Tools?</h1>
+        <p>Verif Tools is a service for creating high-quality photos of ID documents.</p>
+        <p>
+          You can create passports, ID cards, driver&apos;s licenses, bills, and bank statements of different
+          countries in just 2 minutes.
         </p>
-        <p className="text-gray-700 leading-relaxed mb-4">
-          Pode criar passaportes, cartões de identificação, cartas de condução, facturas e extractos bancários de
-          diferentes países em apenas 2 minutos.
+        <br />
+        <p>
+          Legal usage of the service is your responsibility. By using the service, you must be aware of the local,
+          state and federal laws in your jurisdiction and take sole responsibility for your actions.
         </p>
-        <p className="text-gray-700 leading-relaxed text-sm italic">
-          A utilização legal do serviço é da responsabilidade do utilizador. Ao utilizar o serviço, o utilizador deve
-          ter conhecimento das leis locais, estatais e federais da sua jurisdição e assumir a responsabilidade exclusiva
-          pelas suas acções.
+      </div>
+
+      <section className="home-block">
+        <h2 className="homepage_title">Contact Us</h2>
+        <p>
+          Need help? Write to{" "}
+          <a href="https://t.me/veriftools_martin/">support.</a>{" "}
+          Join our{" "}
+          <a href="https://t.me/veriftools_updates">Telegram channel</a>.{" "}
+          There is always the latest information and news. In addition, we often hold draws! Subscribe!{" "}
         </p>
       </section>
 
-      <section className="mb-12">
-        <h2 className="mb-4 text-2xl font-bold text-gray-900">Contactar-nos</h2>
-        <p className="text-gray-700 mb-4">
-          Precisa de ajuda? Escreva para{" "}
-          <a href="#" className="text-brand-orange hover:underline">
-            apoio
-          </a>
-          . Junte-se a nós{" "}
-          <a href="#" className="text-brand-orange hover:underline">
-            Canal Telegram
-          </a>
-          . Há sempre as últimas informações e notícias. Para além disso, realizamos frequentemente sorteios!
-          Subscrever!
-        </p>
-      </section>
-
-      <section className="mb-12">
-        <h2 className="mb-4 text-2xl font-bold text-gray-900">F.A.Q.</h2>
-        <ul className="space-y-2">
-          {faqItems.map((item, index) => (
-            <li key={index} className="flex items-start gap-2">
-              <span className="text-brand-orange">•</span>
-              <a href="#" className="text-brand-orange hover:underline">
-                {item}
+      <section className="home-block faq">
+        <h2 className="homepage_title">F.A.Q.</h2>
+        <ul>
+          {faqItems.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} style={{ color: "#ff8200" }}>
+                {item.label}
               </a>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mb-12">
-        <h2 className="mb-6 text-2xl font-bold text-brand-orange">As nossas notícias</h2>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {newsItems.map((item, index) => (
-            <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
-              <img src={item.image || "/placeholder.svg"} alt={item.title} className="w-full h-48 object-cover" />
-              <div className="p-4">
-                <h3 className="mb-2 font-semibold text-gray-900 line-clamp-2">{item.title}</h3>
-                <p className="text-sm text-gray-600 line-clamp-3">{item.description}</p>
+      <section className="home-block">
+        <h2 className="homepage_title">Our News</h2>
+        <div className="home-news">
+          {newsItems.map((item) => (
+            <article key={item.href} className="article-card">
+              <header>
+                <h3 className="article-card__title">
+                  <a href={item.href}>{item.title}</a>
+                </h3>
+              </header>
+              <div className="article-card__description">
+                <p>{item.description}</p>
               </div>
-            </Card>
+            </article>
           ))}
         </div>
       </section>
-
-      <footer className="border-t border-gray-200 pt-6 text-center text-sm text-gray-500">
-        Verif Tools © 2020 - 2025
-      </footer>
-    </main>
+    </div>
   )
 }
