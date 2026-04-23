@@ -8,6 +8,7 @@ import { Logo } from "./logo"
 
 export function Sidebar() {
   const [query, setQuery] = useState("")
+  const [showGenerators, setShowGenerators] = useState(true)
 
   return (
     <header className="ltr left-menu">
@@ -49,7 +50,15 @@ export function Sidebar() {
           />
         </div>
 
-        <div className="generator-menu__wrapper">
+        <button
+          type="button"
+          className="button green generator-menu__show"
+          onClick={() => setShowGenerators(!showGenerators)}
+        >
+          {showGenerators ? "Hide generators" : "Show generators"}
+        </button>
+
+        <div className={`generator-menu__wrapper${showGenerators ? "" : " collapsed"}`}>
           <ul
             itemScope
             itemType="https://schema.org/ItemList"

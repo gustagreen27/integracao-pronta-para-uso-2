@@ -374,8 +374,13 @@
   transition: transform 0.2s;
 }
 
-.generator-menu__type.active > .generator-menu__type-button .arrow {
+.generator-menu__type.active > .generator-menu__type-button .arrow,
+.generator-menu__type-button.active .arrow {
   transform: rotate(180deg);
+}
+
+.generator-menu__type-wrapper.active {
+  display: block;
 }
 
 .generator-menu__type-wrapper {
