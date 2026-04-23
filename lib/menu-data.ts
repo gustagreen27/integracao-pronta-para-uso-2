@@ -8,54 +8,54 @@ export interface MenuItem {
 export const menuData: MenuItem[] = [
   {
     id: "countries",
-    name: "Países",
+    name: "Countries",
     icon: "https://backend.com.de/media/category1/icons/earth.webp",
     children: [
       {
         id: "usa",
-        name: "cervo",
+        name: "United States",
         icon: "https://backend.com.de/media/category2/icons/united-states_yMmgrFI.png",
         children: [
           {
             id: "usa-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "usa-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
           {
             id: "usa-id-card",
-            name: "Cartão de identificação",
+            name: "ID card",
             icon: "https://backend.com.de/media/category3/icons/id-card.png",
           },
           {
             id: "usa-ssn",
-            name: "Cartão de Segurança Social",
+            name: "Social Security Card",
             icon: "https://backend.com.de/media/category3/icons/ssn.png",
           },
         ],
       },
       {
         id: "uk",
-        name: "Reino Unido",
+        name: "United Kingdom",
         icon: "https://backend.com.de/media/category2/icons/united-kingdom.png",
         children: [
           {
             id: "uk-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "uk-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
           {
             id: "uk-id-card",
-            name: "Cartão de identificação",
+            name: "ID card",
             icon: "https://backend.com.de/media/category3/icons/id-card.png",
           },
         ],
@@ -72,68 +72,68 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "france",
-        name: "França",
+        name: "France",
         icon: "https://backend.com.de/media/category2/icons/france.png",
         children: [
           {
             id: "france-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "france-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
           {
             id: "france-id-card",
-            name: "Cartão de identificação",
+            name: "ID card",
             icon: "https://backend.com.de/media/category3/icons/id-card.png",
           },
         ],
       },
       {
         id: "canada",
-        name: "Canadá",
+        name: "Canada",
         icon: "https://backend.com.de/media/category2/icons/canada.png",
         children: [
           {
             id: "canada-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "canada-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
         ],
       },
       {
         id: "armenia",
-        name: "Armênia",
+        name: "Armenia",
         icon: "https://backend.com.de/media/category2/icons/armenia.png",
       },
       {
         id: "australia",
-        name: "Austrália",
+        name: "Australia",
         icon: "https://backend.com.de/media/category2/icons/australia.png",
         children: [
           {
             id: "australia-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "australia-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
         ],
       },
       {
         id: "austria",
-        name: "Áustria",
+        name: "Austria",
         icon: "https://backend.com.de/media/category2/icons/austria.png",
       },
       {
@@ -143,27 +143,27 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "belarus",
-        name: "Bielorrússia",
+        name: "Belarus",
         icon: "https://backend.com.de/media/category2/icons/belarus.png",
       },
       {
         id: "brazil",
-        name: "Brasil",
+        name: "Brazil",
         icon: "https://backend.com.de/media/category2/icons/brazil.png",
       },
       {
         id: "bulgaria",
-        name: "Bulgária",
+        name: "Bulgaria",
         icon: "https://backend.com.de/media/category2/icons/bulgaria.png",
       },
       {
         id: "belgium",
-        name: "Bélgica",
+        name: "Belgium",
         icon: "https://backend.com.de/media/category2/icons/belgium.png",
       },
       {
         id: "cameroon",
-        name: "Camarões",
+        name: "Cameroon",
         icon: "https://backend.com.de/media/category2/icons/cameroon.png",
       },
       {
@@ -173,94 +173,94 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "croatia",
-        name: "Croácia",
+        name: "Croatia",
         icon: "https://backend.com.de/media/category2/icons/croatia.png",
       },
       {
         id: "czech",
-        name: "tcheco",
+        name: "Czech",
         icon: "https://backend.com.de/media/category2/icons/czech.png",
       },
       {
         id: "cyprus",
-        name: "Chipre",
+        name: "Cyprus",
         icon: "https://backend.com.de/media/category2/icons/cyprus.png",
       },
       {
         id: "denmark",
-        name: "Dinamarca",
+        name: "Denmark",
         icon: "https://backend.com.de/media/category2/icons/denmark.png",
       },
       {
         id: "dominican",
-        name: "dominicano",
+        name: "Dominican",
         icon: "https://backend.com.de/media/category2/icons/dominican.png",
       },
       {
         id: "egypt",
-        name: "Egito",
+        name: "Egypt",
         icon: "https://backend.com.de/media/category2/icons/egypt.png",
       },
       {
         id: "estonia",
-        name: "Estônia",
+        name: "Estonia",
         icon: "https://backend.com.de/media/category2/icons/estonia.png",
       },
       {
         id: "finland",
-        name: "Finlândia",
+        name: "Finland",
         icon: "https://backend.com.de/media/category2/icons/finland.png",
       },
       {
         id: "georgia",
-        name: "Geórgia",
+        name: "Georgia",
         icon: "https://backend.com.de/media/category2/icons/georgia.png",
       },
       {
         id: "germany",
-        name: "Alemanha",
+        name: "Germany",
         icon: "https://backend.com.de/media/category2/icons/germany.png",
         children: [
           {
             id: "germany-drivers-license",
-            name: "Carteira de motorista",
+            name: "Driver's License",
             icon: "https://backend.com.de/media/category3/icons/license.png",
           },
           {
             id: "germany-passport",
-            name: "Passaporte",
+            name: "Passport",
             icon: "https://backend.com.de/media/category3/icons/passport.png",
           },
           {
             id: "germany-id-card",
-            name: "Cartão de identificação",
+            name: "ID card",
             icon: "https://backend.com.de/media/category3/icons/id-card.png",
           },
         ],
       },
       {
         id: "greece",
-        name: "Grécia",
+        name: "Greece",
         icon: "https://backend.com.de/media/category2/icons/greece.png",
       },
       {
         id: "hungary",
-        name: "Hungria",
+        name: "Hungary",
         icon: "https://backend.com.de/media/category2/icons/hungary.png",
       },
       {
         id: "india",
-        name: "Índia",
+        name: "India",
         icon: "https://backend.com.de/media/category2/icons/india.png",
       },
       {
         id: "indonesia",
-        name: "Indonésia",
+        name: "Indonesia",
         icon: "https://backend.com.de/media/category2/icons/indonesia.png",
       },
       {
         id: "ireland",
-        name: "Irlanda",
+        name: "Ireland",
         icon: "https://backend.com.de/media/category2/icons/ireland.png",
       },
       {
@@ -270,47 +270,47 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "italy",
-        name: "Itália",
+        name: "Italy",
         icon: "https://backend.com.de/media/category2/icons/italy.png",
       },
       {
         id: "ivory-coast",
-        name: "Costa do Marfim",
+        name: "Ivory Coast",
         icon: "https://backend.com.de/media/category2/icons/ivory-coast.png",
       },
       {
         id: "japan",
-        name: "Japão",
+        name: "Japan",
         icon: "https://backend.com.de/media/category2/icons/japan.png",
       },
       {
         id: "kazakhstan",
-        name: "Cazaquistão",
+        name: "Kazakhstan",
         icon: "https://backend.com.de/media/category2/icons/kazakhstan.png",
       },
       {
         id: "kenya",
-        name: "Quênia",
+        name: "Kenya",
         icon: "https://backend.com.de/media/category2/icons/kenya.png",
       },
       {
         id: "kyrgyzstan",
-        name: "Quirguistão",
+        name: "Kyrgyzstan",
         icon: "https://backend.com.de/media/category2/icons/kyrgyzstan.png",
       },
       {
         id: "latvia",
-        name: "Letônia",
+        name: "Latvia",
         icon: "https://backend.com.de/media/category2/icons/latvia.png",
       },
       {
         id: "lithuania",
-        name: "Lituânia",
+        name: "Lithuania",
         icon: "https://backend.com.de/media/category2/icons/lithuania.png",
       },
       {
         id: "malaysia",
-        name: "Malásia",
+        name: "Malaysia",
         icon: "https://backend.com.de/media/category2/icons/malaysia.png",
       },
       {
@@ -320,32 +320,32 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "mexico",
-        name: "México",
+        name: "Mexico",
         icon: "https://backend.com.de/media/category2/icons/mexico.png",
       },
       {
         id: "netherlands",
-        name: "Holanda",
+        name: "Netherlands",
         icon: "https://backend.com.de/media/category2/icons/netherlands.png",
       },
       {
         id: "new-zealand",
-        name: "Nova Zelândia",
+        name: "New Zealand",
         icon: "https://backend.com.de/media/category2/icons/new-zealand.png",
       },
       {
         id: "nigeria",
-        name: "Nigéria",
+        name: "Nigeria",
         icon: "https://backend.com.de/media/category2/icons/nigeria.png",
       },
       {
         id: "norway",
-        name: "Noruega",
+        name: "Norway",
         icon: "https://backend.com.de/media/category2/icons/norway.png",
       },
       {
         id: "north-macedonia",
-        name: "Macedônia do Norte",
+        name: "North Macedonia",
         icon: "https://backend.com.de/media/category2/icons/north-macedonia.png",
       },
       {
@@ -360,57 +360,57 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "poland",
-        name: "Polônia",
+        name: "Poland",
         icon: "https://backend.com.de/media/category2/icons/poland.png",
       },
       {
         id: "romania",
-        name: "Romênia",
+        name: "Romania",
         icon: "https://backend.com.de/media/category2/icons/romania.png",
       },
       {
         id: "serbia",
-        name: "Sérvia",
+        name: "Serbia",
         icon: "https://backend.com.de/media/category2/icons/serbia.png",
       },
       {
         id: "singapore",
-        name: "Cingapura",
+        name: "Singapore",
         icon: "https://backend.com.de/media/category2/icons/singapore.png",
       },
       {
         id: "slovakia",
-        name: "Eslováquia",
+        name: "Slovakia",
         icon: "https://backend.com.de/media/category2/icons/slovakia.png",
       },
       {
         id: "slovenia",
-        name: "Eslovênia",
+        name: "Slovenia",
         icon: "https://backend.com.de/media/category2/icons/slovenia.png",
       },
       {
         id: "south-africa",
-        name: "África do Sul",
+        name: "South Africa",
         icon: "https://backend.com.de/media/category2/icons/south-africa.png",
       },
       {
         id: "south-korea",
-        name: "Coreia do Sul",
+        name: "South Korea",
         icon: "https://backend.com.de/media/category2/icons/south-korea.png",
       },
       {
         id: "spain",
-        name: "Espanha",
+        name: "Spain",
         icon: "https://backend.com.de/media/category2/icons/spain.png",
       },
       {
         id: "sweden",
-        name: "Suécia",
+        name: "Sweden",
         icon: "https://backend.com.de/media/category2/icons/sweden.png",
       },
       {
         id: "switzerland",
-        name: "Suíça",
+        name: "Switzerland",
         icon: "https://backend.com.de/media/category2/icons/switzerland.png",
       },
       {
@@ -420,22 +420,22 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "thailand",
-        name: "Tailândia",
+        name: "Thailand",
         icon: "https://backend.com.de/media/category2/icons/thailand.png",
       },
       {
         id: "uae",
-        name: "Emirados Árabes Unidos",
+        name: "UAE",
         icon: "https://backend.com.de/media/category2/icons/uae.png",
       },
       {
         id: "ukraine",
-        name: "Ucrânia",
+        name: "Ukraine",
         icon: "https://backend.com.de/media/category2/icons/ukraine.png",
       },
       {
         id: "turkey",
-        name: "Turquia",
+        name: "Turkey",
         icon: "https://backend.com.de/media/category2/icons/turkey.png",
       },
       {
@@ -445,19 +445,19 @@ export const menuData: MenuItem[] = [
       },
       {
         id: "vietnam",
-        name: "Vietnã",
+        name: "Vietnam",
         icon: "https://backend.com.de/media/category2/icons/vietnam.png",
       },
       {
         id: "luxembourg",
-        name: "Luxemburgo",
+        name: "Luxembourg",
         icon: "https://backend.com.de/media/category2/icons/luxembourg.png",
       },
     ],
   },
   {
     id: "documents",
-    name: "Documentos",
+    name: "Documents",
     icon: "https://backend.com.de/media/category1/icons/documents.webp",
     children: [
       {
@@ -479,7 +479,7 @@ export const menuData: MenuItem[] = [
   },
   {
     id: "facebook",
-    name: "Para Facebook",
+    name: "For Facebook",
     icon: "https://backend.com.de/media/category1/icons/facebook.webp",
     children: [
       {
@@ -491,7 +491,7 @@ export const menuData: MenuItem[] = [
   },
   {
     id: "tools",
-    name: "Ferramentas",
+    name: "Tools",
     icon: "https://backend.com.de/media/category1/icons/tools.webp",
     children: [
       {
@@ -508,7 +508,7 @@ export const menuData: MenuItem[] = [
   },
   {
     id: "discounts",
-    name: "descontos",
+    name: "Discounts",
     icon: "https://backend.com.de/media/category1/icons/discount.webp",
     children: [
       {
