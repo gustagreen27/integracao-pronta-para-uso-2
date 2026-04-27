@@ -23,10 +23,28 @@ const languages = [
   { code: "ZH", name: "Simplified Chinese" },
 ]
 
+const LANGUAGE_STORAGE_KEY = "veriftools.language"
+
 export function LanguageDropdown() {
   const [isOpen, setIsOpen] = useState(false)
   const [selectedLanguage, setSelectedLanguage] = useState(languages[0]) // English default
   const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Carrega o idioma salvo no localStorage ao montar o componente
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+      if (stored) {
+        const found = languages.find((l) => l.code === stored)
+        if (found) {
+          setSelectedLanguage(found)
+          document.documentElement.lang = found.code.toLowerCase()
+        }
+      }
+    } catch {
+      // ignora erros de acesso ao localStorage (ex.: SSR ou modo privado)
+    }
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -55,6 +73,12 @@ export function LanguageDropdown() {
   const handleLanguageSelect = (language: (typeof languages)[0]) => {
     setSelectedLanguage(language)
     setIsOpen(false)
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language.code)
+      document.documentElement.lang = language.code.toLowerCase()
+    } catch {
+      // ignora erros de acesso ao localStorage
+    }
   }
 
   return (
