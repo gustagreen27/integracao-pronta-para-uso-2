@@ -20,12 +20,12 @@ const languages = [
   { code: "TR", name: "Turkish" },
   { code: "UR", name: "Urdu" },
   { code: "VI", name: "Vietnamese" },
-  { code: "ZH", name: "Chinese simplified" },
+  { code: "ZH", name: "Simplified Chinese" },
 ]
 
 export function LanguageDropdown() {
   const [isOpen, setIsOpen] = useState(false)
-  const [selectedLanguage, setSelectedLanguage] = useState(languages[12]) // PT default
+  const [selectedLanguage, setSelectedLanguage] = useState(languages[0]) // English default
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

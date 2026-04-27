@@ -651,12 +651,30 @@ footer {
   background-color: var(--grey-10);
 }
 
+.language-dropdown .arrow-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  transition: transform 0.3s;
+}
+
+.language-dropdown .arrow-container .arrow {
+  width: 12px;
+  height: 12px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 .language-dropdown .arrow {
   width: 12px;
   height: 12px;
   transition: transform 0.2s;
 }
 
+.language-dropdown.active .arrow-container,
 .language-dropdown.active .arrow {
   transform: rotate(180deg);
 }
