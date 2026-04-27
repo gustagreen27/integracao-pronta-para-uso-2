@@ -1390,6 +1390,45 @@ textarea {
   border-radius: 10px;
 }
 
+/* Logo */
+.logo {
+  height: 80px;
+}
+
+.logo_block {
+  height: 120px;
+}
+
+@media screen and (max-width: 952px) {
+  .logo_block {
+    height: 120px;
+  }
+}
+
+#logo {
+  fill: #ff8200;
+  animation: rotateThis 12s infinite linear;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+#whitelist_logo {
+  fill: #fff;
+}
+
+#wsname_logo {
+  fill: #000;
+}
+
+@keyframes rotateThis {
+  0% {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Generator menu */
 .generator-menu {
   display: flex;
@@ -1566,6 +1605,16 @@ textarea {
   transition: transform 0.5s;
 }
 
+.generator-menu__type-button.active .generator-menu__type-content span {
+  color: var(--white);
+}
+
+.generator-menu__type-button.active .generator-menu__type-content .arrow {
+  transform: rotate(180deg);
+  transition: transform 0.5s;
+  filter: brightness(0) saturate(100%) invert(100%) sepia(3%) saturate(107%) hue-rotate(143deg) brightness(119%) contrast(100%);
+}
+
 .generator-menu__type-wrapper {
   display: none;
   margin: 0 0 0 15px;
@@ -1573,6 +1622,10 @@ textarea {
 
 .generator-menu__type-wrapper.active {
   display: block;
+}
+
+.generator-menu .h2 {
+  color: var(--orange);
 }
 
 .generator-menu__list {
@@ -2237,6 +2290,181 @@ pre {
 .faq li:before {
   content: "• ";
   text-decoration: none;
+}
+
+/* Notyf notifications */
+.notyf {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  color: #fff;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+.notyf__message {
+  color: #fff;
+  vertical-align: middle;
+  position: relative;
+  opacity: 0;
+  animation: notyf-fadeinup 0.3s forwards;
+  animation-delay: 0.25s;
+  line-height: 1.5em;
+}
+
+.notyf__toast {
+  display: block;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: notyf-fadeinup 0.3s ease-in forwards;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25);
+  position: relative;
+  padding: 0 15px;
+  border-radius: 2px;
+  max-width: 300px;
+  transform: translateY(25%);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.notyf__icon--error,
+.notyf__icon--success {
+  height: 21px;
+  width: 21px;
+  background: #fff;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto;
+  position: relative;
+}
+
+.notyf__wrapper {
+  display: flex;
+  align-items: center;
+  padding-top: 17px;
+  padding-bottom: 17px;
+  padding-right: 15px;
+  border-radius: 3px;
+  position: relative;
+  z-index: 10;
+}
+
+.notyf__icon {
+  width: 22px;
+  text-align: center;
+  font-size: 1.3em;
+  opacity: 0;
+  animation: notyf-fadeinup 0.3s forwards;
+  animation-delay: 0.3s;
+  margin-right: 13px;
+}
+
+@keyframes notyf-fadeinup {
+  0% {
+    opacity: 0;
+    transform: translateY(25%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes notyf-fadeoutdown {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(25%);
+  }
+}
+
+/* Animations */
+.fade-fast-enter-active,
+.fade-fast-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-fast-enter-from,
+.fade-fast-leave-to {
+  opacity: 0;
+}
+
+.fade-slow-enter-active,
+.fade-slow-leave-active {
+  transition: opacity 0.5s ease;
+}
+
+.fade-slow-enter-from,
+.fade-slow-leave-to {
+  opacity: 0;
+}
+
+.shake {
+  animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  transform: translateZ(0);
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translate3d(-1px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+/* Datepicker overrides */
+.dp__active_date,
+.dp__overlay_cell_active,
+.dp__action_select {
+  background-color: var(--orange) !important;
+  color: var(--white);
+}
+
+.dp__today {
+  border: 1px solid var(--orange) !important;
+}
+
+.dp__action_cancel:hover {
+  border-color: var(--orange) !important;
+}
+
+.dp__input {
+  border-radius: 6px !important;
+  color: var(--black);
+  text-align: center;
+  font-family: var(--font);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* div text align */
+div {
+  text-align: left;
 }
 
 /* Animations */
