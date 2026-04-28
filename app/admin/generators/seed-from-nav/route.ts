@@ -4,8 +4,8 @@ import path from "node:path"
 import { createClient } from "@/lib/supabase/server"
 
 // =====================================================
-// Parser do nav.html
-// Extrai a árvore <li> aninhada com h3/icon/href
+// Parser do nav.html - versão simplificada via regex
+// Extrai a árvore <li> aninhada com h3/h4/icon/href
 // =====================================================
 
 interface Node {
@@ -13,101 +13,88 @@ interface Node {
   icon?: string | null
   href?: string | null
   children: Node[]
-  parent?: Node
 }
 
 function parseNavHtml(html: string): Node {
   const root: Node = { children: [] }
+  
+  // Stack para rastrear hierarquia de <li>
   const stack: Node[] = [root]
-  // marca, por li no stack, se já entrou em ul filho
-  const enteredUl: boolean[] = [false]
-
-  let i = 0
-  const len = html.length
-
-  // Captura h3
-  let capturingH3 = false
-  let h3Buf = ""
-  let currentLi: Node | null = null
-
-  function topLi(): Node | null {
-    return stack.length > 1 ? stack[stack.length - 1] : null
-  }
-  function canCollect(): boolean {
-    if (enteredUl.length === 0) return false
-    return !enteredUl[enteredUl.length - 1]
-  }
-
-  while (i < len) {
-    if (html[i] !== "<") {
-      if (capturingH3) h3Buf += html[i]
-      i++
-      continue
+  
+  // Regex para encontrar tags relevantes
+  const tagRegex = /<(\/?)([a-z0-9]+)([^>]*)>/gi
+  let match: RegExpExecArray | null
+  
+  // Buffer para capturar texto entre tags de título
+  let capturingTitle = false
+  let titleBuf = ""
+  let lastIndex = 0
+  
+  while ((match = tagRegex.exec(html)) !== null) {
+    const isClose = match[1] === "/"
+    const tagName = match[2].toLowerCase()
+    const attrs = match[3]
+    
+    // Capturar texto antes desta tag se estamos capturando título
+    if (capturingTitle) {
+      titleBuf += html.slice(lastIndex, match.index)
     }
-    // achar fim da tag
-    const end = html.indexOf(">", i)
-    if (end === -1) break
-    const tagContent = html.slice(i + 1, end)
-    const isClose = tagContent.startsWith("/")
-    const tagName = (isClose ? tagContent.slice(1) : tagContent)
-      .split(/[\s>]/)[0]
-      .toLowerCase()
-
+    lastIndex = tagRegex.lastIndex
+    
     if (tagName === "li") {
       if (isClose) {
+        // Fechar <li> - subir um nível
         if (stack.length > 1) {
           stack.pop()
-          enteredUl.pop()
         }
-        currentLi = topLi()
       } else {
+        // Abrir <li> - criar novo nó como filho do topo da stack
         const parent = stack[stack.length - 1]
-        const node: Node = { children: [], parent }
+        const node: Node = { children: [] }
         parent.children.push(node)
         stack.push(node)
-        enteredUl.push(false)
-        currentLi = node
       }
-    } else if (tagName === "ul") {
-      if (!isClose && enteredUl.length > 0) {
-        enteredUl[enteredUl.length - 1] = true
-      }
-    } else if (tagName === "div") {
-      if (!isClose && canCollect() && currentLi && !currentLi.icon) {
-        const styleMatch = tagContent.match(
-          /style=["']([^"']*background-image:[^"']*)/i,
-        )
-        if (styleMatch) {
-          const urlMatch = styleMatch[1].match(
-            /background-image:\s*url\(['"]?([^)'"]+)['"]?\)/,
-          )
-          if (urlMatch) currentLi.icon = urlMatch[1]
+    } else if (tagName === "h3" || tagName === "h4") {
+      if (isClose) {
+        // Fechar título - salvar texto no nó atual
+        if (capturingTitle && stack.length > 1) {
+          const currentNode = stack[stack.length - 1]
+          const text = titleBuf.replace(/<[^>]+>/g, "").trim()
+          if (text && !currentNode.name) {
+            currentNode.name = text
+          }
         }
-      }
-    } else if (tagName === "a") {
-      if (!isClose && canCollect() && currentLi && !currentLi.href) {
-        const hrefMatch = tagContent.match(/href=["']([^"']+)["']/)
-        if (hrefMatch) currentLi.href = hrefMatch[1]
-      }
-    } else if (tagName === "h3") {
-      if (!isClose) {
-        if (canCollect()) {
-          capturingH3 = true
-          h3Buf = ""
-        }
+        capturingTitle = false
+        titleBuf = ""
       } else {
-        if (capturingH3 && currentLi && !currentLi.name) {
-          const text = h3Buf.trim()
-          if (text) currentLi.name = text
+        // Abrir título - começar a capturar
+        capturingTitle = true
+        titleBuf = ""
+      }
+    } else if (tagName === "div" && !isClose) {
+      // Extrair ícone de background-image
+      const styleMatch = attrs.match(/style=["']([^"']*background-image:[^"']*)/i)
+      if (styleMatch && stack.length > 1) {
+        const urlMatch = styleMatch[1].match(/background-image:\s*url\(['"]?([^)'"]+)['"]?\)/)
+        if (urlMatch) {
+          const currentNode = stack[stack.length - 1]
+          if (!currentNode.icon) {
+            currentNode.icon = urlMatch[1]
+          }
         }
-        capturingH3 = false
-        h3Buf = ""
+      }
+    } else if (tagName === "a" && !isClose) {
+      // Extrair href
+      const hrefMatch = attrs.match(/href=["']([^"']+)["']/)
+      if (hrefMatch && stack.length > 1) {
+        const currentNode = stack[stack.length - 1]
+        if (!currentNode.href) {
+          currentNode.href = hrefMatch[1]
+        }
       }
     }
-
-    i = end + 1
   }
-
+  
   return root
 }
 
@@ -226,6 +213,8 @@ export async function POST(req: Request) {
 
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
+  
+  console.log("[v0] seed-from-nav: parseado", rows.length, "itens do HTML de", html.length, "chars")
 
   // Limpar e reinserir (cascade remove filhos automaticamente)
   const { error: deleteErr } = await supabase
