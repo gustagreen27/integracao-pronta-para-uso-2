@@ -39,33 +39,31 @@ const iconMap: Record<string, LucideIcon> = {
 }
 
 function IconComponent({ name, className }: { name: string; className?: string }) {
-  // Se o ícone for uma URL (http/https), renderizar como imagem
-  if (name && (name.startsWith("http://") || name.startsWith("https://"))) {
+  // Se o ícone for uma URL (http/https) ou caminho de imagem
+  if (name && (name.startsWith("http://") || name.startsWith("https://") || name.startsWith("/") || name.includes("."))) {
     return (
-      <img 
-        src={name} 
-        alt="" 
+      <div 
         className={className}
-        style={{ width: 20, height: 20, objectFit: "contain" }}
+        style={{ 
+          backgroundImage: `url('${name}')`,
+          backgroundSize: "contain",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+          width: "100%",
+          height: "auto",
+          aspectRatio: "1 / 1",
+        }}
       />
     )
   }
   
-  // Se for um caminho de imagem local
-  if (name && (name.startsWith("/") || name.includes("."))) {
-    return (
-      <img 
-        src={name} 
-        alt="" 
-        className={className}
-        style={{ width: 20, height: 20, objectFit: "contain" }}
-      />
-    )
-  }
-  
-  // Caso contrário, usar ícone Lucide
+  // Caso contrário, usar ícone Lucide com mesmo estilo
   const Icon = iconMap[name] || FileText
-  return <Icon className={className} size={20} />
+  return (
+    <div className={className} style={{ width: "100%", height: "auto", aspectRatio: "1 / 1", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Icon style={{ width: "100%", height: "100%" }} />
+    </div>
+  )
 }
 
 const ArrowSvg = () => (
