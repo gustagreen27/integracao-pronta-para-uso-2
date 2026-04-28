@@ -211,19 +211,23 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       const currentValue = formData[fieldName] || radioOptions[0]
       
       return (
-        <div id={fieldName} className="labels-group">
-          {radioOptions.map((option, index) => (
-            <label key={option} className="radio is-outlined">
-              <input
-                type="radio"
-                name={fieldName}
-                value={option}
-                checked={currentValue === option}
-                onChange={(e) => handleInputChange(fieldName, e.target.value)}
-              />
-              <span></span> {option}
-            </label>
-          ))}
+        <div className="labels-group-wrapper">
+          <span className="labels-group-hint">({radioOptions.join(', ')})</span>
+          <div id={fieldName} className="labels-group">
+            {radioOptions.map((option) => (
+              <label key={option} className="radio">
+                <input
+                  type="radio"
+                  name={fieldName}
+                  value={option}
+                  checked={currentValue === option}
+                  onChange={(e) => handleInputChange(fieldName, e.target.value)}
+                />
+                <span className="radio__circle"></span>
+                <span className="radio__label">{option}</span>
+              </label>
+            ))}
+          </div>
         </div>
       )
     }
