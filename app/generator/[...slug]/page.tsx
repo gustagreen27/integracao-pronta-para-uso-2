@@ -1,34 +1,81 @@
 import { notFound } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
 import { GeneratorForm } from "@/components/generator-form"
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { getMenuTree } from "@/lib/menu"
 
-async function findGenerator(slug: string[]) {
-  const searchId = slug[slug.length - 1]
-  const supabase = await createClient()
-  
-  const { data } = await supabase
-    .from("menu_items")
-    .select("id, name, icon, href, price, description")
-    .eq("id", searchId)
-    .limit(1)
-    .single()
+interface GeneratorData {
+  name: string
+  price: number | string
+  price_formatted?: string
+  description?: string
+  fields?: Array<{
+    name: string
+    type: string
+    label: string
+    required?: boolean
+    options?: string[]
+  }>
+  [key: string]: unknown
+}
 
-  return data
+async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null> {
+  const apiUrl = `https://api.veriftools.fans/api/integration/generator-full-information/${slug}/`
+  
+  try {
+    const response = await fetch(apiUrl, {
+      next: { revalidate: 60 }, // Cache por 60 segundos
+    })
+    
+    if (!response.ok) {
+      return null
+    }
+    
+    const data: GeneratorData = await response.json()
+    
+    // Aplicar markup de 100% no preço (dobrar o valor)
+    if (data.price !== undefined) {
+      const originalPrice = typeof data.price === 'string' 
+        ? parseFloat(data.price) 
+        : data.price
+      const newPrice = originalPrice * 2
+      // Arredondar para cima para o centavo mais próximo
+      data.price = Math.ceil(newPrice * 100) / 100
+    }
+    
+    // Se o preço estiver em formato de string com moeda, processar adequadamente
+    if (data.price_formatted) {
+      // Extrair apenas os números do preço
+      const priceValue = data.price_formatted.replace(/[^\d.,]/g, '').replace(',', '.')
+      const originalPrice = parseFloat(priceValue)
+      const newPrice = originalPrice * 2
+      // Arredondar para cima para o centavo mais próximo
+      data.price = Math.ceil(newPrice * 100) / 100
+    }
+    
+    return data
+  } catch (error) {
+    console.error('Error fetching generator data:', error)
+    return null
+  }
 }
 
 export default async function GeneratorPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params
-  const generator = await findGenerator(slug)
-  const menuTree = await getMenuTree()
+  const generatorSlug = slug[slug.length - 1] // Pegar o último segmento como slug
+  
+  const [generator, menuTree] = await Promise.all([
+    fetchGeneratorFromAPI(generatorSlug),
+    getMenuTree()
+  ])
 
   if (!generator) {
     notFound()
   }
 
-  const formattedPrice = generator.price ? Number(generator.price).toFixed(2) : "1.00"
+  const formattedPrice = typeof generator.price === 'number' 
+    ? generator.price.toFixed(2) 
+    : parseFloat(String(generator.price)).toFixed(2)
 
   return (
     <div className="default" dir="ltr">
@@ -59,8 +106,9 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
             {/* Generator content com formulário */}
             <div className="generator-page__content">
               <GeneratorForm 
-                generatorId={generator.id}
+                generatorId={generatorSlug}
                 generatorName={generator.name}
+                fields={generator.fields}
               />
             </div>
 
