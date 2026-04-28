@@ -328,12 +328,15 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               {isLastStep && (
                 <div className="generator-form-actions">
                   <button
-                    type="button"
-                    className="button green"
+                    type="submit"
+                    className="button green generator-button form-submit"
                     disabled={loading}
                     onClick={handleGenerate}
                   >
-                    {loading ? "Generating..." : "Generate"}
+                    <div className="text">
+                      <span>{loading ? "Generating..." : "Generate"}</span>
+                      <small>Please make sure all fields are filled in correctly!</small>
+                    </div>
                   </button>
                 </div>
               )}
@@ -362,12 +365,15 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               {/* Mobile: só botão Generate no final */}
               <div className="generator-form-actions">
                 <button
-                  type="button"
-                  className="button green"
+                  type="submit"
+                  className="button green generator-button form-submit"
                   disabled={loading}
                   onClick={handleGenerate}
                 >
-                  {loading ? "Generating..." : "Generate"}
+                  <div className="text">
+                    <span>{loading ? "Generating..." : "Generate"}</span>
+                    <small>Please make sure all fields are filled in correctly!</small>
+                  </div>
                 </button>
               </div>
             </div>
