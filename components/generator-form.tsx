@@ -269,40 +269,44 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   }
 
   const currentStepFields = formSteps[activeStep]?.fields || []
+  const isLastStep = activeStep === formSteps.length - 1
+  const hasMultipleSteps = formSteps.length > 1
 
   return (
     <>
       {/* Form Section - vai na coluna esquerda */}
       <section className="generator-page__top-generator">
-        {/* Steps tabs */}
-        <div className="generator-page__top-generator__steps">
-          {formSteps.map((step, index) => (
-            <div
-              key={index}
-              className={`step els${formSteps.length}${index === activeStep ? " active" : ""}`}
-              onClick={() => setActiveStep(index)}
-            >
-              <span className="step-title">Step {index + 1}</span>
-            </div>
-          ))}
-        </div>
+        {/* Steps tabs - só aparece no desktop quando há múltiplos steps */}
+        {hasMultipleSteps && (
+          <div className="generator-page__top-generator__steps">
+            {formSteps.map((step, index) => (
+              <div
+                key={index}
+                className={`step els${formSteps.length}${index === activeStep ? " active" : ""}`}
+                onClick={() => setActiveStep(index)}
+              >
+                <span className="step-title">Step {index + 1}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Form content */}
         <div className="generator-page__top-generator__form">
           <form className="form">
-            <div className="wrapper is-active">
+            {error && <div className="generator-form-error">{error}</div>}
+
+            {loading && generationStatus !== "idle" && (
+              <div className="generator-form-status">
+                {generationStatus === "added" && "Document added to queue..."}
+                {generationStatus === "started" && "Generating document..."}
+                {generationStatus === "restart" && "Restarting generation..."}
+              </div>
+            )}
+
+            {/* Desktop: mostra apenas step atual */}
+            <div className="wrapper is-active desktop-only">
               <h2 className="title">Input fields</h2>
-
-              {error && <div className="generator-form-error">{error}</div>}
-
-              {loading && generationStatus !== "idle" && (
-                <div className="generator-form-status">
-                  {generationStatus === "added" && "Document added to queue..."}
-                  {generationStatus === "started" && "Generating document..."}
-                  {generationStatus === "restart" && "Restarting generation..."}
-                </div>
-              )}
-
               {currentStepFields.map((field) => {
                 const fieldName = getFieldName(field)
                 const fieldLabel = getFieldLabel(field)
@@ -320,6 +324,59 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                 )
               })}
 
+              {/* Desktop: Previous/Next buttons - Generate só no último step */}
+              <div className="generator-form-actions">
+                {activeStep > 0 && (
+                  <button
+                    type="button"
+                    className="button grey"
+                    onClick={() => setActiveStep(activeStep - 1)}
+                  >
+                    Previous
+                  </button>
+                )}
+                {!isLastStep ? (
+                  <button
+                    type="button"
+                    className="button green"
+                    onClick={() => setActiveStep(activeStep + 1)}
+                  >
+                    Next
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="button green"
+                    disabled={loading}
+                    onClick={handleGenerate}
+                  >
+                    {loading ? "Generating..." : "Generate"}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Mobile: mostra todos os campos de todos os steps */}
+            <div className="wrapper is-active mobile-only">
+              <h2 className="title">Input fields</h2>
+              {allFields.map((field) => {
+                const fieldName = getFieldName(field)
+                const fieldLabel = getFieldLabel(field)
+                const fieldType = field.type?.toLowerCase() || "text"
+                return (
+                  <div key={fieldName} className={`form-field is-${fieldType}`}>
+                    <div className="field-wrapper">
+                      <label className="label" htmlFor={fieldName}>
+                        {field.required && <span className="red">*</span>}
+                        {" "}{fieldLabel}
+                      </label>
+                      {renderField(field)}
+                    </div>
+                  </div>
+                )
+              })}
+
+              {/* Mobile: só botão Generate no final */}
               <div className="generator-form-actions">
                 <button
                   type="button"
