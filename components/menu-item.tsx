@@ -39,6 +39,31 @@ const iconMap: Record<string, LucideIcon> = {
 }
 
 function IconComponent({ name, className }: { name: string; className?: string }) {
+  // Se o ícone for uma URL (http/https), renderizar como imagem
+  if (name && (name.startsWith("http://") || name.startsWith("https://"))) {
+    return (
+      <img 
+        src={name} 
+        alt="" 
+        className={className}
+        style={{ width: 20, height: 20, objectFit: "contain" }}
+      />
+    )
+  }
+  
+  // Se for um caminho de imagem local
+  if (name && (name.startsWith("/") || name.includes("."))) {
+    return (
+      <img 
+        src={name} 
+        alt="" 
+        className={className}
+        style={{ width: 20, height: 20, objectFit: "contain" }}
+      />
+    )
+  }
+  
+  // Caso contrário, usar ícone Lucide
   const Icon = iconMap[name] || FileText
   return <Icon className={className} size={20} />
 }
