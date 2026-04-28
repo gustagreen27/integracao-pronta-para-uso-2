@@ -321,33 +321,14 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               })}
 
               <div className="generator-form-actions">
-                {activeStep > 0 && (
-                  <button
-                    type="button"
-                    className="button grey"
-                    onClick={() => setActiveStep(activeStep - 1)}
-                  >
-                    Previous
-                  </button>
-                )}
-                {activeStep < formSteps.length - 1 ? (
-                  <button
-                    type="button"
-                    className="button green"
-                    onClick={() => setActiveStep(activeStep + 1)}
-                  >
-                    Next
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="button green"
-                    disabled={loading}
-                    onClick={handleGenerate}
-                  >
-                    {loading ? "Generating..." : "Generate"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="button green"
+                  disabled={loading}
+                  onClick={handleGenerate}
+                >
+                  {loading ? "Generating..." : "Generate"}
+                </button>
               </div>
             </div>
           </form>
