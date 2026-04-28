@@ -8,17 +8,26 @@ interface FieldOption {
 }
 
 interface Field {
-  name: string
+  id?: number
+  input_label: string
+  input_label_default?: string
+  input_placeholder?: string
+  input_placeholder_default?: string
+  input_name: string
   type: string
-  label: string
+  value?: string
   required?: boolean
-  placeholder?: string
+  regular_expression?: string
   options?: FieldOption[] | string[]
-  pattern?: string
+  // Legacy support
+  name?: string
+  label?: string
+  placeholder?: string
   default?: string
 }
 
 interface Step {
+  id?: number
   name: string
   fields: Field[]
 }
@@ -50,12 +59,20 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
   // Todos os campos de todas as etapas
   const allFields = formSteps.flatMap(step => step.fields)
 
+  // Helper para obter nome do campo (suporta API e legacy)
+  const getFieldName = (field: Field) => field.input_name || field.name || ''
+  const getFieldLabel = (field: Field) => field.input_label || field.input_label_default || field.label || ''
+  const getFieldPlaceholder = (field: Field) => field.input_placeholder || field.input_placeholder_default || field.placeholder || ''
+  const getFieldDefault = (field: Field) => field.value || field.default || ''
+
   // Inicializar formData com valores default
   useEffect(() => {
     const initialData: Record<string, string> = {}
     allFields.forEach(field => {
-      if (field.default) {
-        initialData[field.name] = field.default
+      const defaultValue = getFieldDefault(field)
+      const fieldName = getFieldName(field)
+      if (defaultValue && fieldName) {
+        initialData[fieldName] = defaultValue
       }
     })
     setFormData(prev => ({ ...initialData, ...prev }))
@@ -177,22 +194,25 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
 
   const renderField = (field: Field) => {
     const fieldType = field.type.toLowerCase()
+    const fieldName = getFieldName(field)
+    const fieldLabel = getFieldLabel(field)
+    const fieldPlaceholder = getFieldPlaceholder(field)
 
     if (fieldType === "file" || fieldType === "image") {
       return (
         <div className="file-upload-wrapper">
           <input
-            id={field.name}
+            id={fieldName}
             type="file"
             accept="image/*"
             onChange={(e) => {
               const file = e.target.files?.[0]
-              if (file) handleFileUpload(field.name, file)
+              if (file) handleFileUpload(fieldName, file)
             }}
           />
-          {images[field.name] && (
+          {images[fieldName] && (
             <div className="form_preview">
-              <img src={images[field.name]} alt="Preview" />
+              <img src={images[fieldName]} alt="Preview" />
             </div>
           )}
         </div>
@@ -203,12 +223,12 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
       const options = normalizeOptions(field.options)
       return (
         <select
-          id={field.name}
-          value={formData[field.name] || ""}
-          onChange={(e) => handleInputChange(field.name, e.target.value)}
+          id={fieldName}
+          value={formData[fieldName] || ""}
+          onChange={(e) => handleInputChange(fieldName, e.target.value)}
           className="form-select"
         >
-          <option value="">Select {field.label.toLowerCase()}</option>
+          <option value="">Select {fieldLabel.toLowerCase()}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -221,10 +241,10 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
     if (fieldType === "textarea") {
       return (
         <textarea
-          id={field.name}
-          value={formData[field.name] || ""}
-          onChange={(e) => handleInputChange(field.name, e.target.value)}
-          placeholder={field.placeholder || ""}
+          id={fieldName}
+          value={formData[fieldName] || ""}
+          onChange={(e) => handleInputChange(fieldName, e.target.value)}
+          placeholder={fieldPlaceholder}
           className="form-textarea"
           rows={4}
         />
@@ -233,11 +253,11 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
 
     return (
       <input
-        id={field.name}
+        id={fieldName}
         type={fieldType === "number" ? "number" : "text"}
-        value={formData[field.name] || ""}
-        onChange={(e) => handleInputChange(field.name, e.target.value)}
-        placeholder={field.placeholder || ""}
+        value={formData[fieldName] || ""}
+        onChange={(e) => handleInputChange(fieldName, e.target.value)}
+        placeholder={fieldPlaceholder}
         className="form-input"
       />
     )
@@ -277,15 +297,19 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
           )}
 
           <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }}>
-            {currentStepFields.map((field) => (
-              <div key={field.name} className="generator-form-field">
-                <label htmlFor={field.name}>
-                  {field.required && <span className="required-star">*</span>}
-                  {field.label}
-                </label>
-                {renderField(field)}
-              </div>
-            ))}
+            {currentStepFields.map((field) => {
+              const fieldName = getFieldName(field)
+              const fieldLabel = getFieldLabel(field)
+              return (
+                <div key={fieldName} className="generator-form-field">
+                  <label htmlFor={fieldName}>
+                    {field.required && <span className="required-star">*</span>}
+                    {fieldLabel}
+                  </label>
+                  {renderField(field)}
+                </div>
+              )
+            })}
 
             <div className="generator-form-actions">
               {activeStep > 0 && (

@@ -12,17 +12,21 @@ interface FieldOption {
 }
 
 interface Field {
-  name: string
+  id?: number
+  input_label: string
+  input_label_default?: string
+  input_placeholder?: string
+  input_placeholder_default?: string
+  input_name: string
   type: string
-  label: string
+  value?: string
   required?: boolean
-  placeholder?: string
+  regular_expression?: string
   options?: FieldOption[] | string[]
-  pattern?: string
-  default?: string
 }
 
 interface Step {
+  id?: number
   name: string
   fields: Field[]
 }
