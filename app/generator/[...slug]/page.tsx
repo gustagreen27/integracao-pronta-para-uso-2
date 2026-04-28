@@ -29,6 +29,7 @@ interface GeneratorData {
   price: number | string
   price_formatted?: string
   description?: string
+  preview?: string
   fields?: Field[]
   steps?: Step[]
   [key: string]: unknown
@@ -125,6 +126,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
                 generatorName={generator.name}
                 fields={generator.fields}
                 steps={generator.steps}
+                defaultPreview={generator.preview}
               />
             </div>
 

@@ -37,13 +37,14 @@ interface GeneratorFormProps {
   generatorName: string
   fields?: Field[]
   steps?: Step[]
+  defaultPreview?: string // Imagem de preview padrão do gerador
 }
 
-export function GeneratorForm({ generatorId, generatorName, fields, steps }: GeneratorFormProps) {
+export function GeneratorForm({ generatorId, generatorName, fields, steps, defaultPreview }: GeneratorFormProps) {
   const [activeStep, setActiveStep] = useState(0)
   const [formData, setFormData] = useState<Record<string, string>>({})
   const [images, setImages] = useState<Record<string, string>>({})
-  const [preview, setPreview] = useState<string | null>(null)
+  const [preview, setPreview] = useState<string | null>(defaultPreview || null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [taskId, setTaskId] = useState<string | null>(null)
