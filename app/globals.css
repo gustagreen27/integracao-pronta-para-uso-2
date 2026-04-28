@@ -255,9 +255,10 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .generator-page__top { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 120px repeat(2, 1fr); column-gap: 20px; row-gap: 20px; width: 100%; height: 100%; }
 @media screen and (max-width: 952px) { .generator-page__top { display: flex; flex-direction: column; width: 100%; } }
 
-.generator-page__top-titleblock { grid-area: 1/1/2/2; background: var(--white); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 50px 100px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); text-align: center; min-width: 250px; }
-.generator-page__top-titleblock .name { font-size: 24px; font-weight: 400; color: #000; margin: 0 0 8px 0; }
-.generator-page__top-titleblock .price { font-size: 20px; font-weight: 400; color: #000; }
+.generator-page__top-titleblock { grid-area: 1/1/2/2; background: var(--white); display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 500; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(125,125,125,0.1); color: #000; }
+.generator-page__top-titleblock p { font-weight: 500; }
+.generator-page__top-titleblock .name { color: #000; font-size: 20px; font-weight: 500; margin: 0 0 4px; text-align: center; }
+.generator-page__top-titleblock .price { color: #000; font-size: 16px; font-weight: 500; }
 
 .generator-page__top-generator { height: fit-content; grid-area: 2/1/4/2; max-width: 424px; }
 @media screen and (max-width: 952px) { .generator-page__top-generator { max-width: 100%; } }
