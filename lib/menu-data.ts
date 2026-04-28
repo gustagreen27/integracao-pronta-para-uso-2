@@ -982,6 +982,9 @@ export const menuData: MenuItem[] = [
       leaf("indonesia_passport_fast", "Indonesia Passport Fast", "generators/Indonesia%20Passport%20Fast/icon/indonesia.svg"),
       leaf("indonesia_passport", "Indonesia passport", "generators/Indonesia%20passport/icon/indonesia.svg"),
       leaf("croatia_passport", "Croatia passport", "generators/Croatia%20passport/icon/croatia.svg"),
+    ],
+  },
+]
       leaf("rsa_passport", "South Africa passport", "generators/South%20Africa%20passport/icon/south-africa.svg"),
     ],
   },

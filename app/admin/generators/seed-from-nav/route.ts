@@ -225,14 +225,6 @@ export async function POST(req: Request) {
 
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
-  
-  // Debug: verificar quantos itens têm ícone
-  const itemsWithIcon = rows.filter(r => r.icon).length
-  console.log("[v0] seed-from-nav debug:", {
-    total: rows.length,
-    withIcon: itemsWithIcon,
-    firstFewRows: rows.slice(0, 3).map(r => ({ name: r.name, icon: r.icon ? r.icon.substring(0, 50) : null }))
-  })
 
   // Limpar e reinserir (cascade remove filhos automaticamente)
   const { error: deleteErr } = await supabase
