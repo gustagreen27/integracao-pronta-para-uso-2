@@ -72,14 +72,22 @@ function parseNavHtml(html: string): Node {
     } else if (tagName === "div" && !isClose) {
       // Extrair ícone de background-image no style
       const styleMatch = attrs.match(/style=["']([^"']*)["']/i)
-      if (styleMatch) {
+      if (styleMatch && stack.length > 1) {
         const style = styleMatch[1]
-        // Captura URL dentro de url(...)
-        const urlMatch = style.match(/url\(['"]?([^)'"]+)['"]?\)/)
-        if (urlMatch && stack.length > 1) {
-          const currentNode = stack[stack.length - 1]
-          if (!currentNode.icon) {
-            currentNode.icon = urlMatch[1]
+        // Captura URL dentro de url(...) - suporta múltiplos formatos:
+        // url('https://...'), url("https://..."), url(https://...)
+        let urlMatch = style.match(/url\s*\(\s*['"]([^'"]+)['"]\s*\)/)
+        if (!urlMatch) {
+          urlMatch = style.match(/url\s*\(\s*([^)]+)\s*\)/)
+        }
+        
+        if (urlMatch) {
+          let url = urlMatch[1].trim()
+          if (url && url.startsWith("http")) {
+            const currentNode = stack[stack.length - 1]
+            if (!currentNode.icon) {
+              currentNode.icon = url
+            }
           }
         }
       }
