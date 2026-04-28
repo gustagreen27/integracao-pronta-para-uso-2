@@ -271,8 +271,8 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const currentStepFields = formSteps[activeStep]?.fields || []
 
   return (
-    <div className="generator-page__top">
-      {/* Left Column - Generator */}
+    <>
+      {/* Form Section - vai na coluna esquerda */}
       <section className="generator-page__top-generator">
         {/* Steps tabs */}
         <div className="generator-page__top-generator__steps">
@@ -353,30 +353,28 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         </div>
       </section>
 
-      {/* Right Column - Result */}
+      {/* Result Section - vai na coluna direita */}
       <div className="generator-page__top-result">
-        <div className="generator-result-content">
-          <h2>Result:</h2>
-          <div className="generator-result-preview">
-            {preview ? (
-              <img src={preview} alt="Generated document" className="image" />
-            ) : (
-              <div className="generator-result-placeholder">
-                {loading ? "Generating..." : "Preview will appear here"}
-              </div>
-            )}
-          </div>
-          {preview && (
-            <button
-              type="button"
-              className="generator-download-btn"
-              onClick={handleDownload}
-            >
-              Download
-            </button>
+        <h2>Result:</h2>
+        <div className="generator-result-preview">
+          {preview ? (
+            <img src={preview} alt="Generated document" className="image" />
+          ) : (
+            <div className="generator-result-placeholder">
+              {loading ? "Generating..." : "Preview will appear here"}
+            </div>
           )}
         </div>
+        {preview && (
+          <button
+            type="button"
+            className="generator-download-btn"
+            onClick={handleDownload}
+          >
+            Download
+          </button>
+        )}
       </div>
-    </div>
+    </>
   )
 }

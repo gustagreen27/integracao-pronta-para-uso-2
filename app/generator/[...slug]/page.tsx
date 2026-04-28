@@ -104,30 +104,35 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
         <Sidebar items={menuTree} />
         <main>
           <div className="generator-page">
-            {/* Top title block - fora do GeneratorForm mas visible acima */}
-            <div 
-              className="generator-page__top-titleblock"
-              itemScope
-              itemType="https://schema.org/Offer"
-              style={{ marginBottom: '20px' }}
-            >
-              <h1 itemProp="name" className="name">{generator.name}</h1>
-              <div>
-                <span itemProp="priceCurrency" content="USD">$ </span>
-                <span itemProp="price" content={formattedPrice} className="price">
-                  {formattedPrice}
-                </span>
+            {/* Grid de 2 colunas */}
+            <div className="generator-page__grid">
+              {/* Coluna Esquerda - Titleblock + Form empilhados */}
+              <div className="generator-page__left-column">
+                {/* Title block */}
+                <div 
+                  className="generator-page__top-titleblock"
+                  itemScope
+                  itemType="https://schema.org/Offer"
+                >
+                  <h1 itemProp="name" className="name">{generator.name}</h1>
+                  <div className="price">
+                    <span itemProp="priceCurrency" content="USD">$ </span>
+                    <span itemProp="price" content={formattedPrice}>
+                      {formattedPrice}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* Generator content com formulário e resultado */}
-            <GeneratorForm 
-              generatorId={generatorSlug}
-              generatorName={generator.name}
-              fields={generator.fields}
-              steps={generator.steps}
-              defaultPreview={generator.preview}
-            />
+              {/* O GeneratorForm retorna Fragment com form (vai para grid) + result (vai para grid) */}
+              <GeneratorForm 
+                generatorId={generatorSlug}
+                generatorName={generator.name}
+                fields={generator.fields}
+                steps={generator.steps}
+                defaultPreview={generator.preview}
+              />
+            </div>
 
             {/* Description se existir */}
             {generator.description && (
