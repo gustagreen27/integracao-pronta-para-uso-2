@@ -5,6 +5,7 @@ import { ChevronRight, Download, Pencil, Plus, RefreshCw, Trash2 } from "lucide-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import {
@@ -30,6 +31,13 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
   const [search, setSearch] = useState("")
   const [editing, setEditing] = useState<MenuItem | null>(null)
   const [creating, setCreating] = useState<{ parentId: string | null } | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importHtml, setImportHtml] = useState("")
+  const [importResult, setImportResult] = useState<{
+    type: "ok" | "error"
+    message: string
+    stats?: Record<string, number>
+  } | null>(null)
   const [pending, startTransition] = useTransition()
 
   const tree = useMemo(() => buildTree(items), [items])
@@ -66,37 +74,64 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     })
   }
 
-  const handleSeedFromNav = () => {
-    if (
-      !confirm(
-        "Importar TODOS os geradores do nav.html (catálogo completo do site real)? " +
-          "Isto vai LIMPAR todos os itens atuais e reinserir a árvore completa.",
-      )
-    )
-      return
+  const runImport = (html: string | null) => {
+    setImportResult(null)
     startTransition(async () => {
       try {
         const res = await fetch("/admin/generators/seed-from-nav", {
           method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: html ? JSON.stringify({ html }) : "{}",
         })
         const data = await res.json()
         if (!res.ok) {
           throw new Error(data?.error || "Erro desconhecido")
         }
-        const stats = data.stats
-          ? Object.entries(data.stats)
-              .map(([k, v]) => `  ${k}: ${v}`)
-              .join("\n")
-          : ""
-        alert(
-          `Importação completa: ${data.inserted} itens.\n\nPor categoria:\n${stats}`,
-        )
-        // Recarregar para refletir mudanças
-        window.location.reload()
+        setImportResult({
+          type: "ok",
+          message: `Importação completa: ${data.inserted} itens inseridos.`,
+          stats: data.stats,
+        })
+        setTimeout(() => {
+          setImportOpen(false)
+          setImportHtml("")
+          setImportResult(null)
+          window.location.reload()
+        }, 1500)
       } catch (err) {
-        alert(err instanceof Error ? err.message : "Erro ao importar")
+        setImportResult({
+          type: "error",
+          message: err instanceof Error ? err.message : "Erro ao importar",
+        })
       }
     })
+  }
+
+  const handleImportPasted = () => {
+    if (importHtml.trim().length < 50) {
+      setImportResult({
+        type: "error",
+        message: "Cole o HTML completo do nav (precisa conter <li>, <h3> e hrefs).",
+      })
+      return
+    }
+    if (
+      !confirm(
+        "Isto vai APAGAR todos os geradores atuais e importar a árvore do HTML colado. Continuar?",
+      )
+    )
+      return
+    runImport(importHtml)
+  }
+
+  const handleImportFromFile = () => {
+    if (
+      !confirm(
+        "Importar do arquivo scripts/nav.html no servidor? Isto vai APAGAR todos os itens atuais.",
+      )
+    )
+      return
+    runImport(null)
   }
 
   const handleClearAll = () => {
@@ -148,7 +183,10 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
         <Button
           type="button"
           variant="outline"
-          onClick={handleSeedFromNav}
+          onClick={() => {
+            setImportResult(null)
+            setImportOpen(true)
+          }}
           disabled={pending}
           style={{
             borderColor: "var(--orange)",
@@ -156,7 +194,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           }}
         >
           <Download className="h-4 w-4 mr-1" />
-          Importar do site real (nav.html)
+          Importar do HTML
         </Button>
         {!isEmpty && (
           <Button
@@ -186,14 +224,15 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
               </p>
               <Button
                 type="button"
-                onClick={handleSeedFromNav}
+                onClick={() => {
+                  setImportResult(null)
+                  setImportOpen(true)
+                }}
                 disabled={pending}
                 style={{ background: "var(--orange)", color: "var(--white)" }}
               >
                 <Download className="h-4 w-4 mr-1" />
-                {pending
-                  ? "Importando..."
-                  : "Importar do site real (nav.html)"}
+                {pending ? "Importando..." : "Importar do HTML"}
               </Button>
               <p className="text-xs text-muted-foreground">
                 ou{" "}
@@ -226,6 +265,86 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           )}
         </CardContent>
       </Card>
+
+      <Dialog
+        open={importOpen}
+        onOpenChange={(o) => {
+          if (!o) {
+            setImportOpen(false)
+            setImportHtml("")
+            setImportResult(null)
+          }
+        }}
+      >
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Importar geradores de HTML</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              Cole abaixo o HTML do menu (estrutura{" "}
+              <code className="text-xs bg-muted px-1 rounded">
+                {"<ul><li>...<h3>...</h3>...<a href=\"/en/...\">"}
+              </code>
+              ). O parser detecta automaticamente categorias, ícones (background-image)
+              e links.
+            </p>
+            <Textarea
+              value={importHtml}
+              onChange={(e) => setImportHtml(e.target.value)}
+              placeholder='<div class="generator-menu__wrapper"><ul>...</ul></div>'
+              rows={12}
+              className="font-mono text-xs"
+              disabled={pending}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                onClick={handleImportPasted}
+                disabled={pending || importHtml.trim().length === 0}
+                style={{
+                  background: "var(--orange)",
+                  color: "var(--white)",
+                }}
+              >
+                <Download className="h-4 w-4 mr-1" />
+                {pending ? "Importando..." : "Importar HTML colado"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleImportFromFile}
+                disabled={pending}
+              >
+                Usar scripts/nav.html
+              </Button>
+              <span className="text-xs text-muted-foreground ml-auto">
+                {importHtml.length.toLocaleString()} caracteres
+              </span>
+            </div>
+            {importResult && (
+              <div
+                className={`rounded-md border p-3 text-sm ${
+                  importResult.type === "ok"
+                    ? "border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-400"
+                    : "border-destructive/40 bg-destructive/10 text-destructive"
+                }`}
+              >
+                <p className="font-medium">{importResult.message}</p>
+                {importResult.stats && (
+                  <ul className="mt-2 grid grid-cols-2 gap-x-4 text-xs">
+                    {Object.entries(importResult.stats).map(([k, v]) => (
+                      <li key={k}>
+                        <span className="font-mono">{v}</span> &middot; {k}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-lg">

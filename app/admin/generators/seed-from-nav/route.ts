@@ -181,7 +181,7 @@ function flattenTree(root: Node): FlatRow[] {
   return rows
 }
 
-export async function POST() {
+export async function POST(req: Request) {
   const supabase = await createClient()
 
   // Verificação de admin
@@ -198,16 +198,32 @@ export async function POST() {
     return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
   }
 
-  // Ler o nav.html
-  const navPath = path.join(process.cwd(), "scripts", "nav.html")
-  let html: string
+  // Aceita HTML colado no body { html: "..." }; se vazio, lê de scripts/nav.html
+  let html: string | null = null
   try {
-    html = await fs.readFile(navPath, "utf-8")
-  } catch (err) {
-    return NextResponse.json(
-      { error: `nav.html não encontrado em ${navPath}` },
-      { status: 500 },
-    )
+    const body = await req.json().catch(() => null)
+    if (body && typeof body.html === "string" && body.html.trim().length > 0) {
+      html = body.html
+      console.log("[v0] seed-from-nav: usando HTML colado, tamanho:", html.length)
+    }
+  } catch {
+    // ignora — tenta arquivo
+  }
+
+  if (!html) {
+    const navPath = path.join(process.cwd(), "scripts", "nav.html")
+    try {
+      html = await fs.readFile(navPath, "utf-8")
+      console.log("[v0] seed-from-nav: usando arquivo nav.html, tamanho:", html.length)
+    } catch (err) {
+      return NextResponse.json(
+        {
+          error:
+            "Nenhum HTML fornecido. Cole o HTML no campo de texto ou coloque o arquivo em scripts/nav.html.",
+        },
+        { status: 400 },
+      )
+    }
   }
 
   const tree = parseNavHtml(html)
