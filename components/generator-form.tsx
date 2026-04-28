@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { createClient } from "@/lib/supabase/client"
+import { LoginModal } from "./login-modal"
 
 interface FieldOption {
   value: string
@@ -50,6 +52,18 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const [taskId, setTaskId] = useState<string | null>(null)
   const [generationStatus, setGenerationStatus] = useState<"idle" | "added" | "started" | "restart" | "end" | "error">("idle")
   const [showModal, setShowModal] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [showLoginModal, setShowLoginModal] = useState(false)
+
+  // Check if user is logged in
+  useEffect(() => {
+    const checkUser = async () => {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      setIsLoggedIn(!!user)
+    }
+    checkUser()
+  }, [])
 
   // Converter fields para steps se não houver steps definidos
   const formSteps: Step[] = steps && steps.length > 0 
@@ -527,17 +541,51 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               {loading ? "Generating..." : "Preview will appear here"}
             </div>
           )}
-          {preview && (
-            <button
-              type="button"
-              className="generator-download-btn"
-              onClick={handleDownload}
-            >
-              Download
-            </button>
+          {preview && !isLoggedIn && (
+            <div className="generator-download-buttons">
+              <a 
+                className="button generator-download-btn" 
+                href={preview} 
+                download
+              >
+                Download
+              </a>
+              <button
+                type="button"
+                className="button green generator-download-btn-nowatermark"
+                onClick={() => setShowLoginModal(true)}
+              >
+                Download without watermark
+              </button>
+            </div>
+          )}
+          {preview && isLoggedIn && (
+            <div className="generator-download-buttons">
+              <a 
+                className="button generator-download-btn" 
+                href={preview} 
+                download
+              >
+                Download
+              </a>
+              <a 
+                className="button green generator-download-btn-nowatermark" 
+                href={preview.replace('_watermark', '')} 
+                download
+              >
+                Download without watermark
+              </a>
+            </div>
           )}
         </div>
       </div>
+
+      {/* Login Modal for Download without watermark */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        mode="signup"
+      />
 
       {/* Loading Modal */}
       {showModal && (
