@@ -174,7 +174,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   }
 
   // Poll for generation status
-  const [isFirstPoll, setIsFirstPoll] = useState(true)
+  const [pollCount, setPollCount] = useState(0)
   
   useEffect(() => {
     if (!taskId || generationStatus === "end" || generationStatus === "error") return
@@ -194,40 +194,40 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
           }
           setLoading(false)
           setShowModal(false)
-          setIsFirstPoll(true) // Reset for next generation
+          setPollCount(0) // Reset for next generation
         } else if (status === "added" || status === "queue") {
           setGenerationStatus("added")
-          setIsFirstPoll(false)
+          setPollCount(prev => prev + 1) // Continue polling
         } else if (status === "started" || status === "processing") {
           setGenerationStatus("started")
-          setIsFirstPoll(false)
+          setPollCount(prev => prev + 1) // Continue polling
         } else if (status === "restart") {
           setGenerationStatus("restart")
-          setIsFirstPoll(false)
+          setPollCount(prev => prev + 1) // Continue polling
         } else if (["mrz_error", "server_error", "not_queue", "error", "failed"].includes(status)) {
           setGenerationStatus("error")
           setError(result.error || result.message || status)
           setLoading(false)
           setShowModal(false)
-          setIsFirstPoll(true) // Reset for next generation
+          setPollCount(0) // Reset for next generation
         } else {
-          // Not ready yet, mark as not first poll
-          setIsFirstPoll(false)
+          // Not ready yet, continue polling
+          setPollCount(prev => prev + 1)
         }
       } catch {
         setGenerationStatus("error")
         setError("Error checking status")
         setLoading(false)
         setShowModal(false)
-        setIsFirstPoll(true) // Reset for next generation
+        setPollCount(0) // Reset for next generation
       }
     }
 
     // First poll after 15 seconds, subsequent polls after 7.5 seconds
-    const delay = isFirstPoll ? 15000 : 7500
+    const delay = pollCount === 0 ? 15000 : 7500
     const timer = setTimeout(pollResult, delay)
     return () => clearTimeout(timer)
-  }, [taskId, generationStatus, isFirstPoll])
+  }, [taskId, generationStatus, pollCount])
 
   const normalizeOptions = (options?: FieldOption[] | string[]): FieldOption[] => {
     if (!options) return []
