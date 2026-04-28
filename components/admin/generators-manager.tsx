@@ -340,11 +340,13 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           }
         }}
       >
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
+        <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
+          <DialogHeader className="shrink-0">
             <DialogTitle>Importar geradores de HTML</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
+
+          {/* Conteúdo com scroll */}
+          <div className="flex-1 overflow-y-auto min-h-0 space-y-4 pr-2">
             {/* Área de upload de arquivo */}
             <div>
               <p className="text-sm font-medium text-foreground mb-2">Carregar arquivo</p>
@@ -406,20 +408,26 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
               <div className="flex-1 border-t border-border" />
             </div>
 
-            {/* Textarea de colar */}
+            {/* Textarea de colar - altura fixa com scroll interno */}
             <div>
               <p className="text-sm font-medium text-foreground mb-2">Colar HTML</p>
               <Textarea
                 value={importHtml}
                 onChange={(e) => { setImportHtml(e.target.value); if (importFile) setImportFile(null) }}
                 placeholder='<div class="generator-menu__wrapper"><ul>...</ul></div>'
-                rows={8}
-                className="font-mono text-xs"
+                className="font-mono text-xs h-40 resize-none"
                 disabled={pending}
               />
+              {importHtml.length > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {importHtml.length.toLocaleString()} caracteres carregados
+                </p>
+              )}
             </div>
+          </div>
 
-            {/* Ações */}
+          {/* Ações - sempre visíveis no fundo */}
+          <div className="shrink-0 border-t border-border pt-4 mt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
@@ -438,9 +446,6 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
               >
                 Usar scripts/nav.html do servidor
               </Button>
-              <span className="text-xs text-muted-foreground ml-auto">
-                {importHtml.length.toLocaleString()} caracteres
-              </span>
             </div>
             {importResult && (
               <div
