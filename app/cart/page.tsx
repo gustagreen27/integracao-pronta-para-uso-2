@@ -1,13 +1,25 @@
 import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
 import { CartContent } from "@/components/cart-content"
+import Link from "next/link"
 
 export default async function CartPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect("/")
+    return (
+      <div className="cart-page">
+        <div className="cart-container">
+          <h1 className="cart-title">Shopping Cart</h1>
+          <div className="cart-empty">
+            <p>Please log in to view your cart</p>
+            <Link href="/" className="button green">
+              Go to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   const { data: items } = await supabase
