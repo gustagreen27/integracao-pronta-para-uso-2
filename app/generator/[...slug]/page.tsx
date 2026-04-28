@@ -112,9 +112,9 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
               style={{ marginBottom: '20px' }}
             >
               <h1 itemProp="name" className="name">{generator.name}</h1>
-              <div>
+              <div className="price">
                 <span itemProp="priceCurrency" content="USD">$ </span>
-                <span itemProp="price" content={formattedPrice} className="price">
+                <span itemProp="price" content={formattedPrice}>
                   {formattedPrice}
                 </span>
               </div>
