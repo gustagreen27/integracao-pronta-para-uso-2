@@ -259,37 +259,32 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 
 /* Generator Form Layout */
 .generator-form-layout { display: flex; gap: 20px; }
-.generator-form-left { flex: 1; background: var(--white); border-radius: 10px; overflow: hidden; }
+.generator-form-left { flex: 1; }
 .generator-form-right { flex: 1; background: var(--white); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; }
 
-/* Generator Steps */
-.generator-steps { display: flex; }
-.generator-step { padding: 12px 25px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
-.generator-step.active { color: var(--orange); background: transparent; }
-.generator-step:not(.active) { background: #4a4a4a; color: white; }
-
 /* Generator Form Content */
-.generator-form-content { padding: 20px; }
+.generator-form-content { padding: 20px; background: var(--white); border-radius: 0 0 10px 10px; }
 .generator-form-title { color: var(--orange); font-size: 16px; font-weight: 600; margin-bottom: 20px; text-align: center; }
 .generator-form-error { background: #fef2f2; color: #dc2626; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
 .generator-form-status { background: #f0f9ff; color: #0369a1; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center; }
 
 /* Generator Form Fields */
 .generator-form-field { margin-bottom: 15px; }
-.generator-form-field label { display: block; margin-bottom: 5px; font-size: 14px; color: #333; }
-.generator-form-field .required-star { color: var(--orange); margin-right: 3px; }
-.generator-form-field input, .generator-form-field select, .generator-form-field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-border); border-radius: 5px; font-size: 14px; transition: border-color 0.2s; }
+.generator-form-field label { display: block; margin-bottom: 5px; font-size: 14px; color: #333; text-decoration: underline; }
+.generator-form-field .required-star { color: var(--orange); margin-right: 3px; text-decoration: none; }
+.generator-form-field input, .generator-form-field select, .generator-form-field textarea { width: 100%; padding: 12px 15px; border: 1px solid var(--gray-border); border-radius: 5px; font-size: 14px; transition: border-color 0.2s; background: var(--white); }
 .generator-form-field input:focus, .generator-form-field select:focus, .generator-form-field textarea:focus { outline: none; border-color: var(--orange); }
+.generator-form-field input::placeholder { color: #999; }
 
 /* Generator Form Actions */
 .generator-form-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
 
 /* Generator Result */
 .generator-result-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; text-align: center; }
-.generator-result-preview { flex: 1; display: flex; align-items: center; justify-content: center; background: #f9f9f9; border-radius: 5px; min-height: 300px; overflow: hidden; }
+.generator-result-preview { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; min-height: 300px; overflow: hidden; }
 .generator-result-preview img { max-width: 100%; max-height: 400px; object-fit: contain; }
 .generator-result-placeholder { color: #999; font-size: 14px; }
-.generator-download-btn { width: 100%; margin-top: 15px; padding: 12px; border: 2px solid var(--orange); background: transparent; color: var(--orange); border-radius: 5px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.generator-download-btn { width: 100%; margin-top: 15px; padding: 12px; border: 1px solid var(--orange); background: transparent; color: var(--orange); border-radius: 5px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
 .generator-download-btn:hover { background: var(--orange); color: white; }
 
 @media (max-width: 768px) {
