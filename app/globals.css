@@ -200,6 +200,8 @@
 .modal-content {
   position: relative;
   animation: slideIn 0.3s ease-out;
+  /* espaço extra acima para o botão X ficar fora do card */
+  padding-top: 40px;
 }
 
 @keyframes slideIn {
@@ -214,29 +216,32 @@
 }
 
 .modal-card {
-  background-color: var(--card);
+  background-color: #fff;
   border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  max-width: 450px;
-  width: 90vw;
-  padding: 40px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+  width: 380px;
+  max-width: 90vw;
+  padding: 36px 40px 40px;
 }
 
 .modal-close {
   position: absolute;
-  top: -40px;
+  top: 0;
   right: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--white);
-  border-radius: 50%;
+  background: none;
+  border: none;
   cursor: pointer;
-  font-size: 24px;
-  color: var(--grey-500);
-  transition: all 0.2s;
+  font-size: 28px;
+  font-weight: 700;
+  color: #FF8200;
+  line-height: 1;
+  transition: opacity 0.2s;
+  padding: 0;
 }
 
 .modal-close::before {
@@ -244,27 +249,39 @@
 }
 
 .modal-close:hover {
-  background-color: var(--grey-50);
-  color: var(--black);
+  opacity: 0.7;
 }
 
 /* Button Styles */
 .button {
-  display: inline-flex;
+  display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
   padding: 0 32px;
   font-size: 16px;
-  line-height: 40px;
-  border: 0;
+  height: 44px;
   border-radius: 5px;
   cursor: pointer;
-  transition: all 0.23s;
-  margin: 10px;
+  transition: opacity 0.2s;
+  font-weight: 500;
+  border: none;
 }
 
 .button:not(:disabled):hover {
-  transform: scale(1.02);
+  opacity: 0.88;
+}
+
+.button.green {
+  background-color: #FF8200;
+  color: #fff;
+  border: none;
+}
+
+.button.grey {
+  background-color: #fff;
+  color: #333;
+  border: 1px solid #d0d0d0;
 }
 
 .button.green {
@@ -803,40 +820,41 @@ footer {
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .login-form__field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .login-form__field label {
   font-size: 14px;
   font-weight: 500;
-  color: var(--grey-700);
+  color: #000;
 }
 
 .login-form__field .input {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid var(--input);
+  border: 1px solid #d0d0d0;
   border-radius: 6px;
   font-size: 14px;
   transition: border-color 0.2s, box-shadow 0.2s;
-  background-color: var(--white);
-  color: var(--black);
+  background-color: #fff;
+  color: #000;
+  box-sizing: border-box;
 }
 
 .login-form__field .input:focus {
   outline: none;
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px var(--orange-light);
+  border-color: #FF8200;
+  box-shadow: 0 0 0 3px rgba(255, 130, 0, 0.15);
 }
 
 .login-form__field .input::placeholder {
-  color: var(--grey-400);
+  color: #aaa;
 }
 
 .login-form__field .rules {

@@ -60,6 +60,9 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login' }: Log
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        {/* X laranja no canto superior direito, fora do card */}
+        <span className="modal-close" onClick={onClose} />
+
         <div className="modal-card">
           <div className="login">
             {mode === "login" ? (
@@ -148,9 +151,6 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login' }: Log
             )}
           </div>
         </div>
-        <span className="modal-close" onClick={onClose}>
-          ×
-        </span>
       </div>
     </div>
   )
