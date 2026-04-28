@@ -71,27 +71,22 @@ function parseNavHtml(html: string): Node {
       }
     } else if (tagName === "div" && !isClose) {
       // Extrair ícone de background-image no style
-      const styleMatch = attrs.match(/style=["']([^"']*)["']/i)
-      if (styleMatch && stack.length > 1) {
-        const style = styleMatch[1]
-        // Captura URL dentro de url(...) - suporta:
-        // url('https://...'), url("https://..."), url(https://...)
-        // Com caracteres especiais (/, ?, =, &, _, -, etc)
-        let urlMatch: RegExpExecArray | null = null
-        
-        // Primeiro tenta com aspas simples ou duplas
-        urlMatch = style.match(/url\s*\(\s*['"]([^'"]+)['"]\s*\)/i)
-        
-        // Se não encontrou, tenta sem aspas mas até o próximo )
-        if (!urlMatch) {
-          urlMatch = style.match(/url\s*\(\s*([^)]+?)\s*\)/i)
-        }
+      // O style pode ser style="..." ou style='...'
+      // Importante: style="background-image:url('...')" contém aspas simples
+      // dentro de aspas duplas, então NÃO podemos usar [^"'] como delimitador
+      let styleValue: string | null = null
+      const styleDQ = attrs.match(/style="([^"]*)"/i)  // aspas duplas
+      const styleSQ = attrs.match(/style='([^']*)'/i)  // aspas simples
+      if (styleDQ) styleValue = styleDQ[1]
+      else if (styleSQ) styleValue = styleSQ[1]
+      
+      if (styleValue && stack.length > 1) {
+        // Extrair URL de background-image:url(...)
+        // Suporta: url('...'), url("..."), url(...)
+        const urlMatch = styleValue.match(/url\s*\(\s*['"]?([^)'"]+?)['"]?\s*\)/)
         
         if (urlMatch) {
-          let url = urlMatch[1].trim()
-          // Remover aspas se ainda estiverem presentes
-          url = url.replace(/^['"]|['"]$/g, '')
-          
+          const url = urlMatch[1].trim()
           if (url && (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("//"))) {
             const currentNode = stack[stack.length - 1]
             if (!currentNode.icon) {
