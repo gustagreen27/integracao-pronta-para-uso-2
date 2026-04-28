@@ -1,6 +1,5 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
-import { menuData, type MenuItem as StaticMenuItem } from "@/lib/menu-data"
 import { flattenMenuTree } from "@/lib/menu-flatten"
 
 export interface MenuTreeNode {
@@ -53,16 +52,6 @@ function buildTree(rows: Row[]): MenuTreeNode[] {
   return attach(null)
 }
 
-function mapStatic(item: StaticMenuItem): MenuTreeNode {
-  return {
-    id: item.id,
-    name: item.name,
-    icon: item.icon,
-    href: item.href,
-    children: item.children?.map(mapStatic),
-  }
-}
-
 export async function getMenuTree(): Promise<MenuTreeNode[]> {
   try {
     const supabase = await createClient()
@@ -73,24 +62,19 @@ export async function getMenuTree(): Promise<MenuTreeNode[]> {
 
     if (error) {
       console.log("[v0] getMenuTree error:", error.message)
-      return menuData.map(mapStatic)
+      return []
     }
 
     const rows = (data ?? []) as Row[]
-    console.log("[v0] getMenuTree loaded rows:", rows.length)
 
     if (rows.length === 0) {
-      // Banco vazio: retorna fallback estático.
-      // Não fazemos auto-seed aqui porque a home é pública (sem permissão de escrita
-      // via RLS) e isso só causaria erros silenciosos. O seed é feito pelo admin.
-      console.log("[v0] getMenuTree using static fallback (db empty)")
-      return menuData.map(mapStatic)
+      return []
     }
 
     return buildTree(rows)
   } catch (e) {
     console.log("[v0] getMenuTree exception:", e instanceof Error ? e.message : e)
-    return menuData.map(mapStatic)
+    return []
   }
 }
 

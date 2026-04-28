@@ -1,4 +1,4 @@
-import { menuData, type MenuItem } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/menu-data"
 
 export type FlatRow = {
   id: string
@@ -20,7 +20,7 @@ export type FlatRow = {
  * O href permanece o mesmo (ex: /en/usa_passport), então o link
  * continua apontando para o gerador correto.
  */
-export function flattenMenuTree(nodes: MenuItem[] = menuData): FlatRow[] {
+export function flattenMenuTree(nodes: MenuItem[]): FlatRow[] {
   const acc: FlatRow[] = []
   const seenIds = new Set<string>()
 

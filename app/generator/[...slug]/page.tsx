@@ -1,30 +1,25 @@
 import { notFound } from "next/navigation"
-import { menuData, type MenuItem } from "@/lib/menu-data"
+import { createClient } from "@/lib/supabase/server"
 import { GeneratorForm } from "@/components/generator-form"
-import { Button } from "@/components/ui/button" // Fixed import to use correct path and named import
+import { Button } from "@/components/ui/button"
 
-function findGenerator(slug: string[]): MenuItem | null {
-  const searchId = slug[slug.length - 1] // Get the last segment (e.g., "usa-drivers-license")
+async function findGenerator(slug: string[]) {
+  const searchId = slug[slug.length - 1]
+  const supabase = await createClient()
+  
+  const { data } = await supabase
+    .from("menu_items")
+    .select("id, name, icon, href")
+    .eq("id", searchId)
+    .limit(1)
+    .single()
 
-  function searchRecursive(items: MenuItem[]): MenuItem | null {
-    for (const item of items) {
-      if (item.id === searchId && !item.children) {
-        return item
-      }
-      if (item.children) {
-        const found = searchRecursive(item.children)
-        if (found) return found
-      }
-    }
-    return null
-  }
-
-  return searchRecursive(menuData)
+  return data
 }
 
 export default async function GeneratorPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params
-  const generator = findGenerator(slug)
+  const generator = await findGenerator(slug)
 
   if (!generator || generator.children) {
     notFound()

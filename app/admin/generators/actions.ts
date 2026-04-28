@@ -81,7 +81,9 @@ export async function deleteMenuItem(id: string) {
 
 export async function seedMenuItems() {
   const supabase = await assertAdmin()
-  const rows = flattenMenuTree()
+  // Seed agora é feito via importação HTML (seed-from-nav route)
+  // Esta função mantida para compatibilidade mas usa array vazio
+  const rows = flattenMenuTree([])
   console.log("[v0] seedMenuItems: total rows to insert:", rows.length)
 
   // Insere em chunks pequenos para evitar timeout
