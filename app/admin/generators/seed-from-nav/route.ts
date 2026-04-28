@@ -74,16 +74,25 @@ function parseNavHtml(html: string): Node {
       const styleMatch = attrs.match(/style=["']([^"']*)["']/i)
       if (styleMatch && stack.length > 1) {
         const style = styleMatch[1]
-        // Captura URL dentro de url(...) - suporta múltiplos formatos:
+        // Captura URL dentro de url(...) - suporta:
         // url('https://...'), url("https://..."), url(https://...)
-        let urlMatch = style.match(/url\s*\(\s*['"]([^'"]+)['"]\s*\)/)
+        // Com caracteres especiais (/, ?, =, &, _, -, etc)
+        let urlMatch: RegExpExecArray | null = null
+        
+        // Primeiro tenta com aspas simples ou duplas
+        urlMatch = style.match(/url\s*\(\s*['"]([^'"]+)['"]\s*\)/i)
+        
+        // Se não encontrou, tenta sem aspas mas até o próximo )
         if (!urlMatch) {
-          urlMatch = style.match(/url\s*\(\s*([^)]+)\s*\)/)
+          urlMatch = style.match(/url\s*\(\s*([^)]+?)\s*\)/i)
         }
         
         if (urlMatch) {
           let url = urlMatch[1].trim()
-          if (url && url.startsWith("http")) {
+          // Remover aspas se ainda estiverem presentes
+          url = url.replace(/^['"]|['"]$/g, '')
+          
+          if (url && (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("//"))) {
             const currentNode = stack[stack.length - 1]
             if (!currentNode.icon) {
               currentNode.icon = url
@@ -221,6 +230,14 @@ export async function POST(req: Request) {
 
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
+  
+  // Debug: verificar quantos itens têm ícone
+  const itemsWithIcon = rows.filter(r => r.icon).length
+  console.log("[v0] seed-from-nav debug:", {
+    total: rows.length,
+    withIcon: itemsWithIcon,
+    firstFewRows: rows.slice(0, 3).map(r => ({ name: r.name, icon: r.icon ? r.icon.substring(0, 50) : null }))
+  })
 
   // Limpar e reinserir (cascade remove filhos automaticamente)
   const { error: deleteErr } = await supabase
