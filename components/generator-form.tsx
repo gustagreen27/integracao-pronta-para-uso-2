@@ -306,12 +306,13 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               {currentStepFields.map((field) => {
                 const fieldName = getFieldName(field)
                 const fieldLabel = getFieldLabel(field)
+                const fieldType = field.type?.toLowerCase() || "text"
                 return (
-                  <div key={fieldName} className="generator-form-field">
+                  <div key={fieldName} className={`form-field is-${fieldType}`}>
                     <div className="field-wrapper">
-                      <label htmlFor={fieldName}>
-                        {field.required && <span className="required-star">*</span>}
-                        {fieldLabel}
+                      <label className="label" htmlFor={fieldName}>
+                        {field.required && <span className="red">*</span>}
+                        {" "}{fieldLabel}
                       </label>
                       {renderField(field)}
                     </div>

@@ -104,7 +104,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
         <Sidebar items={menuTree} />
         <main>
           <div className="generator-page">
-            {/* Grid principal com grid-area */}
+            {/* Grid principal com grid-area - estrutura igual ao HTML de referência */}
             <div className="generator-page__top">
               {/* Title block - grid-area: 1/1/2/2 */}
               <div 
@@ -121,8 +121,8 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
                 </div>
               </div>
 
-              {/* Generator Form - grid-area: 2/1/4/2 */}
-              {/* Result - grid-area: 1/2/4/3 */}
+              {/* Generator Form (section) - grid-area: 2/1/4/2 */}
+              {/* Result (div) - grid-area: 1/2/4/3 */}
               <GeneratorForm 
                 generatorId={generatorSlug}
                 generatorName={generator.name}

@@ -292,31 +292,21 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 @media (max-width: 952px) { .generator-page__top-generator__form .wrapper { height: fit-content; visibility: visible; opacity: 1; padding: 0; } }
 .generator-page__top-generator__form .wrapper .title { color: #000; font-size: 20px; margin: 10px 12px 20px; font-weight: 700; display: flex; flex-direction: row; justify-content: center; align-items: center; }
 
-/* Form Fields */
-.form-field { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin-top: 12px; width: 100%; }
-.form-field:first-of-type { margin-top: 0; }
-.form-field:last-child { margin-bottom: 12px; }
-.form-field .field-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; }
-.form-field .field-wrapper .label, .form-field label { font-size: 16px; font-weight: 300; margin-bottom: 4px; overflow-wrap: break-word; max-width: 100%; }
-.form-field .field-wrapper .label .red, .form-field .required-star { color: red; }
-.form-field input[type="text"], .form-field input[type="email"], .form-field input[type="tel"], .form-field input[type="date"], .form-field select, .form-field textarea { width: 100%; height: 50px; padding: 8px 12px 0; color: var(--black); font-size: 18px; line-height: 40px; background: transparent; border: 1px solid var(--gray-border); border-radius: 5px; outline: none; transition: border 0.25s; }
-.form-field input[type="text"].error, .form-field input[type="email"].error, .form-field input[type="tel"].error, .form-field input[type="date"].error { border-color: red; }
-.form-field input[type="text"]::placeholder, .form-field input[type="email"]::placeholder, .form-field input[type="tel"]::placeholder, .form-field input[type="date"]::placeholder { opacity: 0; transition: opacity 0.25s; }
-.form-field input[type="text"]:not(.error):hover, .form-field input[type="text"]:not(.error):focus, .form-field input[type="email"]:not(.error):hover, .form-field input[type="email"]:not(.error):focus, .form-field input[type="tel"]:not(.error):hover, .form-field input[type="tel"]:not(.error):focus, .form-field input[type="date"]:not(.error):hover, .form-field input[type="date"]:not(.error):focus { border: 1px solid var(--black); }
-.form-field input[type="text"]:not(.error):focus::placeholder, .form-field input[type="email"]:not(.error):focus::placeholder, .form-field input[type="tel"]:not(.error):focus::placeholder, .form-field input[type="date"]:not(.error):focus::placeholder { opacity: 1; }
-
-/* Generator Form Fields (alias) */
-.generator-form-field { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin-top: 12px; width: 100%; }
-.generator-form-field:first-of-type { margin-top: 0; }
-.generator-form-field:last-child { margin-bottom: 12px; }
-.generator-form-field .field-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; }
-.generator-form-field .field-wrapper .label, .generator-form-field label { font-size: 16px; font-weight: 300; margin-bottom: 4px; overflow-wrap: break-word; max-width: 100%; }
-.generator-form-field .field-wrapper .label .red, .generator-form-field .required-star { color: red; }
-.generator-form-field input[type="text"], .generator-form-field input[type="email"], .generator-form-field input[type="tel"], .generator-form-field input[type="date"], .generator-form-field select, .generator-form-field textarea { width: 100%; height: 50px; padding: 8px 12px 0; color: var(--black); font-size: 18px; line-height: 40px; background: transparent; border: 1px solid var(--gray-border); border-radius: 5px; outline: none; transition: border 0.25s; }
-.generator-form-field input[type="text"].error, .generator-form-field input[type="email"].error, .generator-form-field input[type="tel"].error, .generator-form-field input[type="date"].error { border-color: red; }
-.generator-form-field input[type="text"]::placeholder, .generator-form-field input[type="email"]::placeholder, .generator-form-field input[type="tel"]::placeholder, .generator-form-field input[type="date"]::placeholder { opacity: 0; transition: opacity 0.25s; }
-.generator-form-field input[type="text"]:not(.error):hover, .generator-form-field input[type="text"]:not(.error):focus, .generator-form-field input[type="email"]:not(.error):hover, .generator-form-field input[type="email"]:not(.error):focus, .generator-form-field input[type="tel"]:not(.error):hover, .generator-form-field input[type="tel"]:not(.error):focus, .generator-form-field input[type="date"]:not(.error):hover, .generator-form-field input[type="date"]:not(.error):focus { border: 1px solid var(--black); }
-.generator-form-field input[type="text"]:not(.error):focus::placeholder, .generator-form-field input[type="email"]:not(.error):focus::placeholder, .generator-form-field input[type="tel"]:not(.error):focus::placeholder, .generator-form-field input[type="date"]:not(.error):focus::placeholder { opacity: 1; }
+/* Form Fields - igual ao CSS de referência */
+.wrapper .form-field { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin-top: 12px; width: 100%; }
+.wrapper .form-field:first-of-type { margin-top: 0; }
+.wrapper .form-field:last-child { margin-bottom: 12px; }
+.wrapper .form-field .field-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; }
+.wrapper .form-field .field-wrapper .label { font-size: 16px; font-weight: 300; margin-bottom: 4px; overflow-wrap: break-word; max-width: 100%; }
+.wrapper .form-field .field-wrapper .label .red { color: red; }
+.wrapper .form-field .field-wrapper input[type="text"], .wrapper .form-field .field-wrapper input[type="email"], .wrapper .form-field .field-wrapper input[type="tel"], .wrapper .form-field .field-wrapper input[type="date"] { width: 100%; height: 50px; padding: 8px 12px 0; color: var(--black); font-size: 18px; line-height: 40px; background: transparent; border: 1px solid var(--gray-border); border-radius: 5px; outline: none; transition: border 0.25s; }
+.wrapper .form-field .field-wrapper input[type="text"].error, .wrapper .form-field .field-wrapper input[type="email"].error, .wrapper .form-field .field-wrapper input[type="tel"].error, .wrapper .form-field .field-wrapper input[type="date"].error { border-color: red; }
+.wrapper .form-field .field-wrapper input[type="text"]::placeholder, .wrapper .form-field .field-wrapper input[type="email"]::placeholder, .wrapper .form-field .field-wrapper input[type="tel"]::placeholder, .wrapper .form-field .field-wrapper input[type="date"]::placeholder { opacity: 0; transition: opacity 0.25s; }
+.wrapper .form-field .field-wrapper input[type="text"]:not(.error):hover, .wrapper .form-field .field-wrapper input[type="text"]:not(.error):focus, .wrapper .form-field .field-wrapper input[type="email"]:not(.error):hover, .wrapper .form-field .field-wrapper input[type="email"]:not(.error):focus, .wrapper .form-field .field-wrapper input[type="tel"]:not(.error):hover, .wrapper .form-field .field-wrapper input[type="tel"]:not(.error):focus, .wrapper .form-field .field-wrapper input[type="date"]:not(.error):hover, .wrapper .form-field .field-wrapper input[type="date"]:not(.error):focus { border: 1px solid var(--black); }
+.wrapper .form-field .field-wrapper input[type="text"]:not(.error):focus::placeholder, .wrapper .form-field .field-wrapper input[type="email"]:not(.error):focus::placeholder, .wrapper .form-field .field-wrapper input[type="tel"]:not(.error):focus::placeholder, .wrapper .form-field .field-wrapper input[type="date"]:not(.error):focus::placeholder { opacity: 1; }
+/* Radio field specific */
+.wrapper .form-field.is-radio .field-wrapper { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; padding: 0 0 0 3px; }
+.wrapper .form-field.is-radio .field-wrapper .label { margin: 0 0 0 10px; }
 
 /* Generator Form Actions */
 .generator-form-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
