@@ -4,10 +4,43 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import type { MenuItem } from "@/lib/menu-types"
+import {
+  Home,
+  Wrench,
+  Newspaper,
+  HelpCircle,
+  Mail,
+  Globe,
+  FileText,
+  CreditCard,
+  User,
+  Settings,
+  ChevronDown,
+  type LucideIcon,
+} from "lucide-react"
 
 interface MenuItemProps {
   item: MenuItem
   level: number
+}
+
+// Mapeamento de nomes de ícones para componentes Lucide
+const iconMap: Record<string, LucideIcon> = {
+  home: Home,
+  tool: Wrench,
+  newspaper: Newspaper,
+  "help-circle": HelpCircle,
+  mail: Mail,
+  globe: Globe,
+  file: FileText,
+  "credit-card": CreditCard,
+  user: User,
+  settings: Settings,
+}
+
+function IconComponent({ name, className }: { name: string; className?: string }) {
+  const Icon = iconMap[name] || FileText
+  return <Icon className={className} size={20} />
 }
 
 const ArrowSvg = () => (
@@ -45,7 +78,7 @@ export function MenuItemComponent({ item, level }: MenuItemProps) {
           style={{ cursor: "pointer" }}
         >
           <div className="generator-menu__type-icon">
-            <div className="generator-menu__icon" style={{ backgroundImage: `url('${item.icon}')` }} />
+            <IconComponent name={item.icon} />
           </div>
           <div className="generator-menu__type-content">
             <h3 itemProp="name">{item.name}</h3>
@@ -80,7 +113,7 @@ export function MenuItemComponent({ item, level }: MenuItemProps) {
           style={{ cursor: "pointer" }}
         >
           <div className="generator-menu__type-icon">
-            <div className="generator-menu__icon" style={{ backgroundImage: `url('${item.icon}')` }} />
+            <IconComponent name={item.icon} />
           </div>
           <div className="generator-menu__type-content">
             <h3 itemProp="name">{item.name}</h3>
@@ -106,12 +139,12 @@ export function MenuItemComponent({ item, level }: MenuItemProps) {
   return (
     <li>
       <Link
-        href={buildPath(item)}
+        href={item.href || buildPath(item)}
         className="generator-menu__type-button"
         itemProp="url"
       >
         <div className="generator-menu__type-icon">
-          <div className="generator-menu__icon" style={{ backgroundImage: `url('${item.icon}')` }} />
+          <IconComponent name={item.icon} />
         </div>
         <div className="generator-menu__type-content" itemProp="name">
           <h4>{item.name}</h4>

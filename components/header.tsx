@@ -1,8 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { LanguageDropdown } from "./language-dropdown"
 import { LoginModal } from "./login-modal"
+import { createClient } from "@/lib/supabase/client"
 
 // Cart SVG icon component (matches original design)
 function CartIcon() {
@@ -13,101 +15,8 @@ function CartIcon() {
   )
 }
 
-// Email extraction helpers (adaptado do PHP header.php)
-function extractEmailFromJWT(jwt: string): string {
-  try {
-    if (typeof jwt !== "string" || !jwt.includes(".")) return ""
-    const parts = jwt.split(".")
-    if (parts.length < 2) return ""
-    
-    let payloadB64 = parts[1]
-    // base64url decode
-    payloadB64 = payloadB64.replace(/-/g, "+").replace(/_/g, "/")
-    const rem = payloadB64.length % 4
-    if (rem) payloadB64 += "=".repeat(4 - rem)
-    
-    const json = atob(payloadB64)
-    const data = JSON.parse(json)
-    
-    if (typeof data !== "object" || !data) return ""
-    
-    // Check common fields
-    for (const field of ["email", "mail", "upn", "preferred_username"]) {
-      if (data[field] && typeof data[field] === "string") return data[field]
-    }
-    
-    // Recursive search para encontrar algum email em objetos aninhados
-    function findEmail(obj: any): string {
-      if (typeof obj === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(obj)) {
-        return obj
-      }
-      if (typeof obj === "object" && obj !== null) {
-        for (const key in obj) {
-          const result = findEmail(obj[key])
-          if (result) return result
-        }
-      }
-      return ""
-    }
-    
-    return findEmail(data)
-  } catch {
-    return ""
-  }
-}
-
-function extractEmailFromString(s: string): string {
-  if (!s || typeof s !== "string") return ""
-  const match = s.match(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/i)
-  return match ? match[1] : ""
-}
-
-// Resolver email do usuário logado (de múltiplas fontes)
-function resolveUserEmail(): string {
-  // 1. Verificar localStorage para dados da sessão
-  try {
-    const stored = localStorage.getItem("user_email")
-    if (stored && typeof stored === "string" && stored.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)) {
-      return stored
-    }
-  } catch {}
-  
-  // 2. Verificar cookies
-  try {
-    const cookies = document.cookie.split("; ").reduce((acc, cookie) => {
-      const [key, value] = cookie.split("=")
-      acc[key] = decodeURIComponent(value || "")
-      return acc
-    }, {} as Record<string, string>)
-    
-    // Procurar em cookies comuns
-    for (const key of ["user_email", "usuario_email", "email", "auth_token", "token", "access_token"]) {
-      if (cookies[key]) {
-        if (key.includes("token")) {
-          const email = extractEmailFromJWT(cookies[key])
-          if (email) return email
-        } else {
-          const email = extractEmailFromString(cookies[key])
-          if (email) return email
-        }
-      }
-    }
-  } catch {}
-  
-  // 3. Verificar Authorization header (via API)
-  try {
-    const auth = localStorage.getItem("authorization")
-    if (auth && auth.includes("Bearer ")) {
-      const jwt = auth.replace(/Bearer\s+/i, "")
-      const email = extractEmailFromJWT(jwt)
-      if (email) return email
-    }
-  } catch {}
-  
-  return ""
-}
-
 export function Header() {
+  const router = useRouter()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [loginMode, setLoginMode] = useState<"login" | "signup">("login")
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -115,18 +24,36 @@ export function Header() {
   const [cartCount] = useState(0)
 
   useEffect(() => {
-    // Expor estado de login ao window (para scripts do cliente)
-    window.IS_LOGGED = isLoggedIn
-    window.USER_LOGGED_IN = isLoggedIn
-    window.isLoggedIn = () => !!isLoggedIn
-  }, [isLoggedIn])
+    // Verificar sessão do Supabase
+    const checkSession = async () => {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      
+      if (user) {
+        setIsLoggedIn(true)
+        setUserEmail(user.email || "")
+      } else {
+        setIsLoggedIn(false)
+        setUserEmail("")
+      }
+    }
+    
+    checkSession()
 
-  useEffect(() => {
-    // Resolver email do usuário
-    const email = resolveUserEmail()
-    if (email) {
-      setUserEmail(email)
-      setIsLoggedIn(true)
+    // Ouvir mudanças de autenticação
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        setIsLoggedIn(true)
+        setUserEmail(session.user.email || "")
+      } else {
+        setIsLoggedIn(false)
+        setUserEmail("")
+      }
+    })
+
+    return () => {
+      subscription.unsubscribe()
     }
   }, [])
 
@@ -142,13 +69,12 @@ export function Header() {
     setIsLoginModalOpen(true)
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const supabase = createClient()
+    await supabase.auth.signOut()
     setIsLoggedIn(false)
     setUserEmail("")
-    try {
-      localStorage.removeItem("user_email")
-      document.cookie = "user_email=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-    } catch {}
+    router.refresh()
   }
 
   const handleLoginSuccess = (email: string) => {

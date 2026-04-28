@@ -2,6 +2,8 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
 
 interface LoginModalProps {
   isOpen: boolean
@@ -43,20 +45,20 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     setIsLoading(true)
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
       })
-      const data = await res.json()
 
-      if (!res.ok) {
-        setError(data.error || "Login failed")
+      if (error) {
+        setError(error.message)
         return
       }
 
       if (onSuccess) onSuccess(email)
       onClose()
+      window.location.reload()
     } catch {
       setError("An error occurred. Please try again.")
     } finally {
@@ -81,20 +83,25 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     setIsLoading(true)
 
     try {
-      const res = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+      const supabase = createClient()
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? 
+            `${window.location.origin}/auth/callback`,
+        },
       })
-      const data = await res.json()
 
-      if (!res.ok) {
-        setError(data.error || "Sign up failed")
+      if (error) {
+        setError(error.message)
         return
       }
 
       if (onSuccess) onSuccess(email)
       onClose()
+      // Mostrar mensagem de confirmação de email se necessário
+      alert("Account created! Please check your email to confirm your account.")
     } catch {
       setError("An error occurred. Please try again.")
     } finally {
