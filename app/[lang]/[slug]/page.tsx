@@ -147,9 +147,9 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
               />
             </div>
 
-            {/* Description se existir */}
+            {/* Description para SEO - visualmente oculta */}
             {generatorData.description && (
-              <div className="generator-page__description">
+              <div className="sr-only" aria-hidden="true">
                 <h2>Description</h2>
                 <div dangerouslySetInnerHTML={{ __html: generatorData.description }} />
               </div>
