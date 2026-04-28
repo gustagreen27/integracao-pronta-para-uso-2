@@ -104,27 +104,25 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
         <Sidebar items={menuTree} />
         <main>
           <div className="generator-page">
-            {/* Grid de 2 colunas */}
-            <div className="generator-page__grid">
-              {/* Coluna Esquerda - Titleblock + Form empilhados */}
-              <div className="generator-page__left-column">
-                {/* Title block */}
-                <div 
-                  className="generator-page__top-titleblock"
-                  itemScope
-                  itemType="https://schema.org/Offer"
-                >
-                  <h1 itemProp="name" className="name">{generator.name}</h1>
-                  <div className="price">
-                    <span itemProp="priceCurrency" content="USD">$ </span>
-                    <span itemProp="price" content={formattedPrice}>
-                      {formattedPrice}
-                    </span>
-                  </div>
+            {/* Grid principal com grid-area */}
+            <div className="generator-page__top">
+              {/* Title block - grid-area: 1/1/2/2 */}
+              <div 
+                className="generator-page__top-titleblock"
+                itemScope
+                itemType="https://schema.org/Offer"
+              >
+                <h1 itemProp="name" className="name">{generator.name}</h1>
+                <div>
+                  <span itemProp="priceCurrency" content="USD">$ </span>
+                  <span itemProp="price" content={formattedPrice} className="price">
+                    {formattedPrice}
+                  </span>
                 </div>
               </div>
 
-              {/* O GeneratorForm retorna Fragment com form (vai para grid) + result (vai para grid) */}
+              {/* Generator Form - grid-area: 2/1/4/2 */}
+              {/* Result - grid-area: 1/2/4/3 */}
               <GeneratorForm 
                 generatorId={generatorSlug}
                 generatorName={generator.name}

@@ -353,10 +353,10 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         </div>
       </section>
 
-      {/* Result Section - vai na coluna direita */}
+      {/* Result Section - grid-area: 1/2/4/3 */}
       <div className="generator-page__top-result">
-        <h2>Result:</h2>
-        <div className="generator-result-preview">
+        <div>
+          <h2>Result:</h2>
           {preview ? (
             <img src={preview} alt="Generated document" className="image" />
           ) : (
@@ -364,16 +364,16 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               {loading ? "Generating..." : "Preview will appear here"}
             </div>
           )}
+          {preview && (
+            <button
+              type="button"
+              className="generator-download-btn"
+              onClick={handleDownload}
+            >
+              Download
+            </button>
+          )}
         </div>
-        {preview && (
-          <button
-            type="button"
-            className="generator-download-btn"
-            onClick={handleDownload}
-          >
-            Download
-          </button>
-        )}
       </div>
     </>
   )
