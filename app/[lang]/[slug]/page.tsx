@@ -6,6 +6,22 @@ import { notFound } from "next/navigation"
 
 export const dynamic = "force-dynamic"
 
+interface FieldOption {
+  value: string
+  label: string
+}
+
+interface Field {
+  name: string
+  type: string
+  label: string
+  required?: boolean
+  placeholder?: string
+  options?: FieldOption[] | string[]
+  pattern?: string
+  default?: string
+}
+
 interface GeneratorData {
   id: number
   name: string
@@ -16,6 +32,7 @@ interface GeneratorData {
   category?: string
   icon?: string
   preview_image?: string
+  fields?: Field[]
 }
 
 async function getGeneratorData(slug: string): Promise<GeneratorData | null> {
@@ -111,6 +128,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
               <GeneratorForm 
                 generatorId={slug}
                 generatorName={generatorData.name}
+                fields={generatorData.fields}
               />
             </div>
 
