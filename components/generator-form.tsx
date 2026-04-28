@@ -333,10 +333,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                     disabled={loading}
                     onClick={handleGenerate}
                   >
-                    <div className="text">
-                      <span>{loading ? "Generating..." : "Generate"}</span>
-                      <small>Please make sure all fields are filled in correctly!</small>
-                    </div>
+                    {loading ? "Generating..." : "Generate"}
                   </button>
                 </div>
               )}
@@ -370,10 +367,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                   disabled={loading}
                   onClick={handleGenerate}
                 >
-                  <div className="text">
-                    <span>{loading ? "Generating..." : "Generate"}</span>
-                    <small>Please make sure all fields are filled in correctly!</small>
-                  </div>
+                  {loading ? "Generating..." : "Generate"}
                 </button>
               </div>
             </div>
