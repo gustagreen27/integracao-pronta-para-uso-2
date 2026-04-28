@@ -65,11 +65,23 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" dir="ltr" className="bg-background">
+    <html lang="en" dir="ltr" className="bg-background dark">
       <head>
         <link rel="icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        
+        {/* Bootstrap Icons */}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+        
+        {/* PWA Meta Tags */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Verif Tools" />
+        <link rel="manifest" href="/manifest.json" />
+        
+        {/* XTracky Tracking (if configured) */}
+        <script defer src="https://api.xtracky.com/scripts/sdk.js" data-token=""></script>
       </head>
       <body className={inter.className} itemScope itemType="http://schema.org/WebPage">
         <Script id="gtag-init" strategy="afterInteractive">
@@ -84,6 +96,36 @@ export default function RootLayout({
           src="https://www.googletagmanager.com/gtag/js?id=G-WVPKPK97SQ"
           strategy="afterInteractive"
         />
+        
+        {/* Global window helpers (como no PHP header.php) */}
+        <Script id="global-helpers" strategy="beforeInteractive">
+          {`
+            // Expose login state to client
+            window.IS_LOGGED = false;
+            window.USER_LOGGED_IN = false;
+            window.isLoggedIn = function(){ return !!window.IS_LOGGED; };
+            
+            // Hide header on auth pages
+            window.RG_NO_CHROME = false;
+            window.RG_SKIP_BODY_PADDING = false;
+            
+            // Defensive fix for browser extensions
+            (function(w){
+              try {
+                if (!w || !w.VSC) return;
+                if (typeof w.VSC === 'object' && typeof w.VSC.inIframe !== 'function') {
+                  w.VSC.inIframe = function(){
+                    try { return w.self !== w.top; } catch(e){ return true; }
+                  };
+                }
+              } catch (e) { /* noop */ }
+            })(window);
+            
+            // Ensure dark theme
+            document.documentElement.classList.add('dark');
+          `}
+        </Script>
+        
         {children}
         <Analytics />
       </body>

@@ -7,9 +7,10 @@ interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
   mode?: 'login' | 'signup'
+  onSuccess?: (email: string) => void
 }
 
-export function LoginModal({ isOpen, onClose, mode: initialMode = 'login' }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, mode: initialMode = 'login', onSuccess }: LoginModalProps) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -27,6 +28,7 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login' }: Log
 
     setTimeout(() => {
       setIsLoading(false)
+      if (onSuccess) onSuccess(email)
       onClose()
     }, 1000)
   }
@@ -46,6 +48,7 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login' }: Log
 
     setTimeout(() => {
       setIsLoading(false)
+      if (onSuccess) onSuccess(email)
       onClose()
     }, 1000)
   }
