@@ -72,11 +72,13 @@ function parseNavHtml(html: string): Node {
         titleBuf = ""
       }
     } else if (tagName === "div" && !isClose) {
-      // Extrair ícone de background-image
-      const styleMatch = attrs.match(/style=["']([^"']*background-image:[^"']*)/i)
-      if (styleMatch && stack.length > 1) {
-        const urlMatch = styleMatch[1].match(/background-image:\s*url\(['"]?([^)'"]+)['"]?\)/)
-        if (urlMatch) {
+      // Extrair ícone de background-image no style
+      const styleMatch = attrs.match(/style=["']([^"']*)["']/i)
+      if (styleMatch) {
+        const style = styleMatch[1]
+        // Captura URL dentro de url(...)
+        const urlMatch = style.match(/url\(['"]?([^)'"]+)['"]?\)/)
+        if (urlMatch && stack.length > 1) {
           const currentNode = stack[stack.length - 1]
           if (!currentNode.icon) {
             currentNode.icon = urlMatch[1]
@@ -213,8 +215,6 @@ export async function POST(req: Request) {
 
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
-  
-  console.log("[v0] seed-from-nav: parseado", rows.length, "itens do HTML de", html.length, "chars")
 
   // Limpar e reinserir (cascade remove filhos automaticamente)
   const { error: deleteErr } = await supabase
