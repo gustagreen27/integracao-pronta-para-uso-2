@@ -197,6 +197,27 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     return options.map(opt => typeof opt === 'string' ? { value: opt, label: opt } : opt)
   }
 
+  // Helper to check for radio button pattern {{OPTION}}{{OPTION}}
+  const getRadioOptions = (field: Field): string[] | null => {
+    const sources = [
+      getFieldPlaceholder(field),
+      getFieldDefault(field),
+      getFieldLabel(field)
+    ]
+    for (const source of sources) {
+      const match = (source || '').match(/\{\{([^}]+)\}\}/g)
+      if (match && match.length > 1) {
+        return match.map(m => m.replace(/\{\{|\}\}/g, ''))
+      }
+    }
+    return null
+  }
+
+  // Clean label by removing {{OPTIONS}} pattern
+  const cleanLabel = (label: string): string => {
+    return label.replace(/\{\{[^}]+\}\}/g, '').trim()
+  }
+
   const renderField = (field: Field) => {
     const fieldType = field.type.toLowerCase()
     const fieldName = getFieldName(field)
@@ -204,15 +225,13 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     const fieldPlaceholder = getFieldPlaceholder(field)
     const fieldDefault = getFieldDefault(field)
 
-    // Check for {{OPTION}}{{OPTION}} pattern in placeholder or default value
-    const optionsMatch = (fieldPlaceholder || fieldDefault || '').match(/\{\{([^}]+)\}\}/g)
-    if (optionsMatch && optionsMatch.length > 1) {
-      const radioOptions = optionsMatch.map(match => match.replace(/\{\{|\}\}/g, ''))
+    // Check for {{OPTION}}{{OPTION}} pattern
+    const radioOptions = getRadioOptions(field)
+    if (radioOptions) {
       const currentValue = formData[fieldName] || radioOptions[0]
       
       return (
         <div className="labels-group-wrapper">
-          <span className="labels-group-hint">({radioOptions.join(', ')})</span>
           <div id={fieldName} className="labels-group">
             {radioOptions.map((option) => (
               <label key={option} className="radio">
@@ -354,14 +373,16 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               <h2 className="title">Input fields</h2>
               {currentStepFields.map((field) => {
                 const fieldName = getFieldName(field)
-                const fieldLabel = getFieldLabel(field)
+                const fieldLabel = cleanLabel(getFieldLabel(field))
                 const fieldType = field.type?.toLowerCase() || "text"
+                const radioOpts = getRadioOptions(field)
                 return (
                   <div key={fieldName} className={`form-field is-${fieldType}`}>
                     <div className="field-wrapper">
                       <label className="label" htmlFor={fieldName}>
                         {field.required && <span className="red">*</span>}
                         {" "}{fieldLabel}
+                        {radioOpts && <span className="label-hint"> ({radioOpts.join(', ')})</span>}
                       </label>
                       {renderField(field)}
                     </div>
@@ -389,14 +410,16 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               <h2 className="title">Input fields</h2>
               {allFields.map((field) => {
                 const fieldName = getFieldName(field)
-                const fieldLabel = getFieldLabel(field)
+                const fieldLabel = cleanLabel(getFieldLabel(field))
                 const fieldType = field.type?.toLowerCase() || "text"
+                const radioOpts = getRadioOptions(field)
                 return (
                   <div key={fieldName} className={`form-field is-${fieldType}`}>
                     <div className="field-wrapper">
                       <label className="label" htmlFor={fieldName}>
                         {field.required && <span className="red">*</span>}
                         {" "}{fieldLabel}
+                        {radioOpts && <span className="label-hint"> ({radioOpts.join(', ')})</span>}
                       </label>
                       {renderField(field)}
                     </div>
