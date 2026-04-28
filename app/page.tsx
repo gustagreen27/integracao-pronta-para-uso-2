@@ -1,8 +1,13 @@
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { MainContent } from "@/components/main-content"
+import { getMenuTree } from "@/lib/menu"
 
-export default function Home() {
+export const dynamic = "force-dynamic"
+
+export default async function Home() {
+  const menuTree = await getMenuTree()
+
   return (
     <div className="default" dir="ltr">
       <Header />
@@ -11,7 +16,7 @@ export default function Home() {
         itemType="https://schema.org/WebApplication"
         className="web-app main-content"
       >
-        <Sidebar />
+        <Sidebar items={menuTree} />
         <main>
           <MainContent />
         </main>

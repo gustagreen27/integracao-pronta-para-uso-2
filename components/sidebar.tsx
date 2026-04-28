@@ -3,10 +3,14 @@
 import { useState } from "react"
 import Link from "next/link"
 import { MenuItemComponent } from "./menu-item"
-import { menuData } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/menu-data"
 import { Logo } from "./logo"
 
-export function Sidebar() {
+interface SidebarProps {
+  items: MenuItem[]
+}
+
+export function Sidebar({ items }: SidebarProps) {
   const [query, setQuery] = useState("")
   const [showGenerators, setShowGenerators] = useState(true)
 
@@ -64,7 +68,7 @@ export function Sidebar() {
             itemType="https://schema.org/ItemList"
             itemProp="about"
           >
-            {menuData
+            {items
               .filter((item) =>
                 query === "" ||
                 item.name.toLowerCase().includes(query.toLowerCase()) ||
