@@ -92,9 +92,18 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
         <main>
           <div className="generator-page">
             {/* Top title block - igual ao PHP original */}
-            <div className="generator-page__top-titleblock">
-              <h1 className="name">{generatorData.name}</h1>
-              <p className="price">Price: ${formattedPrice}</p>
+            <div 
+              className="generator-page__top-titleblock"
+              itemScope
+              itemType="https://schema.org/Offer"
+            >
+              <h1 itemProp="name" className="name">{generatorData.name}</h1>
+              <div>
+                <span itemProp="priceCurrency" content="USD">$ </span>
+                <span itemProp="price" content={formattedPrice} className="price">
+                  {formattedPrice}
+                </span>
+              </div>
             </div>
 
             {/* Generator content com formulário */}
