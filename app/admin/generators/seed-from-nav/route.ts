@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { randomUUID } from "crypto"
 
 // =====================================================
 // Parser do nav.html - versão simplificada via regex
@@ -119,60 +120,72 @@ function slugify(s: string, maxLen = 60): string {
 }
 
 interface FlatRow {
-  id: string // TEXT slug
-  parent_id: string | null // TEXT slug
+  id: string // UUID
+  parent_id: string | null // UUID
   name: string
   icon: string | null
   href: string | null
   sort_order: number
   is_leaf: boolean
+  slug: string // slug para referência
 }
 
 function flattenTree(root: Node): FlatRow[] {
-  const used = new Set<string>()
+  const usedSlugs = new Set<string>()
   const rows: FlatRow[] = []
+  // Mapeamento de slug para UUID
+  const slugToUuid = new Map<string, string>()
 
-  function makeId(node: Node, path: string[]): string {
-    let id: string | null = null
+  function makeSlug(node: Node, path: string[]): string {
+    let slug: string | null = null
     if (node.href) {
       const m = node.href.match(/\/en\/([a-zA-Z0-9_\-/]+)/)
-      if (m) id = m[1].replace(/[^a-zA-Z0-9_]+/g, "_").replace(/_+$/g, "").toLowerCase()
+      if (m) slug = m[1].replace(/[^a-zA-Z0-9_]+/g, "_").replace(/_+$/g, "").toLowerCase()
     }
-    if (!id) {
-      id = path.map((p) => slugify(p)).join("__")
+    if (!slug) {
+      slug = path.map((p) => slugify(p)).join("__")
     }
-    let final = id
+    let final = slug
     let n = 2
-    while (used.has(final)) {
-      final = `${id}_${n}`
+    while (usedSlugs.has(final)) {
+      final = `${slug}_${n}`
       n++
     }
-    used.add(final)
+    usedSlugs.add(final)
     return final
   }
 
-  function walk(node: Node, parentId: string | null, path: string[]): void {
+  function walk(node: Node, parentSlug: string | null, path: string[]): void {
     let order = 0
     for (const child of node.children) {
       if (!child.name) {
         // skip e desce direto
-        walk(child, parentId, path)
+        walk(child, parentSlug, path)
         continue
       }
       const newPath = [...path, child.name]
-      const id = makeId(child, newPath)
+      const slug = makeSlug(child, newPath)
+      const uuid = randomUUID()
+      
+      // Mapear slug para UUID
+      slugToUuid.set(slug, uuid)
+      
+      // Obter UUID do pai
+      const parentUuid = parentSlug ? slugToUuid.get(parentSlug) ?? null : null
+      
       const namedChildren = child.children.filter((c) => c.name)
       const isLeaf = !!child.href && namedChildren.length === 0
       rows.push({
-        id,
-        parent_id: parentId,
+        id: uuid,
+        parent_id: parentUuid,
         name: child.name,
         icon: child.icon ?? null,
         href: child.href ?? null,
         sort_order: order++,
         is_leaf: isLeaf,
+        slug: slug,
       })
-      walk(child, id, newPath)
+      walk(child, slug, newPath)
     }
   }
 

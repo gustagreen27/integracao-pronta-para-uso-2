@@ -635,20 +635,33 @@ function ItemForm({
 
   return (
     <form action={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="id">ID (slug único)</Label>
-        <Input
-          id="id"
-          name="id"
-          defaultValue={initial.id}
-          required
-          readOnly={mode === "edit"}
-          placeholder="ex: countries_usa_dl"
-        />
-      </div>
+      {/* ID é UUID gerado automaticamente, não mostramos no create */}
+      {mode === "edit" && (
+        <>
+          <input type="hidden" name="id" value={initial.id} />
+          <div className="flex flex-col gap-2">
+            <Label>ID (somente leitura)</Label>
+            <Input
+              value={initial.id}
+              readOnly
+              disabled
+              className="font-mono text-xs bg-muted"
+            />
+          </div>
+        </>
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Nome</Label>
         <Input id="name" name="name" defaultValue={initial.name} required />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="slug">Slug (opcional, para referência)</Label>
+        <Input
+          id="slug"
+          name="slug"
+          defaultValue={""}
+          placeholder="ex: countries_usa_dl"
+        />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="parent_id">Categoria pai</Label>

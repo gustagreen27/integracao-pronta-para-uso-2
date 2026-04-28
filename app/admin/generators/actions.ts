@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { flattenMenuTree } from "@/lib/menu-flatten"
+import { randomUUID } from "crypto"
 
 async function assertAdmin() {
   const supabase = await createClient()
@@ -31,19 +32,22 @@ async function assertAdmin() {
 
 export async function createMenuItem(formData: FormData) {
   const supabase = await assertAdmin()
-  const id = String(formData.get("id") ?? "").trim()
   const name = String(formData.get("name") ?? "").trim()
   const parent_id = String(formData.get("parent_id") ?? "").trim() || null
   const icon = String(formData.get("icon") ?? "").trim() || null
   const href = String(formData.get("href") ?? "").trim() || null
   const sort_order = Number(formData.get("sort_order") ?? 0)
   const is_leaf = formData.get("is_leaf") === "on"
+  const slug = String(formData.get("slug") ?? "").trim() || null
 
-  if (!id || !name) throw new Error("ID and name are required")
+  if (!name) throw new Error("Name is required")
+
+  // Gerar UUID automaticamente
+  const id = randomUUID()
 
   const { error } = await supabase
     .from("menu_items")
-    .insert({ id, parent_id, name, icon, href, sort_order, is_leaf })
+    .insert({ id, parent_id, name, icon, href, sort_order, is_leaf, slug })
   if (error) throw new Error(error.message)
   revalidatePath("/admin/generators")
   revalidatePath("/")
