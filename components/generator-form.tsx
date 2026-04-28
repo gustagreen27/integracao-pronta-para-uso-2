@@ -100,40 +100,58 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     setShowModal(true)
 
     try {
-      const payload = {
-        generatorUrl: `https://verif.tools/${generatorId}/`,
-        userData: {
-          login: formData.login || "",
-          password: formData.password || "",
-        },
-        documentData: Object.fromEntries(
-          Object.entries(formData).filter(([key]) => !key.startsWith("image") && key !== "login" && key !== "password"),
-        ),
-        images: images,
-      }
+      // Build the data object from form fields (excluding images)
+      const data: Record<string, string> = {}
+      Object.entries(formData).forEach(([key, value]) => {
+        if (!key.startsWith("image") && value) {
+          data[key.toUpperCase()] = value
+        }
+      })
 
-      const response = await fetch("/api/generate", {
+      // Create FormData for multipart request
+      const formDataPayload = new FormData()
+      formDataPayload.append("generator", generatorId)
+      formDataPayload.append("data", JSON.stringify(data))
+
+      // Append images if any
+      Object.entries(images).forEach(([key, value]) => {
+        if (value && value.startsWith("data:")) {
+          // Convert base64 to blob
+          const byteString = atob(value.split(",")[1])
+          const mimeString = value.split(",")[0].split(":")[1].split(";")[0]
+          const ab = new ArrayBuffer(byteString.length)
+          const ia = new Uint8Array(ab)
+          for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i)
+          }
+          const blob = new Blob([ab], { type: mimeString })
+          formDataPayload.append(key, blob, `${key}.jpg`)
+        }
+      })
+
+      const response = await fetch("https://api.veriftools.fans/api/integration/generate/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formDataPayload,
       })
 
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error || "Failed to generate document")
+        throw new Error(result.error || result.detail || "Failed to generate document")
       }
 
-      if (result.status === "SUCCESS") {
+      if (result.task_id) {
         setTaskId(result.task_id)
         setGenerationStatus("added")
-      } else if (result.status === "FAIL") {
-        setError(result.reason || "Generation failed")
+      } else {
+        setError("No task ID returned")
         setLoading(false)
+        setShowModal(false)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate document")
       setLoading(false)
+      setShowModal(false)
     }
   }
 
@@ -161,27 +179,28 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
 
     const pollResult = async () => {
       try {
-        const response = await fetch(`/api/generate/status?taskId=${taskId}`)
+        const response = await fetch(`https://api.veriftools.fans/api/integration/generation-status/${taskId}/`)
         const result = await response.json()
 
-        if (result.status === "END") {
+        const status = result.task_status?.toLowerCase()
+
+        if (status === "end") {
           setGenerationStatus("end")
-          // Verificar múltiplos campos possíveis para a imagem de preview
-          const previewUrl = result.image_preview || result.preview || result.image || result.result || result.url || result.link
-          if (previewUrl) {
-            setPreview(previewUrl)
+          // Use image_url from the API response
+          if (result.image_url) {
+            setPreview(result.image_url)
           }
           setLoading(false)
           setShowModal(false)
-        } else if (result.status === "ADDED") {
+        } else if (status === "added" || status === "queue") {
           setGenerationStatus("added")
-        } else if (result.status === "STARTED") {
+        } else if (status === "started" || status === "processing") {
           setGenerationStatus("started")
-        } else if (result.status === "RESTART") {
+        } else if (status === "restart") {
           setGenerationStatus("restart")
-        } else if (["MRZ_ERROR", "SERVER_ERROR", "NOT_QUEUE"].includes(result.status)) {
+        } else if (["mrz_error", "server_error", "not_queue", "error", "failed"].includes(status)) {
           setGenerationStatus("error")
-          setError(result.status)
+          setError(result.error || result.message || status)
           setLoading(false)
           setShowModal(false)
         }
