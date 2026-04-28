@@ -1,14 +1,20 @@
 import Link from "next/link"
 
+interface FaqLink {
+  href: string
+  label: string
+  external?: boolean
+}
+
 export function FooterExpec() {
-  const faqLinks = [
+  const faqLinks: FaqLink[] = [
     { href: "/news/how-to-use-veriftools", label: "How to create document on Verif Tools?" },
     { href: "/news/error-helper", label: "Typical problems with generating images" },
     { href: "/news/balance", label: "How to top up balance on Verif Tools?" },
     { href: "/news/signature", label: "How to create signature?" },
     { href: "/news/how-to-clean-exif", label: "How to remove Photoshop traces from photos?" },
     { href: "/news/referral-system-guide", label: "Referral program guide" },
-    { href: "/news/how-to-make-selfie", label: "How to print document and make selfie?" },
+    { href: "/news/how-to-make-selfie/", label: "How to print document and make selfie?" },
     { href: "https://api.veriftools.com/api/schema/swagger-ui/", label: "Verif Tools API", external: true },
     { href: "https://t.me/owner_veriftools", label: "Other question? Write to support!", external: true },
   ]

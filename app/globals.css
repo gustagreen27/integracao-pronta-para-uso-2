@@ -377,14 +377,17 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .web-app__description { max-width: 1200px; margin: 20px auto; padding: 40px; background-color: #fff; border-radius: 10px; }
 .web-app__description__title { font-size: 20px; font-weight: 600; }
 .web-app__description__text { margin: 12px 0 0; line-height: 22px; font-size: 20px; font-weight: 500; }
-.web-app__description-first-block { display: flex; gap: 20px; }
+.web-app__description-first-block { display: flex; gap: 20px; background-color: var(--bg-gray) !important; }
+.web-app__description.content.web-app__description-first-block { background-color: var(--bg-gray) !important; }
 @media screen and (max-width: 1100px) { .web-app__description-first-block { flex-direction: column; } }
 .web-app__faq { flex: 1; }
+.web-app__faq .homepage_title { color: var(--white); font-size: 20px; font-weight: 600; margin: 0 0 15px; }
 .web-app__faq li { padding: 5px 0; }
-.web-app__faq li a { text-decoration: underline; text-decoration-color: var(--orange); padding: 5px 0; }
-.web-app__faq li:before { content: "\2022 "; text-decoration: none; }
+.web-app__faq li a { text-decoration: underline; text-decoration-color: var(--orange); padding: 5px 0; color: #ff8200; }
+.web-app__faq li:before { content: "\2022 "; text-decoration: none; color: var(--orange); }
 .web-app__faq ul { list-style-type: none; padding-left: 0; margin: 0; }
 .web-app__video { flex: 1; max-width: 700px; }
+.web-app__video .homepage_title { color: var(--white); font-size: 20px; font-weight: 600; margin: 0 0 15px; }
 .web-app__video video { width: 100%; border-radius: 12px; }
 .web-app__mygrid { margin-top: 20px; display: grid; grid-gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); list-style: none; padding: 0; }
 
