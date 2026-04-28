@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { GeneratorForm } from "@/components/generator-form"
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
+import { FooterExpec } from "@/components/footer-expec"
 import { getMenuTree } from "@/lib/menu"
 
 interface Field {
@@ -140,6 +141,9 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
               </div>
             )}
           </div>
+          
+          {/* FAQ and Video section */}
+          <FooterExpec />
         </main>
       </div>
       <footer itemScope itemType="https://schema.org/WPFooter">
