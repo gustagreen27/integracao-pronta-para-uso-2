@@ -1,7 +1,7 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
-import { ChevronRight, Download, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react"
+import { useMemo, useRef, useState, useTransition } from "react"
+import { ChevronRight, Download, FileUp, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -33,11 +33,14 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
   const [creating, setCreating] = useState<{ parentId: string | null } | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [importHtml, setImportHtml] = useState("")
+  const [importFile, setImportFile] = useState<File | null>(null)
+  const [dragOver, setDragOver] = useState(false)
   const [importResult, setImportResult] = useState<{
     type: "ok" | "error"
     message: string
     stats?: Record<string, number>
   } | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [pending, startTransition] = useTransition()
 
   const tree = useMemo(() => buildTree(items), [items])
@@ -107,17 +110,45 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     })
   }
 
+  const loadFile = (file: File) => {
+    if (!file.name.match(/\.(html|htm|txt)$/i)) {
+      setImportResult({ type: "error", message: "Apenas arquivos .html, .htm ou .txt são aceitos." })
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const content = e.target?.result as string
+      setImportHtml(content)
+      setImportFile(file)
+      setImportResult(null)
+    }
+    reader.readAsText(file, "utf-8")
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) loadFile(file)
+    e.target.value = ""
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setDragOver(false)
+    const file = e.dataTransfer.files?.[0]
+    if (file) loadFile(file)
+  }
+
   const handleImportPasted = () => {
     if (importHtml.trim().length < 50) {
       setImportResult({
         type: "error",
-        message: "Cole o HTML completo do nav (precisa conter <li>, <h3> e hrefs).",
+        message: "Cole o HTML completo ou carregue um arquivo .html/.txt com a estrutura do menu.",
       })
       return
     }
     if (
       !confirm(
-        "Isto vai APAGAR todos os geradores atuais e importar a árvore do HTML colado. Continuar?",
+        "Isto vai APAGAR todos os geradores atuais e importar a árvore do HTML. Continuar?",
       )
     )
       return
@@ -304,6 +335,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           if (!o) {
             setImportOpen(false)
             setImportHtml("")
+            setImportFile(null)
             setImportResult(null)
           }
         }}
@@ -312,35 +344,91 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           <DialogHeader>
             <DialogTitle>Importar geradores de HTML</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">
-              Cole abaixo o HTML do menu (estrutura{" "}
-              <code className="text-xs bg-muted px-1 rounded">
-                {"<ul><li>...<h3>...</h3>...<a href=\"/en/...\">"}
-              </code>
-              ). O parser detecta automaticamente categorias, ícones (background-image)
-              e links.
-            </p>
-            <Textarea
-              value={importHtml}
-              onChange={(e) => setImportHtml(e.target.value)}
-              placeholder='<div class="generator-menu__wrapper"><ul>...</ul></div>'
-              rows={12}
-              className="font-mono text-xs"
-              disabled={pending}
-            />
+          <div className="flex flex-col gap-4">
+            {/* Área de upload de arquivo */}
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Carregar arquivo</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".html,.htm,.txt"
+                onChange={handleFileChange}
+                className="hidden"
+                disabled={pending}
+              />
+              <div
+                onClick={() => !pending && fileInputRef.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleDrop}
+                className={`relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 cursor-pointer transition-colors ${
+                  dragOver
+                    ? "border-orange-400 bg-orange-50 dark:bg-orange-950/20"
+                    : "border-border hover:border-muted-foreground/50 hover:bg-muted/50"
+                }`}
+              >
+                {importFile ? (
+                  <div className="flex items-center gap-2 text-sm">
+                    <FileUp className="h-4 w-4 text-green-600" />
+                    <span className="font-medium text-foreground">{importFile.name}</span>
+                    <span className="text-muted-foreground">({(importFile.size / 1024).toFixed(1)} KB)</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setImportFile(null)
+                        setImportHtml("")
+                        setImportResult(null)
+                      }}
+                      className="ml-1 rounded-full hover:bg-muted p-0.5"
+                    >
+                      <X className="h-3 w-3 text-muted-foreground" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <FileUp className="h-8 w-8 text-muted-foreground" />
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-foreground">
+                        Clique para selecionar ou arraste um arquivo
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">.html, .htm ou .txt</p>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Separador */}
+            <div className="flex items-center gap-2">
+              <div className="flex-1 border-t border-border" />
+              <span className="text-xs text-muted-foreground">ou cole o HTML diretamente</span>
+              <div className="flex-1 border-t border-border" />
+            </div>
+
+            {/* Textarea de colar */}
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Colar HTML</p>
+              <Textarea
+                value={importHtml}
+                onChange={(e) => { setImportHtml(e.target.value); if (importFile) setImportFile(null) }}
+                placeholder='<div class="generator-menu__wrapper"><ul>...</ul></div>'
+                rows={8}
+                className="font-mono text-xs"
+                disabled={pending}
+              />
+            </div>
+
+            {/* Ações */}
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 onClick={handleImportPasted}
                 disabled={pending || importHtml.trim().length === 0}
-                style={{
-                  background: "var(--orange)",
-                  color: "var(--white)",
-                }}
+                style={{ background: "var(--orange)", color: "var(--white)" }}
               >
                 <Download className="h-4 w-4 mr-1" />
-                {pending ? "Importando..." : "Importar HTML colado"}
+                {pending ? "Importando..." : "Importar"}
               </Button>
               <Button
                 type="button"
@@ -348,16 +436,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
                 onClick={handleImportFromFile}
                 disabled={pending}
               >
-                Usar scripts/nav.html
-              </Button>
-              <Button
-                type="button"
-                variant="default"
-                onClick={handleSetupFromNav}
-                disabled={pending}
-                className="bg-green-600 hover:bg-green-700 text-white"
-              >
-                Setup Inicial (Service Role)
+                Usar scripts/nav.html do servidor
               </Button>
               <span className="text-xs text-muted-foreground ml-auto">
                 {importHtml.length.toLocaleString()} caracteres
