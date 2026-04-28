@@ -251,7 +251,43 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       )
     }
 
-    if (fieldType === "file" || fieldType === "image" || fieldLabel.toLowerCase().includes("signature")) {
+    // Check if it's a signature field
+    const isSignature = fieldLabel.toLowerCase().includes("signature")
+    
+    // Check if it's a photo/image field (not signature)
+    const isPhotoField = (fieldType === "file" || fieldType === "image" || fieldName.toLowerCase().includes("image") || fieldLabel.toLowerCase().includes("photo")) && !isSignature
+
+    if (isPhotoField) {
+      const defaultPhoto = field.default || field.placeholder || `https://backend.com.de/media/generators/USA Passport/image1/PHOTODROP.jpg`
+      const currentImage = images[fieldName] || defaultPhoto
+      return (
+        <div className="preview">
+          <div className="file-input__container file-input">
+            <div className="wrapper">
+              <span>Drop file</span>
+            </div>
+            <div className="preview-wrapper">
+              <img alt={fieldName} src={currentImage} />
+            </div>
+            <div className="file-input">
+              <input
+                type="file"
+                className="input file-input"
+                id={fieldName}
+                accept="image/jpeg,image/png,image/jpg"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) handleFileUpload(fieldName, file)
+                }}
+              />
+              <span>Upload file</span>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (isSignature || fieldType === "file" || fieldType === "image") {
       const defaultSignature = "https://backend.com.de/media/generators/SSN/image1/signature.jpg"
       const currentImage = images[fieldName] || defaultSignature
       return (
