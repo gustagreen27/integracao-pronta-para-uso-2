@@ -79,11 +79,9 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
 
   const runImport = (html: string | null) => {
     setImportResult(null)
-    console.log("[v0] runImport chamado, html fornecido:", html ? `${html.length} chars` : "null (usar arquivo)")
     startTransition(async () => {
       try {
         const bodyPayload = html ? JSON.stringify({ html }) : "{}"
-        console.log("[v0] Enviando POST, body size:", bodyPayload.length)
         const res = await fetch("/admin/generators/seed-from-nav", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -141,8 +139,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     if (file) loadFile(file)
   }
 
-  const handleImportPasted = () => {
-    console.log("[v0] handleImportPasted chamado, importHtml length:", importHtml.length)
+  const handleImport = () => {
     if (importHtml.trim().length < 50) {
       setImportResult({
         type: "error",
@@ -156,18 +153,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
       )
     )
       return
-    console.log("[v0] Chamando runImport com HTML de", importHtml.length, "caracteres")
     runImport(importHtml)
-  }
-
-  const handleImportFromFile = () => {
-    if (
-      !confirm(
-        "Importar do arquivo scripts/nav.html no servidor? Isto vai APAGAR todos os itens atuais.",
-      )
-    )
-      return
-    runImport(null)
   }
 
   const handleSetupFromNav = () => {
@@ -436,20 +422,12 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                onClick={handleImportPasted}
+                onClick={handleImport}
                 disabled={pending || importHtml.trim().length === 0}
                 style={{ background: "var(--orange)", color: "var(--white)" }}
               >
                 <Download className="h-4 w-4 mr-1" />
                 {pending ? "Importando..." : "Importar"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleImportFromFile}
-                disabled={pending}
-              >
-                Usar scripts/nav.html do servidor
               </Button>
             </div>
             {importResult && (

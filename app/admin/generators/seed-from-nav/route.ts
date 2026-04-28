@@ -198,46 +198,34 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
   }
 
-  // Aceita HTML colado no body { html: "..." }; se vazio, lê de scripts/nav.html
+  // Aceita HTML colado no body { html: "..." }; requerido
   let html: string | null = null
   
   // Ler o body da request
   try {
     const text = await req.text()
-    console.log("[v0] seed-from-nav: body recebido, tamanho:", text.length)
     
     if (text && text.trim().length > 0) {
       const body = JSON.parse(text)
       if (body && typeof body.html === "string" && body.html.trim().length > 0) {
         html = body.html
-        console.log("[v0] seed-from-nav: usando HTML do body, tamanho:", html.length)
       }
     }
   } catch (parseErr) {
-    console.log("[v0] seed-from-nav: erro ao parsear body:", parseErr)
-    // ignora — tenta arquivo
+    // ignora erro de parse
   }
 
   if (!html) {
-    const navPath = path.join(process.cwd(), "scripts", "nav.html")
-    try {
-      html = await fs.readFile(navPath, "utf-8")
-      console.log("[v0] seed-from-nav: usando arquivo nav.html, tamanho:", html.length)
-    } catch (err) {
-      return NextResponse.json(
-        {
-          error:
-            "Nenhum HTML fornecido. Cole o HTML no campo de texto ou coloque o arquivo em scripts/nav.html.",
-        },
-        { status: 400 },
-      )
-    }
+    return NextResponse.json(
+      {
+        error: "Nenhum HTML fornecido no body. Envie { html: \"...\" } com o conteúdo do arquivo.",
+      },
+      { status: 400 },
+    )
   }
 
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
-
-  console.log("[v0] seed-from-nav: parseado", rows.length, "itens")
 
   // Limpar e reinserir (cascade remove filhos automaticamente)
   const { error: deleteErr } = await supabase
