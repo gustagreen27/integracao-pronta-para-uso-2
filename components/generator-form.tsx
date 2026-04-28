@@ -271,9 +271,9 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const currentStepFields = formSteps[activeStep]?.fields || []
 
   return (
-    <div className="generator-form-layout">
-      {/* Left Column - Form */}
-      <div className="generator-form-left">
+    <div className="generator-page__top">
+      {/* Left Column - Generator */}
+      <section className="generator-page__top-generator">
         {/* Steps tabs */}
         <div className="generator-page__top-generator__steps">
           {formSteps.map((step, index) => (
@@ -288,87 +288,94 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         </div>
 
         {/* Form content */}
-        <div className="generator-form-content">
-          <h3 className="generator-form-title">Input fields</h3>
+        <div className="generator-page__top-generator__form">
+          <form className="form">
+            <div className="wrapper is-active">
+              <h2 className="title">Input fields</h2>
 
-          {error && <div className="generator-form-error">{error}</div>}
+              {error && <div className="generator-form-error">{error}</div>}
 
-          {loading && generationStatus !== "idle" && (
-            <div className="generator-form-status">
-              {generationStatus === "added" && "Document added to queue..."}
-              {generationStatus === "started" && "Generating document..."}
-              {generationStatus === "restart" && "Restarting generation..."}
-            </div>
-          )}
-
-          <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }}>
-            {currentStepFields.map((field) => {
-              const fieldName = getFieldName(field)
-              const fieldLabel = getFieldLabel(field)
-              return (
-                <div key={fieldName} className="generator-form-field">
-                  <label htmlFor={fieldName}>
-                    {field.required && <span className="required-star">*</span>}
-                    {fieldLabel}
-                  </label>
-                  {renderField(field)}
+              {loading && generationStatus !== "idle" && (
+                <div className="generator-form-status">
+                  {generationStatus === "added" && "Document added to queue..."}
+                  {generationStatus === "started" && "Generating document..."}
+                  {generationStatus === "restart" && "Restarting generation..."}
                 </div>
-              )
-            })}
+              )}
 
-            <div className="generator-form-actions">
-              {activeStep > 0 && (
-                <button
-                  type="button"
-                  className="button grey"
-                  onClick={() => setActiveStep(activeStep - 1)}
-                >
-                  Previous
-                </button>
-              )}
-              {activeStep < formSteps.length - 1 ? (
-                <button
-                  type="button"
-                  className="button green"
-                  onClick={() => setActiveStep(activeStep + 1)}
-                >
-                  Next
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="button green"
-                  disabled={loading}
-                >
-                  {loading ? "Generating..." : "Generate"}
-                </button>
-              )}
+              {currentStepFields.map((field) => {
+                const fieldName = getFieldName(field)
+                const fieldLabel = getFieldLabel(field)
+                return (
+                  <div key={fieldName} className="generator-form-field">
+                    <div className="field-wrapper">
+                      <label htmlFor={fieldName}>
+                        {field.required && <span className="required-star">*</span>}
+                        {fieldLabel}
+                      </label>
+                      {renderField(field)}
+                    </div>
+                  </div>
+                )
+              })}
+
+              <div className="generator-form-actions">
+                {activeStep > 0 && (
+                  <button
+                    type="button"
+                    className="button grey"
+                    onClick={() => setActiveStep(activeStep - 1)}
+                  >
+                    Previous
+                  </button>
+                )}
+                {activeStep < formSteps.length - 1 ? (
+                  <button
+                    type="button"
+                    className="button green"
+                    onClick={() => setActiveStep(activeStep + 1)}
+                  >
+                    Next
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="button green"
+                    disabled={loading}
+                    onClick={handleGenerate}
+                  >
+                    {loading ? "Generating..." : "Generate"}
+                  </button>
+                )}
+              </div>
             </div>
           </form>
         </div>
-      </div>
+      </section>
 
       {/* Right Column - Result */}
-      <div className="generator-form-right">
-        <h3 className="generator-result-title">Result:</h3>
-        <div className="generator-result-preview">
-          {preview ? (
-            <img src={preview} alt="Generated document" />
-          ) : (
-            <div className="generator-result-placeholder">
-              {loading ? "Generating..." : "Preview will appear here"}
-            </div>
+      <div className="generator-page__top-result">
+        <div className="generator-result-content">
+          <h2>Result:</h2>
+          <div className="generator-result-preview">
+            {preview ? (
+              <img src={preview} alt="Generated document" className="image" />
+            ) : (
+              <div className="generator-result-placeholder">
+                {loading ? "Generating..." : "Preview will appear here"}
+              </div>
+            )}
+          </div>
+          {preview && (
+            <button
+              type="button"
+              className="generator-download-btn"
+              onClick={handleDownload}
+            >
+              Download
+            </button>
           )}
         </div>
-        {preview && (
-          <button
-            type="button"
-            className="generator-download-btn"
-            onClick={handleDownload}
-          >
-            Download
-          </button>
-        )}
       </div>
     </div>
   )

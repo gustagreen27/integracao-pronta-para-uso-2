@@ -104,11 +104,12 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
         <Sidebar items={menuTree} />
         <main>
           <div className="generator-page">
-            {/* Top title block */}
+            {/* Top title block - fora do GeneratorForm mas visible acima */}
             <div 
               className="generator-page__top-titleblock"
               itemScope
               itemType="https://schema.org/Offer"
+              style={{ marginBottom: '20px' }}
             >
               <h1 itemProp="name" className="name">{generator.name}</h1>
               <div>
@@ -119,16 +120,14 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
               </div>
             </div>
 
-            {/* Generator content com formulário */}
-            <div className="generator-page__content">
-              <GeneratorForm 
-                generatorId={generatorSlug}
-                generatorName={generator.name}
-                fields={generator.fields}
-                steps={generator.steps}
-                defaultPreview={generator.preview}
-              />
-            </div>
+            {/* Generator content com formulário e resultado */}
+            <GeneratorForm 
+              generatorId={generatorSlug}
+              generatorName={generator.name}
+              fields={generator.fields}
+              steps={generator.steps}
+              defaultPreview={generator.preview}
+            />
 
             {/* Description se existir */}
             {generator.description && (
