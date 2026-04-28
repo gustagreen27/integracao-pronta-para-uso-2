@@ -412,10 +412,10 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .web-app__video video { width: 100%; border-radius: 12px; }
 .web-app__mygrid { margin-top: 20px; display: grid; grid-gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); list-style: none; padding: 0; }
 
-/* Modal */
+/* Loading Modal (Generate) */
 .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.modal-content { background: #fff; border-radius: 4px; padding: 0; max-width: 400px; width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
-.modal-card { padding: 30px 25px; }
+.modal > .modal-content { background: #fff; border-radius: 4px; padding: 0; max-width: 400px; width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); position: relative; }
+.modal > .modal-content > .modal-card { padding: 30px 25px; }
 .status { text-align: center; }
 .status-title { font-size: 16px; font-weight: 600; color: #333; margin: 0 0 16px; }
 .status-description { font-size: 13px; color: #333; margin: 0 0 20px; line-height: 1.6; }
@@ -445,10 +445,10 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .language-dropdown.active > .language-dropdown__preview { border-color: #c4c4c4; }
 .language-dropdown.active > .language-dropdown__dropdown { height: fit-content; opacity: 1; cursor: pointer; overflow: visible; }
 
-/* Modal */
-.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 899; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
-.modal-content { position: relative; animation: slideIn 0.3s ease; }
-.modal-card { background-color: white; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); max-width: 90vw; max-height: 90vh; overflow: auto; }
+/* Login/Signup Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
+.modal-overlay > .modal-content { position: relative; animation: slideIn 0.3s ease; background: transparent; max-width: none; width: auto; box-shadow: none; }
+.modal-overlay > .modal-content > .modal-card { background-color: white; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); max-width: 90vw; max-height: 90vh; overflow: auto; padding: 0; }
 .modal-close { position: absolute; top: 16px; right: 16px; width: 24px; height: 24px; cursor: pointer; opacity: 1; transition: opacity 0.2s; z-index: 1; }
 .modal-close:hover { opacity: 0.7; }
 .modal-close:before, .modal-close:after { content: ''; position: absolute; width: 3px; height: 24px; background-color: var(--orange); top: 0; left: 11px; border-radius: 2px; }
