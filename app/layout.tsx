@@ -65,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" dir="ltr" className="bg-background dark">
+    <html lang="en" dir="ltr" className="bg-background">
       <head>
         <link rel="icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -121,8 +121,7 @@ export default function RootLayout({
               } catch (e) { /* noop */ }
             })(window);
             
-            // Ensure dark theme
-            document.documentElement.classList.add('dark');
+            // Light theme (default)
           `}
         </Script>
         
