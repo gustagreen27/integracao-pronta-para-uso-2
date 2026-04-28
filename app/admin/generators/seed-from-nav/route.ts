@@ -200,13 +200,21 @@ export async function POST(req: Request) {
 
   // Aceita HTML colado no body { html: "..." }; se vazio, lê de scripts/nav.html
   let html: string | null = null
+  
+  // Ler o body da request
   try {
-    const body = await req.json().catch(() => null)
-    if (body && typeof body.html === "string" && body.html.trim().length > 0) {
-      html = body.html
-      console.log("[v0] seed-from-nav: usando HTML colado, tamanho:", html.length)
+    const text = await req.text()
+    console.log("[v0] seed-from-nav: body recebido, tamanho:", text.length)
+    
+    if (text && text.trim().length > 0) {
+      const body = JSON.parse(text)
+      if (body && typeof body.html === "string" && body.html.trim().length > 0) {
+        html = body.html
+        console.log("[v0] seed-from-nav: usando HTML do body, tamanho:", html.length)
+      }
     }
-  } catch {
+  } catch (parseErr) {
+    console.log("[v0] seed-from-nav: erro ao parsear body:", parseErr)
     // ignora — tenta arquivo
   }
 

@@ -79,12 +79,15 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
 
   const runImport = (html: string | null) => {
     setImportResult(null)
+    console.log("[v0] runImport chamado, html fornecido:", html ? `${html.length} chars` : "null (usar arquivo)")
     startTransition(async () => {
       try {
+        const bodyPayload = html ? JSON.stringify({ html }) : "{}"
+        console.log("[v0] Enviando POST, body size:", bodyPayload.length)
         const res = await fetch("/admin/generators/seed-from-nav", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: html ? JSON.stringify({ html }) : "{}",
+          body: bodyPayload,
         })
         const data = await res.json()
         if (!res.ok) {
@@ -139,6 +142,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
   }
 
   const handleImportPasted = () => {
+    console.log("[v0] handleImportPasted chamado, importHtml length:", importHtml.length)
     if (importHtml.trim().length < 50) {
       setImportResult({
         type: "error",
@@ -152,6 +156,7 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
       )
     )
       return
+    console.log("[v0] Chamando runImport com HTML de", importHtml.length, "caracteres")
     runImport(importHtml)
   }
 
