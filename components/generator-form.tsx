@@ -1,10 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 interface FieldOption {
   value: string
@@ -22,20 +18,20 @@ interface Field {
   default?: string
 }
 
+interface Step {
+  name: string
+  fields: Field[]
+}
+
 interface GeneratorFormProps {
   generatorId: string
   generatorName: string
   fields?: Field[]
+  steps?: Step[]
 }
 
-// Campos padrão caso a API não retorne fields
-const DEFAULT_FIELDS: Field[] = [
-  { name: "FN", label: "First Name", type: "text", required: true },
-  { name: "LN", label: "Last Name", type: "text", required: true },
-  { name: "DOB", label: "Date of Birth", type: "text", placeholder: "DD.MM.YYYY", required: true },
-]
-
-export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorFormProps) {
+export function GeneratorForm({ generatorId, generatorName, fields, steps }: GeneratorFormProps) {
+  const [activeStep, setActiveStep] = useState(0)
   const [formData, setFormData] = useState<Record<string, string>>({})
   const [images, setImages] = useState<Record<string, string>>({})
   const [preview, setPreview] = useState<string | null>(null)
@@ -44,19 +40,26 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
   const [taskId, setTaskId] = useState<string | null>(null)
   const [generationStatus, setGenerationStatus] = useState<"idle" | "added" | "started" | "restart" | "end" | "error">("idle")
 
-  // Usar campos da API ou campos padrão
-  const formFields = fields && fields.length > 0 ? fields : DEFAULT_FIELDS
+  // Converter fields para steps se não houver steps definidos
+  const formSteps: Step[] = steps && steps.length > 0 
+    ? steps 
+    : fields && fields.length > 0 
+      ? [{ name: "Step 1", fields }] 
+      : [{ name: "Step 1", fields: [] }]
 
-  // Inicializar formData com valores default dos campos
+  // Todos os campos de todas as etapas
+  const allFields = formSteps.flatMap(step => step.fields)
+
+  // Inicializar formData com valores default
   useEffect(() => {
     const initialData: Record<string, string> = {}
-    formFields.forEach(field => {
+    allFields.forEach(field => {
       if (field.default) {
         initialData[field.name] = field.default
       }
     })
     setFormData(prev => ({ ...initialData, ...prev }))
-  }, [formFields])
+  }, [])
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -91,9 +94,7 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
 
       const response = await fetch("/api/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
 
@@ -106,15 +107,8 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
       if (result.status === "SUCCESS") {
         setTaskId(result.task_id)
         setGenerationStatus("added")
-        setLoading(true)
       } else if (result.status === "FAIL") {
-        if (result.reason === "GOOGLE_RECAPTCHA") {
-          setError("reCAPTCHA error. Please try again.")
-        } else if (result.reason === "FORM_ERROR") {
-          setError("Form error. Please check the fields.")
-        } else if (result.reason === "MRZ_ERROR") {
-          setError("MRZ error. Please check the data.")
-        }
+        setError(result.reason || "Generation failed")
         setLoading(false)
       }
     } catch (err) {
@@ -125,7 +119,6 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
 
   const handleDownload = async () => {
     if (!preview) return
-
     try {
       const response = await fetch(preview)
       const blob = await response.blob()
@@ -137,11 +130,12 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-    } catch (err) {
+    } catch {
       setError("Failed to download document")
     }
   }
 
+  // Poll for generation status
   useEffect(() => {
     if (!taskId || generationStatus === "end" || generationStatus === "error") return
 
@@ -150,28 +144,24 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
         const response = await fetch(`/api/generate/status?taskId=${taskId}`)
         const result = await response.json()
 
-        if (result.status === "ADDED") {
-          setGenerationStatus("added")
-        } else if (result.status === "RESTART") {
-          setGenerationStatus("restart")
-        } else if (result.status === "STARTED") {
-          setGenerationStatus("started")
-        } else if (result.status === "END") {
+        if (result.status === "END") {
           setGenerationStatus("end")
           setPreview(result.image_preview)
           setLoading(false)
-        } else if (result.status === "MRZ_ERROR" || result.status === "SERVER_ERROR") {
+        } else if (result.status === "ADDED") {
+          setGenerationStatus("added")
+        } else if (result.status === "STARTED") {
+          setGenerationStatus("started")
+        } else if (result.status === "RESTART") {
+          setGenerationStatus("restart")
+        } else if (["MRZ_ERROR", "SERVER_ERROR", "NOT_QUEUE"].includes(result.status)) {
           setGenerationStatus("error")
-          setError(result.status === "MRZ_ERROR" ? "MRZ error. Please check the data." : "Server error.")
-          setLoading(false)
-        } else if (result.status === "NOT_QUEUE") {
-          setGenerationStatus("error")
-          setError("Document not in queue.")
+          setError(result.status)
           setLoading(false)
         }
-      } catch (err) {
+      } catch {
         setGenerationStatus("error")
-        setError("Error checking status.")
+        setError("Error checking status")
         setLoading(false)
       }
     }
@@ -180,36 +170,9 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
     return () => clearTimeout(timer)
   }, [taskId, generationStatus])
 
-  const validateField = (field: Field, value: string) => {
-    if (field.required && !value?.trim()) {
-      return false
-    }
-    if (field.pattern && value) {
-      const regex = new RegExp(field.pattern)
-      return regex.test(value)
-    }
-    return true
-  }
-
-  const isFormValid = () => {
-    const requiredFields = formFields.filter((f) => f.required)
-    return requiredFields.every((field) => {
-      if (field.type === "file" || field.type === "image") {
-        return images[field.name]
-      }
-      return formData[field.name] && validateField(field, formData[field.name])
-    })
-  }
-
-  // Normalizar options para o formato { value, label }
   const normalizeOptions = (options?: FieldOption[] | string[]): FieldOption[] => {
     if (!options) return []
-    return options.map(opt => {
-      if (typeof opt === 'string') {
-        return { value: opt, label: opt }
-      }
-      return opt
-    })
+    return options.map(opt => typeof opt === 'string' ? { value: opt, label: opt } : opt)
   }
 
   const renderField = (field: Field) => {
@@ -217,27 +180,11 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
 
     if (fieldType === "file" || fieldType === "image") {
       return (
-        <div
-          className="file-upload-wrapper"
-          onDragOver={(e) => {
-            e.preventDefault()
-            e.currentTarget.classList.add("drag_over")
-          }}
-          onDragLeave={(e) => {
-            e.currentTarget.classList.remove("drag_over")
-          }}
-          onDrop={(e) => {
-            e.preventDefault()
-            e.currentTarget.classList.remove("drag_over")
-            const file = e.dataTransfer.files[0]
-            if (file) handleFileUpload(field.name, file)
-          }}
-        >
-          <Input
+        <div className="file-upload-wrapper">
+          <input
             id={field.name}
             type="file"
             accept="image/*"
-            required={field.required}
             onChange={(e) => {
               const file = e.target.files?.[0]
               if (file) handleFileUpload(field.name, file)
@@ -255,22 +202,19 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
     if (fieldType === "select" || fieldType === "dropdown") {
       const options = normalizeOptions(field.options)
       return (
-        <Select
+        <select
+          id={field.name}
           value={formData[field.name] || ""}
-          onValueChange={(value) => handleInputChange(field.name, value)}
-          required={field.required}
+          onChange={(e) => handleInputChange(field.name, e.target.value)}
+          className="form-select"
         >
-          <SelectTrigger>
-            <SelectValue placeholder={`Select ${field.label.toLowerCase()}`} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <option value="">Select {field.label.toLowerCase()}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       )
     }
 
@@ -280,96 +224,123 @@ export function GeneratorForm({ generatorId, generatorName, fields }: GeneratorF
           id={field.name}
           value={formData[field.name] || ""}
           onChange={(e) => handleInputChange(field.name, e.target.value)}
-          placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
-          required={field.required}
+          placeholder={field.placeholder || ""}
           className="form-textarea"
           rows={4}
         />
       )
     }
 
-    // Default: input text, number, date, etc.
     return (
-      <Input
+      <input
         id={field.name}
         type={fieldType === "number" ? "number" : "text"}
         value={formData[field.name] || ""}
         onChange={(e) => handleInputChange(field.name, e.target.value)}
-        placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
-        required={field.required}
-        className={validateField(field, formData[field.name] || "") ? "ready" : ""}
+        placeholder={field.placeholder || ""}
+        className="form-input"
       />
     )
   }
 
+  const currentStepFields = formSteps[activeStep]?.fields || []
+
   return (
-    <div className="generator-form-container">
-      <div className="form-section">
-        {generationStatus === "added" && (
-          <div className="status-modal">
-            <p>Document added to queue...</p>
-          </div>
-        )}
-        {generationStatus === "restart" && (
-          <div className="status-modal">
-            <p>Restarting generation...</p>
-          </div>
-        )}
-        {generationStatus === "started" && (
-          <div className="status-modal">
-            <p>Generating document...</p>
-          </div>
-        )}
-
-        {error && <div className="error-message">{error}</div>}
-
-        <form
-          className="generator-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            handleGenerate()
-          }}
-        >
-          <h3 className="form-section-title">Input Fields</h3>
-
-          {formFields.map((field) => (
-            <div key={field.name} className="form-field">
-              <Label htmlFor={field.name}>
-                {field.label}
-                {field.required && <span className="required-mark"> *</span>}
-              </Label>
-              {renderField(field)}
+    <div className="generator-form-layout">
+      {/* Left Column - Form */}
+      <div className="generator-form-left">
+        {/* Steps tabs */}
+        <div className="generator-steps">
+          {formSteps.map((step, index) => (
+            <div
+              key={index}
+              className={`generator-step ${index === activeStep ? "active" : ""}`}
+              onClick={() => setActiveStep(index)}
+            >
+              {step.name || `Step ${index + 1}`}
             </div>
           ))}
+        </div>
 
-          <div className="form-actions">
-            <Button
-              type="submit"
-              disabled={loading || !isFormValid()}
-              className={`generate-button ${isFormValid() ? "active" : ""}`}
-            >
-              {loading ? "Generating..." : "Generate"}
-            </Button>
-          </div>
-        </form>
+        {/* Form content */}
+        <div className="generator-form-content">
+          <h3 className="generator-form-title">Input fields</h3>
+
+          {error && <div className="generator-form-error">{error}</div>}
+
+          {loading && generationStatus !== "idle" && (
+            <div className="generator-form-status">
+              {generationStatus === "added" && "Document added to queue..."}
+              {generationStatus === "started" && "Generating document..."}
+              {generationStatus === "restart" && "Restarting generation..."}
+            </div>
+          )}
+
+          <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }}>
+            {currentStepFields.map((field) => (
+              <div key={field.name} className="generator-form-field">
+                <label htmlFor={field.name}>
+                  {field.required && <span className="required-star">*</span>}
+                  {field.label}
+                </label>
+                {renderField(field)}
+              </div>
+            ))}
+
+            <div className="generator-form-actions">
+              {activeStep > 0 && (
+                <button
+                  type="button"
+                  className="button grey"
+                  onClick={() => setActiveStep(activeStep - 1)}
+                >
+                  Previous
+                </button>
+              )}
+              {activeStep < formSteps.length - 1 ? (
+                <button
+                  type="button"
+                  className="button green"
+                  onClick={() => setActiveStep(activeStep + 1)}
+                >
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="button green"
+                  disabled={loading}
+                >
+                  {loading ? "Generating..." : "Generate"}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
 
-      {preview && (
-        <div className="preview-section">
-          <h2>Preview</h2>
-          <div className="document-preview content_result_img">
-            <div className="content_result_img_wrapper">
-              <img src={preview} alt="Document preview" />
+      {/* Right Column - Result */}
+      <div className="generator-form-right">
+        <h3 className="generator-result-title">Result:</h3>
+        <div className="generator-result-preview">
+          {preview ? (
+            <img src={preview} alt="Generated document" />
+          ) : (
+            <div className="generator-result-placeholder">
+              {loading ? "Generating..." : "Preview will appear here"}
             </div>
-          </div>
-          <div className="preview-actions">
-            <Button variant="outline" onClick={() => setPreview(null)}>
-              Edit
-            </Button>
-            <Button onClick={handleDownload}>Download</Button>
-          </div>
+          )}
         </div>
-      )}
+        {preview && (
+          <button
+            type="button"
+            className="generator-download-btn"
+            onClick={handleDownload}
+          >
+            Download
+          </button>
+        )}
+      </div>
     </div>
   )
 }

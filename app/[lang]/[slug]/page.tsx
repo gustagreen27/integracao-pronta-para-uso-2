@@ -22,6 +22,11 @@ interface Field {
   default?: string
 }
 
+interface Step {
+  name: string
+  fields: Field[]
+}
+
 interface GeneratorData {
   id: number
   name: string
@@ -33,6 +38,7 @@ interface GeneratorData {
   icon?: string
   preview_image?: string
   fields?: Field[]
+  steps?: Step[]
 }
 
 async function getGeneratorData(slug: string): Promise<GeneratorData | null> {
@@ -129,6 +135,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
                 generatorId={slug}
                 generatorName={generatorData.name}
                 fields={generatorData.fields}
+                steps={generatorData.steps}
               />
             </div>
 

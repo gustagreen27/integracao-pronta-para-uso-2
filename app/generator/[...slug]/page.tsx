@@ -4,18 +4,28 @@ import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { getMenuTree } from "@/lib/menu"
 
+interface Field {
+  name: string
+  type: string
+  label: string
+  required?: boolean
+  placeholder?: string
+  options?: string[]
+  default?: string
+}
+
+interface Step {
+  name: string
+  fields: Field[]
+}
+
 interface GeneratorData {
   name: string
   price: number | string
   price_formatted?: string
   description?: string
-  fields?: Array<{
-    name: string
-    type: string
-    label: string
-    required?: boolean
-    options?: string[]
-  }>
+  fields?: Field[]
+  steps?: Step[]
   [key: string]: unknown
 }
 
@@ -109,6 +119,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
                 generatorId={generatorSlug}
                 generatorName={generator.name}
                 fields={generator.fields}
+                steps={generator.steps}
               />
             </div>
 
