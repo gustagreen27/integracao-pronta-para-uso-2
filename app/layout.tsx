@@ -74,6 +74,9 @@ export default function RootLayout({
         {/* Bootstrap Icons */}
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
         
+        {/* Open Graph Image */}
+        <meta property="og:image" content="/img/og_preview.jpg" />
+        
         {/* PWA Meta Tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
