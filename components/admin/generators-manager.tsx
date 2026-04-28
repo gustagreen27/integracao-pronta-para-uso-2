@@ -66,6 +66,39 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     })
   }
 
+  const handleSeedFromNav = () => {
+    if (
+      !confirm(
+        "Importar TODOS os geradores do nav.html (catálogo completo do site real)? " +
+          "Isto vai LIMPAR todos os itens atuais e reinserir a árvore completa.",
+      )
+    )
+      return
+    startTransition(async () => {
+      try {
+        const res = await fetch("/admin/generators/seed-from-nav", {
+          method: "POST",
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          throw new Error(data?.error || "Erro desconhecido")
+        }
+        const stats = data.stats
+          ? Object.entries(data.stats)
+              .map(([k, v]) => `  ${k}: ${v}`)
+              .join("\n")
+          : ""
+        alert(
+          `Importação completa: ${data.inserted} itens.\n\nPor categoria:\n${stats}`,
+        )
+        // Recarregar para refletir mudanças
+        window.location.reload()
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Erro ao importar")
+      }
+    })
+  }
+
   const handleClearAll = () => {
     if (
       !confirm(
@@ -112,6 +145,19 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
           <Download className="h-4 w-4 mr-1" />
           Importar padrão
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleSeedFromNav}
+          disabled={pending}
+          style={{
+            borderColor: "var(--orange)",
+            color: "var(--orange)",
+          }}
+        >
+          <Download className="h-4 w-4 mr-1" />
+          Importar do site real (nav.html)
+        </Button>
         {!isEmpty && (
           <Button
             type="button"
@@ -133,20 +179,33 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
         <CardContent className="p-0">
           {isEmpty ? (
             <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-              <p className="text-sm text-muted-foreground">
-                Nenhum gerador cadastrado ainda. Importe a árvore padrão (Countries,
-                Documents, For Facebook, Tools, Discounts) ou crie uma categoria
-                manualmente.
+              <p className="text-sm text-muted-foreground max-w-md">
+                Nenhum gerador cadastrado ainda. Use o botão abaixo para importar o
+                catálogo COMPLETO do site real (Countries, Documents, For Facebook,
+                Tools, Discounts) extraído do nav.html.
               </p>
               <Button
                 type="button"
-                onClick={handleSeed}
+                onClick={handleSeedFromNav}
                 disabled={pending}
                 style={{ background: "var(--orange)", color: "var(--white)" }}
               >
                 <Download className="h-4 w-4 mr-1" />
-                {pending ? "Importando..." : "Importar dados padrão"}
+                {pending
+                  ? "Importando..."
+                  : "Importar do site real (nav.html)"}
               </Button>
+              <p className="text-xs text-muted-foreground">
+                ou{" "}
+                <button
+                  type="button"
+                  onClick={handleSeed}
+                  className="underline"
+                  disabled={pending}
+                >
+                  importar a árvore reduzida (menu-data.ts)
+                </button>
+              </p>
             </div>
           ) : filteredTree.length === 0 ? (
             <p className="p-6 text-muted-foreground text-sm">Nenhum item encontrado para a busca.</p>
