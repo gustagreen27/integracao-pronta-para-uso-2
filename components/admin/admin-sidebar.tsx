@@ -13,69 +13,83 @@ import {
   FileText,
   Settings,
   LogOut,
+  Newspaper,
+  HelpCircle,
+  ShoppingCart,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
-const menuItems = [
+const mainMenuItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Geradores", href: "/admin/generators", icon: FolderTree },
-  { label: "Usuários", href: "/admin/users", icon: Users },
-  { label: "Créditos", href: "/admin/credits", icon: Zap },
+  { label: "Generators", href: "/admin/generators", icon: FolderTree },
+  { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Generations", href: "/admin/generations", icon: ImageIcon },
+]
+
+const contentMenuItems = [
   { label: "Templates", href: "/admin/templates", icon: Layers },
-  { label: "Gerações", href: "/admin/generations", icon: ImageIcon },
+  { label: "Categories", href: "/admin/categories", icon: FolderTree },
+  { label: "News", href: "/admin/news", icon: Newspaper },
+  { label: "FAQ", href: "/admin/faq", icon: HelpCircle },
+]
+
+const systemMenuItems = [
+  { label: "Credits", href: "/admin/credits", icon: Zap },
   { label: "API Keys", href: "/admin/api", icon: Key },
   { label: "Logs", href: "/admin/logs", icon: FileText },
-  { label: "Configurações", href: "/admin/settings", icon: Settings },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
 
+  const renderLinks = (items: typeof mainMenuItems) => (
+    items.map((item) => {
+      const Icon = item.icon
+      const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href))
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={`admin-sidebar__link${isActive ? " active" : ""}`}
+        >
+          <Icon />
+          {item.label}
+        </Link>
+      )
+    })
+  )
+
   return (
-    <aside className="w-64 border-r border-border bg-sidebar flex flex-col fixed left-0 top-0 h-screen">
-      {/* Logo */}
-      <div className="h-16 border-b border-border flex items-center px-6">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm">
-            V
-          </div>
-          <span className="font-semibold text-foreground">VerifTools Admin</span>
-        </div>
+    <aside className="admin-sidebar">
+      <div className="admin-sidebar__logo">
+        <div className="admin-sidebar__logo-icon">V</div>
+        <span className="admin-sidebar__logo-text">VerifTools</span>
       </div>
 
-      {/* Menu */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        {menuItems.map((item) => {
-          const Icon = item.icon
-          const isActive = pathname === item.href
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              {item.label}
-            </Link>
-          )
-        })}
+      <nav className="admin-sidebar__nav">
+        <div className="admin-sidebar__section">
+          <div className="admin-sidebar__section-title">Main</div>
+          {renderLinks(mainMenuItems)}
+        </div>
+
+        <div className="admin-sidebar__section">
+          <div className="admin-sidebar__section-title">Content</div>
+          {renderLinks(contentMenuItems)}
+        </div>
+
+        <div className="admin-sidebar__section">
+          <div className="admin-sidebar__section-title">System</div>
+          {renderLinks(systemMenuItems)}
+        </div>
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-border p-4 space-y-2">
+      <div className="admin-sidebar__footer">
         <form action="/auth/sign-out" method="post">
-          <Button
-            type="submit"
-            variant="ghost"
-            className="w-full justify-start text-muted-foreground hover:text-foreground"
-          >
-            <LogOut className="w-5 h-5 mr-3" />
-            Sair
-          </Button>
+          <button type="submit" className="admin-sidebar__link" style={{ width: "100%" }}>
+            <LogOut />
+            Sign Out
+          </button>
         </form>
       </div>
     </aside>

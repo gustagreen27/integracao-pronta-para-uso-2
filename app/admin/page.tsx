@@ -1,55 +1,52 @@
 import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent } from "@/components/ui/card"
-import { Users, Zap, ImageIcon, TrendingUp } from "lucide-react"
+import { Users, Zap, ImageIcon, TrendingUp, DollarSign, ShoppingCart } from "lucide-react"
 import { DashboardChart, RecentActivities } from "@/components/admin/dashboard-charts"
 
 export default async function AdminDashboard() {
   const supabase = await createClient()
 
-  const [usersRes, ordersRes, templatesRes] = await Promise.all([
+  const [usersRes, ordersRes, generationsRes] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
-    supabase.from("menu_items").select("id", { count: "exact", head: true }),
+    supabase.from("generations").select("id", { count: "exact", head: true }),
   ])
 
   const stats = [
-    { label: "Total Usuarios", value: usersRes.count ?? 0, icon: Users, color: "from-blue-500 to-blue-600" },
-    { label: "Creditos Consumidos", value: "2,450", icon: Zap, color: "from-yellow-500 to-yellow-600" },
-    { label: "Geracoes Hoje", value: "487", icon: ImageIcon, color: "from-purple-500 to-purple-600" },
-    { label: "Receita Total", value: "$12,450", icon: TrendingUp, color: "from-green-500 to-green-600" },
+    { label: "Total Users", value: usersRes.count ?? 0, change: "+12%", positive: true, icon: Users, iconClass: "blue" },
+    { label: "Total Orders", value: ordersRes.count ?? 0, change: "+8%", positive: true, icon: ShoppingCart, iconClass: "purple" },
+    { label: "Generations", value: generationsRes.count ?? 0, change: "+24%", positive: true, icon: ImageIcon, iconClass: "orange" },
+    { label: "Revenue", value: "$12,450", change: "+18%", positive: true, icon: DollarSign, iconClass: "green" },
   ]
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Visao geral da plataforma</p>
+    <>
+      <div className="admin-content__header">
+        <h1 className="admin-content__title">Dashboard</h1>
+        <p className="admin-content__subtitle">Welcome back! Here&apos;s what&apos;s happening with your platform.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="admin-stats">
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
-            <Card key={stat.label} className="border-border bg-card">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                    <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
-                    <p className="text-xs text-green-600 dark:text-green-400 mt-2">+12% vs semana passada</p>
-                  </div>
-                  <div className={`h-12 w-12 rounded-lg bg-gradient-to-br ${stat.color} flex items-center justify-center text-white`}>
-                    <Icon className="h-6 w-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div key={stat.label} className="admin-stat">
+              <div className="admin-stat__content">
+                <p className="admin-stat__label">{stat.label}</p>
+                <p className="admin-stat__value">{stat.value}</p>
+                <p className={`admin-stat__change ${stat.positive ? "positive" : "negative"}`}>
+                  {stat.change} vs last week
+                </p>
+              </div>
+              <div className={`admin-stat__icon ${stat.iconClass}`}>
+                <Icon size={24} />
+              </div>
+            </div>
           )
         })}
       </div>
 
       <DashboardChart />
       <RecentActivities />
-    </div>
+    </>
   )
 }

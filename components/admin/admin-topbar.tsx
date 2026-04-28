@@ -1,42 +1,48 @@
 "use client"
 
-import { Bell, Settings, User } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Bell, Search, Menu } from "lucide-react"
+import { useState } from "react"
 
 interface AdminTopbarProps {
   userEmail: string
 }
 
 export function AdminTopbar({ userEmail }: AdminTopbarProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const userInitial = userEmail ? userEmail.charAt(0).toUpperCase() : "A"
+
   return (
-    <header className="h-16 border-b border-border bg-background flex items-center justify-between px-6 fixed right-0 left-64 top-0 z-10">
-      <div>
-        <h1 className="text-lg font-semibold text-foreground">Painel Administrativo</h1>
+    <header className="admin-topbar">
+      <div className="admin-topbar__left" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <button className="admin-topbar__btn" style={{ display: "none" }}>
+          <Menu size={18} />
+        </button>
+        <div style={{ position: "relative" }}>
+          <Search size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--admin-text-muted)" }} />
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="admin-form__input"
+            style={{ paddingLeft: "36px", width: "280px", height: "36px" }}
+          />
+        </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <Bell className="w-5 h-5" />
-        </Button>
+      <div className="admin-topbar__actions">
+        <button className="admin-topbar__btn">
+          <Bell size={18} />
+        </button>
 
-        <div className="h-8 w-px bg-border" />
+        <div className="admin-topbar__divider" />
 
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <p className="text-sm font-medium text-foreground">Admin</p>
-            <p className="text-xs text-muted-foreground">{userEmail}</p>
+        <div className="admin-topbar__user">
+          <div className="admin-topbar__user-info">
+            <p className="admin-topbar__user-name">Administrator</p>
+            <p className="admin-topbar__user-email">{userEmail}</p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <User className="w-5 h-5" />
-          </Button>
+          <div className="admin-topbar__avatar">{userInitial}</div>
         </div>
       </div>
     </header>

@@ -5,19 +5,11 @@ import { AdminTopbar } from "./admin-topbar"
 
 export function AdminShell({ children, userEmail }: { children: React.ReactNode; userEmail: string }) {
   return (
-    <div className="flex h-screen bg-background">
-      {/* Sidebar fixa */}
+    <div className="admin-shell">
       <AdminSidebar />
-
-      {/* Área principal */}
-      <div className="flex-1 flex flex-col ml-64">
-        {/* Topbar */}
+      <div className="admin-main">
         <AdminTopbar userEmail={userEmail} />
-
-        {/* Conteúdo principal */}
-        <main className="flex-1 overflow-auto pt-16">
-          <div className="p-8 max-w-7xl">{children}</div>
-        </main>
+        <main className="admin-content">{children}</main>
       </div>
     </div>
   )
