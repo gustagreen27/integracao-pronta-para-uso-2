@@ -90,8 +90,8 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
         <div className="cart-balance">
           <div className="cart-balance__balance">
             <div>
-              <p className="label">Balance: </p>
-              <p className="money">$ {balance.toFixed(2)}</p>
+              <span className="label">Balance:</span>
+              <span className="money">$ {balance.toFixed(2)}</span>
             </div>
             <button 
               type="button" 
@@ -108,8 +108,8 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
             </div>
             <div className="cart-balance__referral-bottom">
               <div>
-                <p className="label">Referral balance: </p>
-                <p className="money">$ {referralBalance.toFixed(2)}</p>
+                <span className="label">Referral balance:</span>
+                <span className="money">$ {referralBalance.toFixed(2)}</span>
               </div>
               <button type="button" className="button green">Withdraw</button>
             </div>
