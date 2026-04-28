@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
+import { menuData, type MenuItem as MenuTreeNode } from "@/lib/menu-data"
 
 async function assertAdmin() {
   const supabase = await createClient()
@@ -59,6 +60,67 @@ export async function updateMenuItem(formData: FormData) {
 export async function deleteMenuItem(id: string) {
   const supabase = await assertAdmin()
   const { error } = await supabase.from("menu_items").delete().eq("id", id)
+  if (error) throw new Error(error.message)
+  revalidatePath("/admin/generators")
+  revalidatePath("/")
+}
+
+type FlatRow = {
+  id: string
+  parent_id: string | null
+  name: string
+  icon: string | null
+  href: string | null
+  sort_order: number
+  is_leaf: boolean
+}
+
+function flattenMenuTree(
+  nodes: MenuTreeNode[],
+  parentId: string | null = null,
+  acc: FlatRow[] = [],
+): FlatRow[] {
+  nodes.forEach((node, index) => {
+    const hasChildren = Array.isArray(node.children) && node.children.length > 0
+    acc.push({
+      id: node.id,
+      parent_id: parentId,
+      name: node.name,
+      icon: node.icon ?? null,
+      href: node.href ?? null,
+      sort_order: index,
+      is_leaf: !hasChildren,
+    })
+    if (hasChildren) {
+      flattenMenuTree(node.children!, node.id, acc)
+    }
+  })
+  return acc
+}
+
+export async function seedMenuItems() {
+  const supabase = await assertAdmin()
+  const rows = flattenMenuTree(menuData)
+
+  // Insere em chunks para evitar payload muito grande
+  const chunkSize = 200
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const chunk = rows.slice(i, i + chunkSize)
+    const { error } = await supabase
+      .from("menu_items")
+      .upsert(chunk, { onConflict: "id" })
+    if (error) throw new Error(error.message)
+  }
+
+  revalidatePath("/admin/generators")
+  revalidatePath("/")
+  return { inserted: rows.length }
+}
+
+export async function clearMenuItems() {
+  const supabase = await assertAdmin()
+  // Delete only roots; cascade removes children
+  const { error } = await supabase.from("menu_items").delete().is("parent_id", null)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/generators")
   revalidatePath("/")

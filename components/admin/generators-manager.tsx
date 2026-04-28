@@ -1,13 +1,19 @@
 "use client"
 
 import { useMemo, useState, useTransition } from "react"
-import { ChevronRight, Pencil, Plus, Trash2 } from "lucide-react"
+import { ChevronRight, Download, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { createMenuItem, deleteMenuItem, updateMenuItem } from "@/app/admin/generators/actions"
+import {
+  clearMenuItems,
+  createMenuItem,
+  deleteMenuItem,
+  seedMenuItems,
+  updateMenuItem,
+} from "@/app/admin/generators/actions"
 
 type MenuItem = {
   id: string
@@ -43,9 +49,44 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     })
   }
 
+  const handleSeed = () => {
+    if (
+      !confirm(
+        "Importar a árvore padrão de menu-data.ts? Itens com o mesmo ID serão atualizados.",
+      )
+    )
+      return
+    startTransition(async () => {
+      try {
+        const result = await seedMenuItems()
+        alert(`Importação concluída: ${result.inserted} itens.`)
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Erro ao importar")
+      }
+    })
+  }
+
+  const handleClearAll = () => {
+    if (
+      !confirm(
+        "Apagar TODOS os geradores e categorias? Esta ação não pode ser desfeita.",
+      )
+    )
+      return
+    startTransition(async () => {
+      try {
+        await clearMenuItems()
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Erro ao limpar")
+      }
+    })
+  }
+
+  const isEmpty = items.length === 0
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Input
           placeholder="Buscar item..."
           value={search}
@@ -55,18 +96,60 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
         <Button
           type="button"
           onClick={() => setCreating({ parentId: null })}
+          disabled={pending}
           className="button green"
           style={{ background: "var(--orange)", color: "var(--white)" }}
         >
           <Plus className="h-4 w-4 mr-1" />
           Nova categoria raiz
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleSeed}
+          disabled={pending}
+        >
+          <Download className="h-4 w-4 mr-1" />
+          Importar padrão
+        </Button>
+        {!isEmpty && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={handleClearAll}
+            disabled={pending}
+            className="text-destructive hover:text-destructive"
+          >
+            <RefreshCw className="h-4 w-4 mr-1" />
+            Apagar tudo
+          </Button>
+        )}
+        <span className="text-xs text-muted-foreground ml-auto">
+          {items.length} {items.length === 1 ? "item" : "itens"} no banco
+        </span>
       </div>
 
       <Card>
         <CardContent className="p-0">
-          {filteredTree.length === 0 ? (
-            <p className="p-6 text-muted-foreground text-sm">Nenhum item encontrado.</p>
+          {isEmpty ? (
+            <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+              <p className="text-sm text-muted-foreground">
+                Nenhum gerador cadastrado ainda. Importe a árvore padrão (Countries,
+                Documents, For Facebook, Tools, Discounts) ou crie uma categoria
+                manualmente.
+              </p>
+              <Button
+                type="button"
+                onClick={handleSeed}
+                disabled={pending}
+                style={{ background: "var(--orange)", color: "var(--white)" }}
+              >
+                <Download className="h-4 w-4 mr-1" />
+                {pending ? "Importando..." : "Importar dados padrão"}
+              </Button>
+            </div>
+          ) : filteredTree.length === 0 ? (
+            <p className="p-6 text-muted-foreground text-sm">Nenhum item encontrado para a busca.</p>
           ) : (
             <ul>
               {filteredTree.map((node) => (
