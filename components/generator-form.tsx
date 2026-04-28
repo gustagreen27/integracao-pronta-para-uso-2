@@ -324,26 +324,9 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                 )
               })}
 
-              {/* Desktop: Previous/Next buttons - Generate só no último step */}
-              <div className="generator-form-actions">
-                {activeStep > 0 && (
-                  <button
-                    type="button"
-                    className="button grey"
-                    onClick={() => setActiveStep(activeStep - 1)}
-                  >
-                    Previous
-                  </button>
-                )}
-                {!isLastStep ? (
-                  <button
-                    type="button"
-                    className="button green"
-                    onClick={() => setActiveStep(activeStep + 1)}
-                  >
-                    Next
-                  </button>
-                ) : (
+              {/* Desktop: Generate só aparece no último step */}
+              {isLastStep && (
+                <div className="generator-form-actions">
                   <button
                     type="button"
                     className="button green"
@@ -352,8 +335,8 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                   >
                     {loading ? "Generating..." : "Generate"}
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Mobile: mostra todos os campos de todos os steps */}
