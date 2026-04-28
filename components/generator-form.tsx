@@ -202,6 +202,31 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     const fieldName = getFieldName(field)
     const fieldLabel = getFieldLabel(field)
     const fieldPlaceholder = getFieldPlaceholder(field)
+    const fieldDefault = getFieldDefault(field)
+
+    // Check for {{OPTION}}{{OPTION}} pattern in placeholder or default value
+    const optionsMatch = (fieldPlaceholder || fieldDefault || '').match(/\{\{([^}]+)\}\}/g)
+    if (optionsMatch && optionsMatch.length > 1) {
+      const radioOptions = optionsMatch.map(match => match.replace(/\{\{|\}\}/g, ''))
+      const currentValue = formData[fieldName] || radioOptions[0]
+      
+      return (
+        <div id={fieldName} className="labels-group">
+          {radioOptions.map((option, index) => (
+            <label key={option} className="radio is-outlined">
+              <input
+                type="radio"
+                name={fieldName}
+                value={option}
+                checked={currentValue === option}
+                onChange={(e) => handleInputChange(fieldName, e.target.value)}
+              />
+              <span></span> {option}
+            </label>
+          ))}
+        </div>
+      )
+    }
 
     if (fieldType === "file" || fieldType === "image" || fieldLabel.toLowerCase().includes("signature")) {
       const defaultSignature = "https://backend.com.de/media/generators/SSN/image1/signature.jpg"
