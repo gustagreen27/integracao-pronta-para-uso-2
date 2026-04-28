@@ -49,6 +49,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const [error, setError] = useState<string | null>(null)
   const [taskId, setTaskId] = useState<string | null>(null)
   const [generationStatus, setGenerationStatus] = useState<"idle" | "added" | "started" | "restart" | "end" | "error">("idle")
+  const [showModal, setShowModal] = useState(false)
 
   // Converter fields para steps se não houver steps definidos
   const formSteps: Step[] = steps && steps.length > 0 
@@ -96,6 +97,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     setLoading(true)
     setError(null)
     setGenerationStatus("idle")
+    setShowModal(true)
 
     try {
       const payload = {
@@ -170,6 +172,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
             setPreview(previewUrl)
           }
           setLoading(false)
+          setShowModal(false)
         } else if (result.status === "ADDED") {
           setGenerationStatus("added")
         } else if (result.status === "STARTED") {
@@ -180,11 +183,13 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
           setGenerationStatus("error")
           setError(result.status)
           setLoading(false)
+          setShowModal(false)
         }
       } catch {
         setGenerationStatus("error")
         setError("Error checking status")
         setLoading(false)
+        setShowModal(false)
       }
     }
 
@@ -491,6 +496,23 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
           )}
         </div>
       </div>
+
+      {/* Loading Modal */}
+      {showModal && (
+        <div className="modal">
+          <div className="modal-content">
+            <div className="modal-card">
+              <div className="status">
+                <h2 className="status-title">Trying to connect to the server</h2>
+                <p className="status-description">
+                  If you see this message more than 10 seconds, please check your internet connection.
+                </p>
+                <img alt="loading" src="https://veriftools.fans/gif/loading.gif" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }
