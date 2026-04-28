@@ -64,9 +64,9 @@ export function FooterExpec() {
         <ul className="web-app__mygrid">
           {signatures.map((num) => (
             <li key={num}>
-              <a href={`/img/signatures/${num}.jpg`} download>
+              <a href={`https://veriftools.fans/img/signatures/${num}.jpg`} download>
                 <img 
-                  src={`/img/signatures/${num}.webp`} 
+                  src={`https://veriftools.fans/img/signatures/${num}.webp`} 
                   alt={`signature${num}`}
                   className="scale"
                   loading="lazy"
