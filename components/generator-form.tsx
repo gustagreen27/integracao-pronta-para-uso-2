@@ -261,28 +261,22 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       const defaultPhoto = field.default || field.placeholder || `https://backend.com.de/media/generators/USA Passport/image1/PHOTODROP.jpg`
       const currentImage = images[fieldName] || defaultPhoto
       return (
-        <div className="preview">
-          <div className="file-input__container file-input">
-            <div className="wrapper">
-              <span>Drop file</span>
-            </div>
-            <div className="preview-wrapper">
-              <img alt={fieldName} src={currentImage} />
-            </div>
-            <div className="file-input">
-              <input
-                type="file"
-                className="input file-input"
-                id={fieldName}
-                accept="image/jpeg,image/png,image/jpg"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) handleFileUpload(fieldName, file)
-                }}
-              />
-              <span>Upload file</span>
-            </div>
+        <div className="photo-upload">
+          <div className="photo-upload__preview">
+            <img alt={fieldName} src={currentImage} />
           </div>
+          <label className="photo-upload__button">
+            <input
+              type="file"
+              id={fieldName}
+              accept="image/jpeg,image/png,image/jpg"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) handleFileUpload(fieldName, file)
+              }}
+            />
+            <span>Upload file</span>
+          </label>
         </div>
       )
     }

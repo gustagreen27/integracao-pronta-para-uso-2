@@ -376,17 +376,13 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .signature__trigger .button.outlined svg { display: block; }
 
 /* Photo/Image Upload Field */
-.preview { position: relative; }
-.file-input__container { position: relative; display: flex; flex-direction: column; align-items: center; border: 2px dashed #ddd; border-radius: 8px; padding: 15px; background: #fafafa; transition: border-color 0.2s; }
-.file-input__container:hover { border-color: var(--orange); }
-.file-input__container .wrapper { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 14px; font-weight: 500; border-radius: 6px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 2; }
-.file-input__container:hover .wrapper { opacity: 1; }
-.preview-wrapper { width: 100%; display: flex; justify-content: center; margin-bottom: 10px; }
-.preview-wrapper img { max-width: 200px; max-height: 200px; object-fit: contain; border-radius: 4px; }
-.file-input__container .file-input { position: relative; display: flex; align-items: center; justify-content: center; }
-.file-input__container .file-input input[type="file"] { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.file-input__container .file-input span { display: inline-block; padding: 8px 16px; background: var(--orange); color: #fff; border-radius: 5px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
-.file-input__container .file-input span:hover { background: #e67300; }
+.photo-upload { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.photo-upload__preview { border: 3px solid #3eb489; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.photo-upload__preview img { display: block; width: 140px; height: auto; object-fit: cover; }
+.photo-upload__button { display: flex; align-items: center; justify-content: center; width: 100%; padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; transition: border-color 0.2s; }
+.photo-upload__button:hover { border-color: #999; }
+.photo-upload__button input[type="file"] { display: none; }
+.photo-upload__button span { font-size: 14px; color: #333; }
 
 .generator-page__content { background: var(--white); border-radius: 10px; padding: 0; margin-bottom: 20px; overflow: hidden; }
 .generator-page__description { background: var(--white); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
