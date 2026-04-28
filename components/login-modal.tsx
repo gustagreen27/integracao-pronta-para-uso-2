@@ -43,7 +43,7 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     setIsLoading(true)
 
     try {
-      const res = await fetch("/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -81,7 +81,7 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     setIsLoading(true)
 
     try {
-      const res = await fetch("/auth/sign-up", {
+      const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
