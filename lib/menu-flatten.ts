@@ -1,4 +1,4 @@
-import type { MenuItem } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/menu-types"
 
 export type FlatRow = {
   id: string

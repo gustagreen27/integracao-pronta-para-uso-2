@@ -9,11 +9,6 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  webpack: (config, { isServer }) => {
-    // Force clean build - disable persistent cache
-    config.cache = false
-    return config
-  },
 }
 
 export default nextConfig

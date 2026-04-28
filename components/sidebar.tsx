@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { MenuItemComponent } from "./menu-item"
-import type { MenuItem } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/menu-types"
 import { Logo } from "./logo"
 
 interface SidebarProps {

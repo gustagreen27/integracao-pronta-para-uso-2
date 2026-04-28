@@ -3,7 +3,7 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
-import type { MenuItem } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/menu-types"
 
 interface MenuItemProps {
   item: MenuItem
