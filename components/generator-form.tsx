@@ -181,7 +181,15 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
 
     const pollResult = async () => {
       try {
-        const response = await fetch(`/api/generate/status?taskId=${taskId}`)
+        // Add timestamp to prevent caching (CDN, browser, proxy)
+        const timestamp = Date.now()
+        const response = await fetch(`/api/generate/status?taskId=${taskId}&_t=${timestamp}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+          }
+        })
         const result = await response.json()
 
         const status = result.task_status?.toLowerCase()
@@ -223,8 +231,10 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       }
     }
 
-    // First poll after 15 seconds, subsequent polls after 7.5 seconds
-    const delay = pollCount === 0 ? 15000 : 7500
+    // First poll after 22 seconds, subsequent polls after 7.5 seconds
+    // Task enters queue as "started", image generation happens in background
+    // Keep polling until task_status = "end" when image_url is available
+    const delay = pollCount === 0 ? 22000 : 7500
     const timer = setTimeout(pollResult, delay)
     return () => clearTimeout(timer)
   }, [taskId, generationStatus, pollCount])

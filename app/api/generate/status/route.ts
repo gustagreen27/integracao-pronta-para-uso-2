@@ -1,5 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 
+// Disable caching for this route
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const taskId = searchParams.get("taskId")
@@ -16,6 +20,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Content-Type": "application/json",
         },
+        cache: 'no-store', // Prevent fetch caching
       }
     )
 
@@ -28,7 +33,14 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(data)
+    // Return with no-cache headers to prevent CDN/proxy/browser caching
+    return NextResponse.json(data, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      }
+    })
   } catch (error) {
     console.error("Status check error:", error)
     return NextResponse.json({ error: "Failed to check generation status" }, { status: 500 })
