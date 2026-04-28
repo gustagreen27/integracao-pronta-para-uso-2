@@ -8,7 +8,6 @@ import {
   Zap,
   ImageIcon,
   Layers,
-  BarChart3,
   Key,
   FolderTree,
   FileText,
@@ -19,12 +18,12 @@ import { Button } from "@/components/ui/button"
 
 const menuItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Geradores", href: "/admin/generators", icon: FolderTree },
   { label: "Usuários", href: "/admin/users", icon: Users },
   { label: "Créditos", href: "/admin/credits", icon: Zap },
   { label: "Templates", href: "/admin/templates", icon: Layers },
   { label: "Gerações", href: "/admin/generations", icon: ImageIcon },
   { label: "API Keys", href: "/admin/api", icon: Key },
-  { label: "Categorias", href: "/admin/categories", icon: FolderTree },
   { label: "Logs", href: "/admin/logs", icon: FileText },
   { label: "Configurações", href: "/admin/settings", icon: Settings },
 ]

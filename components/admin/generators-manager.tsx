@@ -156,38 +156,6 @@ export function GeneratorsManager({ items }: { items: MenuItem[] }) {
     runImport(importHtml)
   }
 
-  const handleSetupFromNav = () => {
-    if (
-      !confirm(
-        "SETUP INICIAL: Importar TODOS os geradores do nav.html usando service role (bypass RLS)? Isto vai LIMPAR e reinserir tudo.",
-      )
-    )
-      return
-    setImportResult(null)
-    startTransition(async () => {
-      try {
-        const res = await fetch("/api/setup-generators")
-        const data = await res.json()
-        if (!res.ok) {
-          throw new Error(data?.error || "Erro desconhecido")
-        }
-        setImportResult({
-          type: "ok",
-          message: `Setup completo: ${data.inserted} itens importados!`,
-          stats: data.stats,
-        })
-        setTimeout(() => {
-          window.location.reload()
-        }, 2000)
-      } catch (err) {
-        setImportResult({
-          type: "error",
-          message: err instanceof Error ? err.message : "Erro no setup",
-        })
-      }
-    })
-  }
-
   const handleClearAll = () => {
     if (
       !confirm(
