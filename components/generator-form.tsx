@@ -174,6 +174,8 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   }
 
   // Poll for generation status
+  const [isFirstPoll, setIsFirstPoll] = useState(true)
+  
   useEffect(() => {
     if (!taskId || generationStatus === "end" || generationStatus === "error") return
 
@@ -192,29 +194,40 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
           }
           setLoading(false)
           setShowModal(false)
+          setIsFirstPoll(true) // Reset for next generation
         } else if (status === "added" || status === "queue") {
           setGenerationStatus("added")
+          setIsFirstPoll(false)
         } else if (status === "started" || status === "processing") {
           setGenerationStatus("started")
+          setIsFirstPoll(false)
         } else if (status === "restart") {
           setGenerationStatus("restart")
+          setIsFirstPoll(false)
         } else if (["mrz_error", "server_error", "not_queue", "error", "failed"].includes(status)) {
           setGenerationStatus("error")
           setError(result.error || result.message || status)
           setLoading(false)
           setShowModal(false)
+          setIsFirstPoll(true) // Reset for next generation
+        } else {
+          // Not ready yet, mark as not first poll
+          setIsFirstPoll(false)
         }
       } catch {
         setGenerationStatus("error")
         setError("Error checking status")
         setLoading(false)
         setShowModal(false)
+        setIsFirstPoll(true) // Reset for next generation
       }
     }
 
-    const timer = setTimeout(pollResult, 3000)
+    // First poll after 15 seconds, subsequent polls after 7.5 seconds
+    const delay = isFirstPoll ? 15000 : 7500
+    const timer = setTimeout(pollResult, delay)
     return () => clearTimeout(timer)
-  }, [taskId, generationStatus])
+  }, [taskId, generationStatus, isFirstPoll])
 
   const normalizeOptions = (options?: FieldOption[] | string[]): FieldOption[] => {
     if (!options) return []
