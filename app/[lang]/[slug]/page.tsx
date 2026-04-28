@@ -1,6 +1,7 @@
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { GeneratorForm } from "@/components/generator-form"
+import { FooterExpec } from "@/components/footer-expec"
 import { getMenuTree } from "@/lib/menu"
 import { notFound } from "next/navigation"
 
@@ -154,6 +155,9 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
               </div>
             )}
           </div>
+          
+          {/* FAQ and Video section */}
+          <FooterExpec />
         </main>
       </div>
       <footer itemScope itemType="https://schema.org/WPFooter">

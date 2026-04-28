@@ -140,10 +140,10 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
                 <div dangerouslySetInnerHTML={{ __html: generator.description }} />
               </div>
             )}
-
-            {/* FAQ and Video section */}
-            <FooterExpec />
           </div>
+          
+          {/* FAQ and Video section - fora do generator-page, dentro do web-app */}
+          <FooterExpec />
         </main>
       </div>
       <footer itemScope itemType="https://schema.org/WPFooter">
