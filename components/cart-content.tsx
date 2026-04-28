@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 
 interface CartItem {
   id: number
@@ -14,117 +13,252 @@ interface CartItem {
 
 interface CartContentProps {
   items: CartItem[]
-  total: number
+  paidItems: CartItem[]
   userEmail: string
+  balance: number
+  referralBalance: number
+  referralCode: string
   lang?: string
 }
 
-export function CartContent({ items: initialItems, total: initialTotal, userEmail, lang = "en" }: CartContentProps) {
-  const router = useRouter()
-  const [items, setItems] = useState(initialItems)
-  const [total, setTotal] = useState(initialTotal)
-  const [loading, setLoading] = useState(false)
+function formatDate(dateStr: string) {
+  const dt = new Date(dateStr)
+  const months = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May.', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.']
+  const month = months[dt.getMonth()]
+  const day = dt.getDate()
+  const year = dt.getFullYear()
+  const hours = dt.getHours() % 12 || 12
+  const minutes = dt.getMinutes().toString().padStart(2, '0')
+  const ampm = dt.getHours() >= 12 ? 'pm' : 'am'
+  return `${month} ${day}, ${year} ${hours}:${minutes} ${ampm}`
+}
+
+function formatDatePrefix(dateStr: string) {
+  const dt = new Date(dateStr)
+  const months = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May.', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.']
+  return `${months[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`
+}
+
+function formatTime(dateStr: string) {
+  const dt = new Date(dateStr)
+  const hours = dt.getHours() % 12 || 12
+  const minutes = dt.getMinutes().toString().padStart(2, '0')
+  const ampm = dt.getHours() >= 12 ? 'pm' : 'am'
+  return `${hours}:${minutes} ${ampm}`
+}
+
+function formatItemName(slug: string) {
+  return slug.split(/[_-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+}
+
+export function CartContent({ items, paidItems, userEmail, balance, referralBalance, referralCode }: CartContentProps) {
+  const [activeTab, setActiveTab] = useState<'cart' | 'history'>('cart')
+  const [cartItems, setCartItems] = useState(items)
+  const [historyItems, setHistoryItems] = useState(paidItems)
+  const [isDeleting, setIsDeleting] = useState<number | null>(null)
+  const [isBuying, setIsBuying] = useState<number | null>(null)
+  const [showTopupModal, setShowTopupModal] = useState(false)
 
   const handleDelete = async (id: number) => {
+    setIsDeleting(id)
     try {
       const res = await fetch("/api/cart/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id })
+        body: JSON.stringify({ id }),
       })
-
       if (res.ok) {
-        const deletedItem = items.find(item => item.id === id)
-        setItems(items.filter(item => item.id !== id))
-        if (deletedItem) {
-          setTotal(total - (parseFloat(String(deletedItem.price)) || 0))
-        }
+        setCartItems(cartItems.filter(item => item.id !== id))
+        setHistoryItems(historyItems.filter(item => item.id !== id))
       }
     } catch (e) {
-      console.error("Error deleting item:", e)
+      console.error(e)
     }
+    setIsDeleting(null)
   }
 
-  const handleBuy = async () => {
-    if (items.length === 0) return
-    setLoading(true)
-    // TODO: Implement payment flow
-    alert("Payment functionality coming soon!")
-    setLoading(false)
-  }
-
-  const formatSlug = (slug: string) => {
-    return slug
-      .replace(/_/g, " ")
-      .replace(/-/g, " ")
-      .split(" ")
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ")
+  const handleBuy = async (id: number) => {
+    setIsBuying(id)
+    // TODO: Implement buy logic with payment modal
+    setTimeout(() => setIsBuying(null), 1000)
   }
 
   return (
-    <div className="cart-page">
-      <div className="cart-container">
-        <h1 className="cart-title">Shopping Cart</h1>
-        
-        {items.length === 0 ? (
-          <div className="cart-empty">
-            <p>Your cart is empty</p>
-            <a href={`/${lang}`} className="button green">
-              Continue Shopping
-            </a>
+    <main>
+      <div className="cart">
+        {/* Balance Section */}
+        <div className="cart-balance">
+          <div className="cart-balance__balance">
+            <div>
+              <p className="label">Balance: </p>
+              <p className="money">$ {balance.toFixed(2)}</p>
+            </div>
+            <button 
+              type="button" 
+              className="button green"
+              onClick={() => setShowTopupModal(true)}
+            >
+              Top up
+            </button>
           </div>
-        ) : (
-          <>
-            <div className="cart-items">
-              {items.map((item) => (
-                <div key={item.id} className="cart-item">
-                  <div className="cart-item__image">
-                    {item.item_img ? (
-                      <img src={item.item_img} alt={item.item_slug} />
-                    ) : (
-                      <div className="cart-item__placeholder" />
-                    )}
-                  </div>
-                  <div className="cart-item__info">
-                    <h3 className="cart-item__name">{formatSlug(item.item_slug)}</h3>
-                    <p className="cart-item__price">${parseFloat(String(item.price)).toFixed(2)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="cart-item__delete"
-                    onClick={() => handleDelete(item.id)}
-                    title="Remove item"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6" />
-                    </svg>
-                  </button>
-                </div>
-              ))}
+          <div className="cart-balance__referral">
+            <div className="cart-balance__referral-top">
+              <div className="cart-balance__referral-top__link">{referralCode}</div>
+              <p>10%</p>
+            </div>
+            <div className="cart-balance__referral-bottom">
+              <div>
+                <p className="label">Referral balance: </p>
+                <p className="money">$ {referralBalance.toFixed(2)}</p>
+              </div>
+              <button type="button" className="button green">Withdraw</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats/Tabs Section */}
+        <div className="cart-stats">
+          <div className="cart-stats__steps">
+            <div className="cart-stats__steps-left">
+              <div 
+                className={`cart-stats__steps-left step${activeTab === 'cart' ? ' active' : ''}`}
+                onClick={() => setActiveTab('cart')}
+              >
+                Cart
+              </div>
+              <div 
+                className={`cart-stats__steps-left step${activeTab === 'history' ? ' active' : ''}`}
+                onClick={() => setActiveTab('history')}
+              >
+                History
+              </div>
+            </div>
+            <div className="cart-stats__steps-right">
+              <div className="cart-stats__steps-right__step">Referrals</div>
+            </div>
+          </div>
+
+          <div className="cart-stats__tab">
+            {/* Cart Tab */}
+            <div className={`cart-stats__tab-cart${activeTab === 'cart' ? ' active' : ''}`}>
+              {cartItems.length === 0 ? (
+                <p className="cart-stats__tab-cart__empty">Your cart is empty :(</p>
+              ) : (
+                <table className="cart-table">
+                  <thead>
+                    <tr className="table-header">
+                      <th>Photo</th>
+                      <th>Item</th>
+                      <th>Date</th>
+                      <th>Price</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cartItems.map((item) => (
+                      <tr key={item.id} data-id={item.id}>
+                        <td>
+                          {item.item_img && (
+                            <img 
+                              src={item.item_img} 
+                              alt={item.item_slug}
+                              style={{ maxWidth: 64, maxHeight: 64, objectFit: 'cover' }}
+                            />
+                          )}
+                        </td>
+                        <td>{formatItemName(item.item_slug)}</td>
+                        <td>{formatDate(item.created_at)}</td>
+                        <td>$ {Number(item.price).toFixed(2)}</td>
+                        <td>
+                          <button 
+                            className="buy" 
+                            data-id={item.id}
+                            onClick={() => handleBuy(item.id)}
+                            disabled={isBuying === item.id}
+                          >
+                            {isBuying === item.id ? '...' : 'Buy'}
+                          </button>
+                          <div 
+                            className="delete" 
+                            data-id={item.id}
+                            onClick={() => handleDelete(item.id)}
+                            style={{ opacity: isDeleting === item.id ? 0.5 : 1 }}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2">
+                              <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 5v6m4-6v6"></path>
+                            </svg>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
 
-            <div className="cart-summary">
-              <div className="cart-summary__row">
-                <span>Email:</span>
-                <span>{userEmail}</span>
-              </div>
-              <div className="cart-summary__row cart-summary__total">
-                <span>Total:</span>
-                <span>${total.toFixed(2)}</span>
-              </div>
-              <button
-                type="button"
-                className="button green cart-buy-btn"
-                onClick={handleBuy}
-                disabled={loading || items.length === 0}
-              >
-                {loading ? "Processing..." : "Buy Now"}
-              </button>
+            {/* History Tab */}
+            <div className={`cart-stats__tab-history${activeTab === 'history' ? ' active' : ''}${historyItems.length === 0 ? ' empty' : ''}`}>
+              {historyItems.length === 0 ? (
+                <p className="cart-stats__tab-cart__empty">Your history is empty :(</p>
+              ) : (
+                <table className="history-table">
+                  <thead>
+                    <tr className="table-header">
+                      <th>Photo</th>
+                      <th>Item</th>
+                      <th>Date</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historyItems.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <img 
+                            src={item.item_img || `https://via.placeholder.com/150x150/0066cc/white?text=${encodeURIComponent(formatItemName(item.item_slug).substring(0, 20))}`}
+                            style={{ maxWidth: 150, maxHeight: 150, objectFit: 'cover' }}
+                            alt={item.item_slug}
+                          />
+                        </td>
+                        <td>{formatItemName(item.item_slug)}</td>
+                        <td>
+                          {formatDatePrefix(item.created_at)} <span>{formatTime(item.created_at)}</span>
+                        </td>
+                        <td>
+                          <a download className="buy" href={item.item_img || '#'}>Download</a>
+                          <div 
+                            className="delete" 
+                            data-id={item.id}
+                            onClick={() => handleDelete(item.id)}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2">
+                              <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 5v6m4-6v6"></path>
+                            </svg>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
-          </>
-        )}
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Top Up Modal */}
+      {showTopupModal && (
+        <div className="modal-overlay" onClick={() => setShowTopupModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-card" style={{ padding: 30 }}>
+              <h2 style={{ marginBottom: 20, fontSize: 20, fontWeight: 600 }}>Top Up Balance</h2>
+              <p style={{ color: '#888', marginBottom: 20 }}>Select payment method and amount (minimum $15)</p>
+              <button className="button green" style={{ width: '100%' }}>Coming Soon</button>
+            </div>
+            <span className="modal-close" onClick={() => setShowTopupModal(false)}></span>
+          </div>
+        </div>
+      )}
+    </main>
   )
 }

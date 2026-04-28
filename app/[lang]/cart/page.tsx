@@ -9,29 +9,52 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
 
   if (!user) {
     return (
-      <div className="cart-page">
-        <div className="cart-container">
-          <h1 className="cart-title">Shopping Cart</h1>
-          <div className="cart-empty">
-            <p>Please log in to view your cart</p>
-            <Link href={`/${lang}`} className="button green">
-              Go to Home
-            </Link>
+      <main>
+        <div className="cart">
+          <div className="cart-stats">
+            <div className="cart-stats__tab">
+              <div className="cart-stats__tab-cart active">
+                <p className="cart-stats__tab-cart__empty">
+                  Please <Link href={`/${lang}`} style={{ color: 'var(--orange)' }}>log in</Link> to view your cart
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </main>
     )
   }
 
-  const { data: items } = await supabase
+  // Get unpaid items (cart)
+  const { data: cartItems } = await supabase
     .from("carts")
     .select("*")
     .eq("user_id", user.id)
     .eq("status", "nopaid")
     .order("created_at", { ascending: false })
 
-  const cartItems = items || []
-  const total = cartItems.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0)
+  // Get paid items (history)
+  const { data: paidItems } = await supabase
+    .from("carts")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("status", "paid")
+    .order("created_at", { ascending: false })
 
-  return <CartContent items={cartItems} total={total} userEmail={user.email || ""} lang={lang} />
+  // TODO: Get balance and referral info from user profile table
+  const balance = 0
+  const referralBalance = 0
+  const referralCode = `veriftools.blog?gn=${user.id.substring(0, 12).toUpperCase()}`
+
+  return (
+    <CartContent 
+      items={cartItems || []} 
+      paidItems={paidItems || []}
+      userEmail={user.email || ""} 
+      balance={balance}
+      referralBalance={referralBalance}
+      referralCode={referralCode}
+      lang={lang}
+    />
+  )
 }
