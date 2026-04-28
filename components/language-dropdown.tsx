@@ -96,7 +96,15 @@ export function LanguageDropdown() {
         <div className="arrow-container">
           <div
             className="generator-menu__icon arrow"
-            style={{ backgroundImage: 'url("/img/svg/arrow.svg")' }}
+            style={{ 
+              backgroundImage: 'url("/img/svg/arrow.svg")',
+              backgroundSize: 'contain',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center',
+              width: '100%',
+              height: 'auto',
+              aspectRatio: '1 / 1',
+            }}
           />
         </div>
       </div>
