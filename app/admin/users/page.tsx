@@ -9,11 +9,11 @@ export default async function AdminUsersPage() {
     .order("created_at", { ascending: false })
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-3xl font-bold">Usuários</h1>
-        <p className="text-muted-foreground">Listar, alterar saldo, promover admin, bloquear ou excluir usuários.</p>
-      </header>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Usuários</h1>
+        <p className="text-muted-foreground mt-1">Gerenciamento completo de contas, créditos e permissões</p>
+      </div>
       <UsersManager users={users ?? []} />
     </div>
   )

@@ -46,57 +46,103 @@ export function UsersManager({ users }: { users: Profile[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Input
-        placeholder="Buscar por e-mail ou nome..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="max-w-sm"
-      />
+    <div className="space-y-6">
+      {/* Search Bar */}
+      <Card className="border-border bg-card">
+        <CardContent className="p-6">
+          <Input
+            placeholder="Buscar por email ou nome..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-md"
+          />
+          <p className="text-xs text-muted-foreground mt-2">{filtered.length} usuários encontrados</p>
+        </CardContent>
+      </Card>
 
-      <Card>
+      {/* Tabela */}
+      <Card className="border-border bg-card">
         <CardContent className="p-0">
           {filtered.length === 0 ? (
-            <p className="p-6 text-muted-foreground text-sm">Nenhum usuário.</p>
+            <div className="p-12 text-center">
+              <p className="text-muted-foreground">Nenhum usuário encontrado</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-muted-foreground border-b">
+                <thead className="text-left text-muted-foreground border-b border-border bg-muted/50">
                   <tr>
-                    <th className="py-2 px-4">E-mail</th>
-                    <th className="py-2 px-4">Nome</th>
-                    <th className="py-2 px-4">Saldo</th>
-                    <th className="py-2 px-4">Admin</th>
-                    <th className="py-2 px-4">Bloqueado</th>
-                    <th className="py-2 px-4">Cadastro</th>
-                    <th className="py-2 px-4 w-32"></th>
+                    <th className="py-3 px-6 font-medium">Nome</th>
+                    <th className="py-3 px-6 font-medium">Email</th>
+                    <th className="py-3 px-6 font-medium">Créditos</th>
+                    <th className="py-3 px-6 font-medium">Status</th>
+                    <th className="py-3 px-6 font-medium">Admin</th>
+                    <th className="py-3 px-6 font-medium">Cadastro</th>
+                    <th className="py-3 px-6 font-medium text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-border">
                   {filtered.map((u) => (
-                    <tr key={u.id} className="border-b last:border-0 hover:bg-gray-50">
-                      <td className="py-2 px-4">{u.email ?? "—"}</td>
-                      <td className="py-2 px-4">{u.full_name ?? "—"}</td>
-                      <td className="py-2 px-4">${Number(u.balance).toFixed(2)}</td>
-                      <td className="py-2 px-4">{u.is_admin ? "Sim" : "Não"}</td>
-                      <td className="py-2 px-4">{u.is_blocked ? "Sim" : "Não"}</td>
-                      <td className="py-2 px-4 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
-                      <td className="py-2 px-4">
+                    <tr key={u.id} className="hover:bg-muted/50 transition-colors">
+                      <td className="py-3 px-6 font-medium text-foreground">{u.full_name ?? "—"}</td>
+                      <td className="py-3 px-6 text-muted-foreground">{u.email ?? "—"}</td>
+                      <td className="py-3 px-6">
+                        <span className="bg-blue-500/20 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-xs font-semibold">
+                          ${Number(u.balance).toFixed(2)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-6">
+                        <span
+                          className={`px-2 py-1 rounded text-xs font-semibold ${
+                            !u.is_blocked
+                              ? "bg-green-500/20 text-green-700 dark:text-green-400"
+                              : "bg-red-500/20 text-red-700 dark:text-red-400"
+                          }`}
+                        >
+                          {!u.is_blocked ? "Ativo" : "Bloqueado"}
+                        </span>
+                      </td>
+                      <td className="py-3 px-6">
+                        <span
+                          className={`px-2 py-1 rounded text-xs font-semibold ${
+                            u.is_admin
+                              ? "bg-purple-500/20 text-purple-700 dark:text-purple-400"
+                              : "bg-gray-500/20 text-gray-700 dark:text-gray-400"
+                          }`}
+                        >
+                          {u.is_admin ? "Sim" : "Não"}
+                        </span>
+                      </td>
+                      <td className="py-3 px-6 text-muted-foreground text-xs">{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
+                      <td className="py-3 px-6">
                         <div className="flex justify-end gap-1">
-                          <Button size="icon" variant="ghost" onClick={() => setAdjusting(u)} title="Ajustar saldo">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setAdjusting(u)}
+                            title="Adicionar créditos"
+                            className="text-muted-foreground hover:text-foreground"
+                          >
                             <DollarSign className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={() => setEditing(u)} title="Editar">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setEditing(u)}
+                            title="Editar usuário"
+                            className="text-muted-foreground hover:text-foreground"
+                          >
                             <Pencil className="h-4 w-4" />
                           </Button>
                           <Button
-                            size="icon"
+                            size="sm"
                             variant="ghost"
                             disabled={pending}
                             onClick={() => handleDelete(u.id, u.email)}
-                            title="Excluir"
+                            title="Excluir usuário"
+                            className="text-red-600 hover:text-red-700 dark:text-red-400"
                           >
-                            <Trash2 className="h-4 w-4" style={{ color: "var(--danger)" }} />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </td>

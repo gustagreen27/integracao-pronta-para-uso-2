@@ -11,11 +11,11 @@ export default async function AdminSettingsPage() {
   })
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-3xl font-bold">Configurações do site</h1>
-        <p className="text-muted-foreground">Logo, e-mail de suporte, links Telegram, preço por documento.</p>
-      </header>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Configurações</h1>
+        <p className="text-muted-foreground mt-1">Gerenciar configurações gerais da plataforma</p>
+      </div>
       <SettingsForm settings={map} />
     </div>
   )
