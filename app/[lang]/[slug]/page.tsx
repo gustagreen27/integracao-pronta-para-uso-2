@@ -1,0 +1,123 @@
+import { Header } from "@/components/header"
+import { Sidebar } from "@/components/sidebar"
+import { GeneratorForm } from "@/components/generator-form"
+import { getMenuTree } from "@/lib/menu"
+import { notFound } from "next/navigation"
+
+export const dynamic = "force-dynamic"
+
+interface GeneratorData {
+  id: number
+  name: string
+  slug: string
+  price: number
+  price_formatted?: string
+  description?: string
+  category?: string
+  icon?: string
+  preview_image?: string
+}
+
+async function getGeneratorData(slug: string): Promise<GeneratorData | null> {
+  try {
+    const apiUrl = `https://api.veriftools.fans/api/integration/generator-full-information/${slug}/`
+    
+    const response = await fetch(apiUrl, {
+      next: { revalidate: 60 },
+      headers: {
+        'Accept': 'application/json',
+      },
+    })
+
+    if (!response.ok) {
+      return null
+    }
+
+    const data = await response.json()
+
+    // Aplicar markup de 100% no preço (dobrar o valor)
+    if (data.price) {
+      const originalPrice = parseFloat(data.price)
+      const newPrice = originalPrice * 2
+      data.price = Math.ceil(newPrice * 100) / 100
+    }
+
+    return data
+  } catch (error) {
+    console.error("[v0] Error fetching generator data:", error)
+    return null
+  }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }) {
+  const { slug } = await params
+  const data = await getGeneratorData(slug)
+  
+  if (!data) {
+    return {
+      title: "Generator not found",
+    }
+  }
+
+  return {
+    title: `${data.name} - Verif Tools`,
+    description: data.description || `Create ${data.name} documents with Verif Tools`,
+  }
+}
+
+export default async function GeneratorPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
+  const { lang, slug } = await params
+  
+  const [menuTree, generatorData] = await Promise.all([
+    getMenuTree(),
+    getGeneratorData(slug),
+  ])
+
+  if (!generatorData) {
+    notFound()
+  }
+
+  // Formatar preço para exibição
+  const formattedPrice = generatorData.price?.toFixed(2) || "0.99"
+
+  return (
+    <div className="default" dir="ltr">
+      <Header />
+      <div
+        itemScope
+        itemType="https://schema.org/WebApplication"
+        className="web-app main-content"
+      >
+        <Sidebar items={menuTree} />
+        <main>
+          <div className="generator-page">
+            {/* Top title block - igual ao PHP original */}
+            <div className="generator-page__top-titleblock">
+              <h1 className="name">{generatorData.name}</h1>
+              <p className="price">Price: ${formattedPrice}</p>
+            </div>
+
+            {/* Generator content com formulário */}
+            <div className="generator-page__content">
+              <GeneratorForm 
+                generatorId={slug}
+                generatorName={generatorData.name}
+              />
+            </div>
+
+            {/* Description se existir */}
+            {generatorData.description && (
+              <div className="generator-page__description">
+                <h2>Description</h2>
+                <div dangerouslySetInnerHTML={{ __html: generatorData.description }} />
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+      <footer itemScope itemType="https://schema.org/WPFooter">
+        {" "}Verif Tools © 2020 - <span itemProp="copyrightYear">2026</span>
+      </footer>
+    </div>
+  )
+}

@@ -893,6 +893,54 @@ footer {
   gap: 12px;
 }
 
+/* Generator page styles - matching PHP original */
+.generator-page {
+  padding: 20px;
+  max-width: 1260px;
+  margin: 0 auto;
+}
+
+.generator-page__top-titleblock {
+  margin: 20px 0;
+}
+
+.generator-page__top-titleblock .name {
+  color: #FF8200;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.generator-page__top-titleblock .price {
+  color: #000;
+  font-size: 16px;
+  margin: 0;
+}
+
+.generator-page__content {
+  margin-top: 20px;
+}
+
+.generator-page__description {
+  margin-top: 30px;
+  padding: 20px;
+  background: var(--white);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.generator-page__description h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--black);
+}
+
+.generator-page__description p {
+  color: var(--grey-60);
+  line-height: 1.6;
+}
+
 /* Added 3-column layout for generator pages */
 .generator-page-container {
   display: flex;
