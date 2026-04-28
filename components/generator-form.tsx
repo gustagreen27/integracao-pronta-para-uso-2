@@ -203,23 +203,43 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     const fieldLabel = getFieldLabel(field)
     const fieldPlaceholder = getFieldPlaceholder(field)
 
-    if (fieldType === "file" || fieldType === "image") {
+    if (fieldType === "file" || fieldType === "image" || fieldLabel.toLowerCase().includes("signature")) {
+      const defaultSignature = field.default || field.placeholder || ""
+      const currentImage = images[fieldName] || defaultSignature
       return (
-        <div className="file-upload-wrapper">
-          <input
-            id={fieldName}
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) handleFileUpload(fieldName, file)
-            }}
-          />
-          {images[fieldName] && (
-            <div className="form_preview">
-              <img src={images[fieldName]} alt="Preview" />
-            </div>
-          )}
+        <div className="signature">
+          <div className="signature__preview">
+            <div className="drop-overlay"><span>Drop file</span></div>
+            {currentImage ? (
+              <img alt="Signature" width="140" src={currentImage} />
+            ) : (
+              <div className="signature__placeholder">No signature</div>
+            )}
+          </div>
+          <div className="signature__trigger">
+            <input
+              id={fieldName}
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) handleFileUpload(fieldName, file)
+              }}
+            />
+            <button
+              type="button"
+              className="button outlined outlined--green button--md"
+              aria-label="Upload signature"
+              onClick={() => document.getElementById(fieldName)?.click()}
+            >
+              <svg width="80" height="28" viewBox="0 0 80 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g fill="#000">
+                  <path fillRule="evenodd" clipRule="evenodd" d="M66.066 11.437a2.803 2.803 0 0 0-.29 2.066l.728 2.958-1.535.285-.165.029-.006.001a14.67 14.67 0 0 0-.42.078l-.018.004c-3.947.742-12.115 2.277-13.704-1.713a2.64 2.64 0 0 1-.089-.273c1.447-.893 3.272-2.2 3.628-3.68.1-.425.045-.817-.156-1.122a1.28 1.28 0 0 0-.857-.545c-.49-.087-1.046.077-1.613.469-1.124.795-2.037 2.254-2.248 3.637a6.144 6.144 0 0 0-.036.239l-.036.307-.006.053c-3.306 1.916-4.708 1.982-5.253 1.851a.232.232 0 0 1-.05-.019c-.012-.005-.017-.008-.017-.003a.305.305 0 0 1 0-.174c.055-.196.278-.544.5-.882l.005-.005c.51-.793 1.041-1.619.708-2.238a.759.759 0 0 0-.5-.37c-.925-.218-2.45.62-4.842 2.025-1.069.632-2.181 1.274-3.06 1.655-.891.381-1.225.349-1.347.294.01-.298.288-.743.53-1.13l.015-.024c.423-.664.89-1.416.445-2.026l-.056-.076-.089-.043c-.5-.229-1.09-.022-1.368.087a1.23 1.23 0 0 1-.08.029l-.01.003-.089.033c.056-.305.056-.62-.066-.936-.156-.393-.479-.708-.913-.893-.668-.284-2.026-.338-3.728-.392H32.5c1.88-2.244 3.873-4.933 3.74-6.12a.822.822 0 0 0-.346-.61c-.256-.185-.534-.174-.734-.163h-.078l-.067.032c-1.443.647-3.367 3.397-4.788 5.428l-.374.534c-.21.298-.4.566-.57.79" />
+                </g>
+              </svg>
+            </button>
+          </div>
         </div>
       )
     }

@@ -338,6 +338,18 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .generator-result-preview { flex: 1; display: flex; align-items: center; justify-content: center; }
 .generator-result-placeholder { color: #999; font-size: 14px; }
 
+/* Signature field */
+.signature { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.signature__preview { position: relative; width: 140px; height: 80px; border: 1px solid var(--gray-border); border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+.signature__preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.signature__preview .drop-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); display: none; align-items: center; justify-content: center; font-size: 12px; color: #666; }
+.signature__preview:hover .drop-overlay { display: flex; }
+.signature__placeholder { color: #999; font-size: 12px; }
+.signature__trigger { display: flex; }
+.signature__trigger .button.outlined { padding: 6px 12px; border: 1px solid var(--gray-border); background: #fff; border-radius: 5px; cursor: pointer; transition: border-color 0.2s; }
+.signature__trigger .button.outlined:hover { border-color: var(--green); }
+.signature__trigger .button.outlined svg { display: block; }
+
 .generator-page__content { background: var(--white); border-radius: 10px; padding: 0; margin-bottom: 20px; overflow: hidden; }
 .generator-page__description { background: var(--white); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
 .generator-page__description h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
