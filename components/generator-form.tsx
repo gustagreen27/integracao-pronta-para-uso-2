@@ -163,7 +163,11 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps }: Gen
 
         if (result.status === "END") {
           setGenerationStatus("end")
-          setPreview(result.image_preview)
+          // Verificar múltiplos campos possíveis para a imagem de preview
+          const previewUrl = result.image_preview || result.preview || result.image || result.result || result.url || result.link
+          if (previewUrl) {
+            setPreview(previewUrl)
+          }
           setLoading(false)
         } else if (result.status === "ADDED") {
           setGenerationStatus("added")
