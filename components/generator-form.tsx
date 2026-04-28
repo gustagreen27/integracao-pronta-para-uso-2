@@ -275,14 +275,14 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       {/* Left Column - Form */}
       <div className="generator-form-left">
         {/* Steps tabs */}
-        <div className="generator-steps">
+        <div className="generator-page__top-generator__steps">
           {formSteps.map((step, index) => (
             <div
               key={index}
-              className={`generator-step ${index === activeStep ? "active" : ""}`}
+              className={`step els${formSteps.length}${index === activeStep ? " active" : ""}`}
               onClick={() => setActiveStep(index)}
             >
-              {step.name || `Step ${index + 1}`}
+              <span className="step-title">Step {index + 1}</span>
             </div>
           ))}
         </div>
