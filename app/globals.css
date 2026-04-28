@@ -376,13 +376,17 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .web-app__description { max-width: 1200px; margin: 20px auto; padding: 40px; background-color: #fff; border-radius: 10px; }
 .web-app__description__title { font-size: 20px; font-weight: 600; }
 .web-app__description__text { margin: 12px 0 0; line-height: 22px; font-size: 20px; font-weight: 500; }
-.web-app__description-first-block { display: flex; gap: 20px; }
-@media (max-width: 1100px) { .web-app__description-first-block { flex-direction: column; } }
-.web-app__faq { flex: 1; }
-.web-app__faq li { padding: 5px 0; }
-.web-app__faq li a { text-decoration: underline; text-decoration-color: var(--orange); padding: 5px 0; }
-.web-app__faq li:before { content: "\2022 "; text-decoration: none; }
-.web-app__faq ul { list-style-type: none; padding-left: 0; margin: 0; }
+.web-app__description-first-block { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px 20px; margin-top: 40px; background: var(--bg-gray); border-radius: 12px; }
+@media (max-width: 768px) { .web-app__description-first-block { grid-template-columns: 1fr; gap: 30px; padding: 30px 15px; } }
+.web-app__faq { }
+.web-app__faq .homepage_title { font-size: 24px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+.web-app__faq ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.web-app__faq ul li { }
+.web-app__faq ul li a { color: var(--orange); font-size: 15px; text-decoration: none; transition: opacity 0.2s; }
+.web-app__faq ul li a:hover { opacity: 0.8; text-decoration: underline; }
+.web-app__video { }
+.web-app__video .homepage_title { font-size: 24px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+.web-app__video video { width: 100%; max-width: 100%; border-radius: 12px; }
 .web-app__video { flex: 1; max-width: 700px; }
 .web-app__mygrid { margin-top: 20px; display: grid; grid-gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); list-style: none; padding: 0; }
 
@@ -642,19 +646,4 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
   .admin-main { margin-left: 0; }
   .admin-stats { grid-template-columns: 1fr; }
   .admin-content { padding: 20px; }
-}
-
-/* ====================== FOOTER EXPEC STYLES ====================== */
-.web-app__description-first-block { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px 20px; margin-top: 40px; background: var(--bg-gray); border-radius: 12px; }
-.web-app__faq { }
-.web-app__faq .homepage_title { font-size: 24px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
-.web-app__faq ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.web-app__faq ul li { }
-.web-app__faq ul li a { color: var(--orange); font-size: 15px; text-decoration: none; transition: opacity 0.2s; }
-.web-app__faq ul li a:hover { opacity: 0.8; text-decoration: underline; }
-.web-app__video { }
-.web-app__video .homepage_title { font-size: 24px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
-.web-app__video video { width: 100%; max-width: 100%; border-radius: 12px; }
-@media (max-width: 768px) {
-  .web-app__description-first-block { grid-template-columns: 1fr; gap: 30px; padding: 30px 15px; }
 }
