@@ -2,16 +2,30 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import { menuData, type MenuItem as MenuTreeNode } from "@/lib/menu-data"
+import { flattenMenuTree } from "@/lib/menu-flatten"
 
 async function assertAdmin() {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-  const { data: profile } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single()
-  if (!profile?.is_admin) throw new Error("Not authorized")
+  if (!user) {
+    console.log("[v0] assertAdmin: no user")
+    throw new Error("Not authenticated")
+  }
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("is_admin")
+    .eq("id", user.id)
+    .single()
+  if (error) {
+    console.log("[v0] assertAdmin profile error:", error.message)
+    throw new Error("Profile not found")
+  }
+  if (!profile?.is_admin) {
+    console.log("[v0] assertAdmin: not admin", user.id)
+    throw new Error("Not authorized")
+  }
   return supabase
 }
 
@@ -65,56 +79,30 @@ export async function deleteMenuItem(id: string) {
   revalidatePath("/")
 }
 
-type FlatRow = {
-  id: string
-  parent_id: string | null
-  name: string
-  icon: string | null
-  href: string | null
-  sort_order: number
-  is_leaf: boolean
-}
-
-function flattenMenuTree(
-  nodes: MenuTreeNode[],
-  parentId: string | null = null,
-  acc: FlatRow[] = [],
-): FlatRow[] {
-  nodes.forEach((node, index) => {
-    const hasChildren = Array.isArray(node.children) && node.children.length > 0
-    acc.push({
-      id: node.id,
-      parent_id: parentId,
-      name: node.name,
-      icon: node.icon ?? null,
-      href: node.href ?? null,
-      sort_order: index,
-      is_leaf: !hasChildren,
-    })
-    if (hasChildren) {
-      flattenMenuTree(node.children!, node.id, acc)
-    }
-  })
-  return acc
-}
-
 export async function seedMenuItems() {
   const supabase = await assertAdmin()
-  const rows = flattenMenuTree(menuData)
+  const rows = flattenMenuTree()
+  console.log("[v0] seedMenuItems: total rows to insert:", rows.length)
 
-  // Insere em chunks para evitar payload muito grande
-  const chunkSize = 200
+  // Insere em chunks pequenos para evitar timeout
+  const chunkSize = 100
+  let inserted = 0
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize)
     const { error } = await supabase
       .from("menu_items")
       .upsert(chunk, { onConflict: "id" })
-    if (error) throw new Error(error.message)
+    if (error) {
+      console.log("[v0] seedMenuItems chunk error:", error.message, "at offset", i)
+      throw new Error(`Erro ao inserir chunk ${i}: ${error.message}`)
+    }
+    inserted += chunk.length
   }
 
+  console.log("[v0] seedMenuItems: inserted", inserted)
   revalidatePath("/admin/generators")
   revalidatePath("/")
-  return { inserted: rows.length }
+  return { inserted }
 }
 
 export async function clearMenuItems() {

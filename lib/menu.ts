@@ -1,6 +1,7 @@
 import "server-only"
 import { createClient } from "@/lib/supabase/server"
 import { menuData, type MenuItem as StaticMenuItem } from "@/lib/menu-data"
+import { flattenMenuTree } from "@/lib/menu-flatten"
 
 export interface MenuTreeNode {
   id: string
@@ -20,29 +21,7 @@ type Row = {
   is_active: boolean
 }
 
-function flatten(
-  nodes: StaticMenuItem[],
-  parentId: string | null,
-  acc: Array<Omit<Row, "is_active"> & { is_leaf: boolean }>,
-) {
-  nodes.forEach((node, index) => {
-    const hasChildren = Array.isArray(node.children) && node.children.length > 0
-    acc.push({
-      id: node.id,
-      parent_id: parentId,
-      name: node.name,
-      icon: node.icon ?? null,
-      href: node.href ?? null,
-      sort_order: index,
-      is_leaf: !hasChildren,
-    })
-    if (hasChildren) flatten(node.children!, node.id, acc)
-  })
-  return acc
-}
-
 function buildTree(rows: Row[]): MenuTreeNode[] {
-  const byId = new Map<string, MenuTreeNode>()
   const childrenByParent = new Map<string | null, Row[]>()
 
   for (const row of rows) {
@@ -67,49 +46,11 @@ function buildTree(rows: Row[]): MenuTreeNode[] {
       }
       const children = attach(row.id)
       if (children.length > 0) node.children = children
-      byId.set(row.id, node)
       return node
     })
   }
 
   return attach(null)
-}
-
-async function autoSeed(): Promise<void> {
-  const supabase = await createClient()
-  const acc: Array<Omit<Row, "is_active"> & { is_leaf: boolean }> = []
-  flatten(menuData, null, acc)
-
-  const chunkSize = 200
-  for (let i = 0; i < acc.length; i += chunkSize) {
-    const chunk = acc.slice(i, i + chunkSize)
-    // Best-effort. Ignora erro silenciosamente para não quebrar a home.
-    await supabase.from("menu_items").upsert(chunk, { onConflict: "id" })
-  }
-}
-
-export async function getMenuTree(): Promise<MenuTreeNode[]> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("menu_items")
-    .select("id,parent_id,name,icon,href,sort_order,is_active")
-    .order("sort_order", { ascending: true })
-
-  if (error) {
-    console.log("[v0] getMenuTree error:", error.message)
-    // fallback: árvore estática
-    return menuData.map((m) => mapStatic(m))
-  }
-
-  const rows = (data ?? []) as Row[]
-
-  if (rows.length === 0) {
-    // Banco vazio na primeira vez: dispara seed em background.
-    autoSeed().catch((e) => console.log("[v0] autoSeed error:", e))
-    return menuData.map((m) => mapStatic(m))
-  }
-
-  return buildTree(rows)
 }
 
 function mapStatic(item: StaticMenuItem): MenuTreeNode {
@@ -121,3 +62,36 @@ function mapStatic(item: StaticMenuItem): MenuTreeNode {
     children: item.children?.map(mapStatic),
   }
 }
+
+export async function getMenuTree(): Promise<MenuTreeNode[]> {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from("menu_items")
+      .select("id,parent_id,name,icon,href,sort_order,is_active")
+      .order("sort_order", { ascending: true })
+
+    if (error) {
+      console.log("[v0] getMenuTree error:", error.message)
+      return menuData.map(mapStatic)
+    }
+
+    const rows = (data ?? []) as Row[]
+    console.log("[v0] getMenuTree loaded rows:", rows.length)
+
+    if (rows.length === 0) {
+      // Banco vazio: retorna fallback estático.
+      // Não fazemos auto-seed aqui porque a home é pública (sem permissão de escrita
+      // via RLS) e isso só causaria erros silenciosos. O seed é feito pelo admin.
+      console.log("[v0] getMenuTree using static fallback (db empty)")
+      return menuData.map(mapStatic)
+    }
+
+    return buildTree(rows)
+  } catch (e) {
+    console.log("[v0] getMenuTree exception:", e instanceof Error ? e.message : e)
+    return menuData.map(mapStatic)
+  }
+}
+
+export { flattenMenuTree }
