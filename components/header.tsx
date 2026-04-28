@@ -130,46 +130,7 @@ export function Header() {
     }
   }, [])
 
-  useEffect(() => {
-    // Aplicar padding baseado na altura real do header
-    const applyHeaderPadding = () => {
-      try {
-        if (window.RG_SKIP_BODY_PADDING) {
-          document.body.style.paddingTop = "0px"
-          return
-        }
-        
-        const header = document.querySelector(".header")
-        const height = header ? header.getBoundingClientRect().height : 0
-        const px = Math.max(0, Math.min(120, Math.round(height)))
-        
-        document.documentElement.style.setProperty("--header-height", `${px}px`)
-        document.body.style.paddingTop = px ? `${px}px` : ""
-      } catch {}
-    }
 
-    // Aplicar imediatamente e em eventos
-    applyHeaderPadding()
-    document.addEventListener("DOMContentLoaded", applyHeaderPadding)
-    window.addEventListener("load", applyHeaderPadding)
-    
-    let resizeScheduled = false
-    const handleResize = () => {
-      if (resizeScheduled) return
-      resizeScheduled = true
-      requestAnimationFrame(() => {
-        resizeScheduled = false
-        applyHeaderPadding()
-      })
-    }
-    window.addEventListener("resize", handleResize)
-
-    return () => {
-      document.removeEventListener("DOMContentLoaded", applyHeaderPadding)
-      window.removeEventListener("load", applyHeaderPadding)
-      window.removeEventListener("resize", handleResize)
-    }
-  }, [])
 
   const handleSignup = () => {
     setLoginMode("signup")
