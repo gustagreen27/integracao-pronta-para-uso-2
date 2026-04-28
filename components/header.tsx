@@ -104,8 +104,7 @@ export function Header() {
   const [loginMode, setLoginMode] = useState<"login" | "signup">("login")
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [userEmail, setUserEmail] = useState("")
-  const [cartCount, setCartCount] = useState(0)
-  const [headerHeight, setHeaderHeight] = useState(0)
+  const [cartCount] = useState(0)
 
   useEffect(() => {
     // Expor estado de login ao window (para scripts do cliente)
@@ -138,7 +137,6 @@ export function Header() {
         
         document.documentElement.style.setProperty("--header-height", `${px}px`)
         document.body.style.paddingTop = px ? `${px}px` : ""
-        setHeaderHeight(px)
       } catch {}
     }
 
