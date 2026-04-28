@@ -60,10 +60,7 @@ export async function getMenuTree(): Promise<MenuTreeNode[]> {
       .select("id,parent_id,name,icon,href,sort_order,is_active")
       .order("sort_order", { ascending: true })
 
-    if (error) {
-      console.log("[v0] getMenuTree error:", error.message)
-      return []
-    }
+    if (error) return []
 
     const rows = (data ?? []) as Row[]
 
@@ -72,8 +69,7 @@ export async function getMenuTree(): Promise<MenuTreeNode[]> {
     }
 
     return buildTree(rows)
-  } catch (e) {
-    console.log("[v0] getMenuTree exception:", e instanceof Error ? e.message : e)
+  } catch {
     return []
   }
 }
