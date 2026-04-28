@@ -38,7 +38,7 @@ export function DashboardChart() {
               labelStyle={{ color: "var(--foreground)" }}
             />
             <Line type="monotone" dataKey="usuarios" stroke="#3b82f6" strokeWidth={2} dot={false} name="Usuarios" />
-            <Line type="monotone" dataKey="creditos" stroke="#f59e0b" strokeWidth={2} dot={false} name="Creditos" />
+            <Line type="monotone" dataKey="creditos" stroke="#ff8200" strokeWidth={2} dot={false} name="Creditos" />
             <Line type="monotone" dataKey="geracoes" stroke="#a855f7" strokeWidth={2} dot={false} name="Geracoes" />
           </LineChart>
         </ResponsiveContainer>

@@ -29,7 +29,7 @@ body { font-family: var(--font); background-color: var(--background); color: var
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.678 0.178 41.5);
+  --primary: #ff8200;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -41,9 +41,9 @@ body { font-family: var(--font); background-color: var(--background); color: var
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.678 0.178 41.5);
+  --ring: #ff8200;
   --radius: 0.5rem;
-  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-1: #ff8200;
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
