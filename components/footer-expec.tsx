@@ -13,42 +13,74 @@ export function FooterExpec() {
     { href: "https://t.me/owner_veriftools", label: "Other question? Write to support!", external: true },
   ]
 
+  const signatures = Array.from({ length: 12 }, (_, i) => i + 1)
+
   return (
-    <div className="web-app__description content web-app__description-first-block">
-      <section className="web-app__faq">
-        <h2 className="homepage_title">F.A.Q.</h2>
-        <ul>
-          {faqLinks.map((link, index) => (
-            <li key={index}>
-              {link.external ? (
-                <a 
-                  href={link.href} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  style={{ color: "#ff8200" }}
-                >
-                  {link.label}
-                </a>
-              ) : (
-                <Link href={link.href} style={{ color: "#ff8200" }}>
-                  {link.label}
-                </Link>
-              )}
+    <>
+      <div className="web-app__description content web-app__description-first-block">
+        <section className="web-app__faq">
+          <h2 className="homepage_title">F.A.Q.</h2>
+          <ul>
+            {faqLinks.map((link, index) => (
+              <li key={index}>
+                {link.external ? (
+                  <a 
+                    href={link.href} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    style={{ color: "#ff8200" }}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link href={link.href} style={{ color: "#ff8200" }}>
+                    {link.label}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="web-app__video">
+          <h2 className="homepage_title">Video</h2>
+          <video 
+            autoPlay 
+            muted 
+            loop 
+            playsInline
+            preload="auto"
+            src="https://veriftools.fans/video/demo.mp4"
+          />
+        </section>
+      </div>
+
+      <section className="web-app__description content">
+        <h2 className="homepage_title">Don&apos;t have a signature?</h2>
+        <p>
+          You can create it yourself by following this{" "}
+          <Link href="/news/signature" style={{ color: "#ff8200" }}>guide</Link>, 
+          or use these sample signatures:
+        </p>
+        <ul className="web-app__mygrid">
+          {signatures.map((num) => (
+            <li key={num}>
+              <a href={`/img/signatures/${num}.jpg`} download>
+                <img 
+                  src={`/img/signatures/${num}.webp`} 
+                  alt={`signature${num}`}
+                  className="scale"
+                  loading="lazy"
+                  style={{ 
+                    width: "80px", 
+                    marginBottom: "10px", 
+                    borderRadius: "5px" 
+                  }}
+                />
+              </a>
             </li>
           ))}
         </ul>
       </section>
-      <section className="web-app__video">
-        <h2 className="homepage_title">Video</h2>
-        <video 
-          autoPlay 
-          muted 
-          loop 
-          playsInline
-          preload="auto"
-          src="https://veriftools.fans/video/demo.mp4"
-        />
-      </section>
-    </div>
+    </>
   )
 }
