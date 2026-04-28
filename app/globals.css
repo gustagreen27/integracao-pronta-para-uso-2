@@ -414,8 +414,8 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .modal-card { padding: 30px 25px; }
 .status { text-align: center; }
 .status-title { font-size: 16px; font-weight: 600; color: #333; margin: 0 0 16px; }
-.status-description { font-size: 13px; color: #c0392b; margin: 0 0 20px; line-height: 1.6; }
-.status img { width: 40px; height: 40px; }
+.status-description { font-size: 13px; color: #333; margin: 0 0 20px; line-height: 1.6; }
+.status img { width: 40px; height: 40px; display: block; margin: 0 auto; }
 
 /* Login */
 .login { padding: 40px 82px; }
