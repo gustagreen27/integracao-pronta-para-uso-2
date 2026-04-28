@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { CartContent } from "@/components/cart-content"
+import { Header } from "@/components/header"
 import Link from "next/link"
 
 export default async function CartPage() {
@@ -8,19 +9,25 @@ export default async function CartPage() {
 
   if (!user) {
     return (
-      <main>
-        <div className="cart">
-          <div className="cart-stats">
-            <div className="cart-stats__tab">
-              <div className="cart-stats__tab-cart active">
-                <p className="cart-stats__tab-cart__empty">
-                  Please <Link href="/" style={{ color: 'var(--orange)' }}>log in</Link> to view your cart
-                </p>
+      <div className="default" dir="ltr">
+        <Header />
+        <main>
+          <div className="cart">
+            <div className="cart-stats">
+              <div className="cart-stats__tab">
+                <div className="cart-stats__tab-cart active">
+                  <p className="cart-stats__tab-cart__empty">
+                    Please <Link href="/" style={{ color: 'var(--orange)' }}>log in</Link> to view your cart
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+        <footer itemScope itemType="https://schema.org/WPFooter">
+          {" "}Verif Tools © 2020 - <span itemProp="copyrightYear">2026</span>
+        </footer>
+      </div>
     )
   }
 
@@ -46,13 +53,19 @@ export default async function CartPage() {
   const referralCode = `veriftools.blog?gn=${user.id.substring(0, 12).toUpperCase()}`
 
   return (
-    <CartContent 
-      items={cartItems || []} 
-      paidItems={paidItems || []}
-      userEmail={user.email || ""} 
-      balance={balance}
-      referralBalance={referralBalance}
-      referralCode={referralCode}
-    />
+    <div className="default" dir="ltr">
+      <Header />
+      <CartContent 
+        items={cartItems || []} 
+        paidItems={paidItems || []}
+        userEmail={user.email || ""} 
+        balance={balance}
+        referralBalance={referralBalance}
+        referralCode={referralCode}
+      />
+      <footer itemScope itemType="https://schema.org/WPFooter">
+        {" "}Verif Tools © 2020 - <span itemProp="copyrightYear">2026</span>
+      </footer>
+    </div>
   )
 }
