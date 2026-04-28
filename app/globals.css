@@ -388,9 +388,8 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 /* Language Dropdown */
 .language-dropdown { position: relative; color: var(--black); min-width: 100px; z-index: 50; }
 .language-dropdown__preview { display: flex; align-items: center; justify-content: flex-end; gap: 5px; padding: 7px 15px 7px 10px; border: 1px solid transparent; transition: 0.3s border-color; border-radius: 5px; cursor: pointer; }
-.language-dropdown__preview .arrow-container { display: flex; align-items: center; }
-.language-dropdown__preview .arrow { width: 12px; height: 12px; background-size: contain; background-repeat: no-repeat; background-position: center; transition: transform 0.3s; }
-.language-dropdown.active .language-dropdown__preview .arrow { transform: rotate(180deg); }
+.language-dropdown__arrow { width: 10px; height: 6px; transition: transform 0.3s; }
+.language-dropdown.active .language-dropdown__arrow { transform: rotate(180deg); }
 .language-dropdown__dropdown { width: fit-content; position: absolute; top: 100%; right: 0; background-color: var(--white); height: 0; opacity: 0; overflow: hidden; transition: 0.3s height, 0.3s opacity; border-bottom: 1px solid #c4c4c4; border-left: 1px solid #c4c4c4; border-right: 1px solid #c4c4c4; border-radius: 0 0 5px 5px; cursor: default; }
 .language-dropdown__dropdown-item { padding: 7px; text-align: center; font-size: 16px; }
 .language-dropdown__dropdown-item:hover, .language-dropdown__dropdown-item.active { font-weight: 700; }

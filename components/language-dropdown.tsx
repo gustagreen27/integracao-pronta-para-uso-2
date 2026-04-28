@@ -93,20 +93,13 @@ export function LanguageDropdown() {
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIsOpen(!isOpen) } }}
       >
         <span>{selectedLanguage.code}</span>
-        <div className="arrow-container">
-          <div
-            className="generator-menu__icon arrow"
-            style={{ 
-              backgroundImage: 'url("/img/svg/arrow.svg")',
-              backgroundSize: 'contain',
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'center',
-              width: '100%',
-              height: 'auto',
-              aspectRatio: '1 / 1',
-            }}
-          />
-        </div>
+        <img 
+          src="/images/arrow.svg" 
+          alt="" 
+          className="language-dropdown__arrow"
+          width="10"
+          height="6"
+        />
       </div>
       <div className="language-dropdown__dropdown" role="listbox" aria-label="Select language">
         {languages.map((language) => (
