@@ -9,18 +9,28 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(`https://verif.tools/get-result/?task_id=${taskId}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
+    const response = await fetch(
+      `https://api.veriftools.fans/api/integration/generation-status/${taskId}/`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    )
 
     const data = await response.json()
 
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: data.detail || data.error || "Failed to get status" },
+        { status: response.status }
+      )
+    }
+
     return NextResponse.json(data)
   } catch (error) {
-    console.error("[v0] Status check error:", error)
+    console.error("Status check error:", error)
     return NextResponse.json({ error: "Failed to check generation status" }, { status: 500 })
   }
 }

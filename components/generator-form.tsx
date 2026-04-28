@@ -129,7 +129,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         }
       })
 
-      const response = await fetch("https://api.veriftools.fans/api/integration/generate/", {
+      const response = await fetch("/api/generate", {
         method: "POST",
         body: formDataPayload,
       })
@@ -179,7 +179,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
 
     const pollResult = async () => {
       try {
-        const response = await fetch(`https://api.veriftools.fans/api/integration/generation-status/${taskId}/`)
+        const response = await fetch(`/api/generate/status?taskId=${taskId}`)
         const result = await response.json()
 
         const status = result.task_status?.toLowerCase()
