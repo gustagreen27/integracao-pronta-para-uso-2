@@ -349,8 +349,9 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .generator-download-buttons { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 15px; }
 .generator-download-btn { max-height: 42px; width: 100%; border: 1px solid var(--orange); color: var(--orange); display: flex; flex-direction: row; align-items: center; justify-content: center; background: transparent; border-radius: 5px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.2s; padding: 12px; margin-bottom: 0; text-decoration: none; }
 .generator-download-btn:hover { background: var(--orange); color: white; }
-.generator-download-btn-nowatermark { max-height: 42px; width: 100%; border: none; background: var(--green); color: #fff; display: flex; flex-direction: row; align-items: center; justify-content: center; border-radius: 5px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.2s; padding: 12px; text-decoration: none; }
+.generator-download-btn-nowatermark { max-height: 42px; width: 100%; border: none; background: var(--green); color: #fff; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; border-radius: 5px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.2s; padding: 12px; text-decoration: none; }
 .generator-download-btn-nowatermark:hover { background: #2ea66d; }
+.generator-download-btn-nowatermark .cart-icon { width: 20px; height: 20px; fill: currentColor; }
 @media screen and (max-width: 952px) { .generator-download-buttons { margin-bottom: 30px; } }
 .generator-result-preview { flex: 1; display: flex; align-items: center; justify-content: center; }
 .generator-result-placeholder { color: #999; font-size: 14px; }
