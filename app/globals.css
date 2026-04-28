@@ -272,6 +272,7 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .login-form__field input, .login-form button { width: 100%; }
 .rules { color: #6c6c6c; font-size: 16px; line-height: 19px; margin-top: 4px; }
 .text-danger { color: var(--danger); font-size: 12px; margin: 5px 0 0; }
+.login-form__error { color: #dc2626; font-size: 14px; margin: 0 0 10px; text-align: center; width: 100%; }
 
 /* Language Dropdown */
 .language-dropdown { position: relative; color: var(--black); min-width: 100px; z-index: 50; }

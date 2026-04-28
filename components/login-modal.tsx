@@ -1,114 +1,121 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
-  mode?: 'login' | 'signup'
+  mode?: "login" | "signup"
   onSuccess?: (email: string) => void
 }
 
-export function LoginModal({ isOpen, onClose, mode: initialMode = 'login', onSuccess }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuccess }: LoginModalProps) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [passwordConfirm, setPasswordConfirm] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState("")
+
+  // Sincronizar mode quando initialMode muda (ex: clicou em "Sign up" ou "Log in" no header)
+  useEffect(() => {
+    setMode(initialMode)
+    setEmail("")
+    setPassword("")
+    setPasswordConfirm("")
+    setError("")
+  }, [initialMode, isOpen])
 
   if (!isOpen) return null
 
+  const switchMode = () => {
+    setMode(mode === "login" ? "signup" : "login")
+    setEmail("")
+    setPassword("")
+    setPasswordConfirm("")
+    setError("")
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError("")
     setIsLoading(true)
 
-    // TODO: Implement actual login logic
-    console.log("[v0] Login attempt:", { email, password })
+    try {
+      const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+      const data = await res.json()
 
-    setTimeout(() => {
-      setIsLoading(false)
+      if (!res.ok) {
+        setError(data.error || "Login failed")
+        return
+      }
+
       if (onSuccess) onSuccess(email)
       onClose()
-    }, 1000)
+    } catch {
+      setError("An error occurred. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError("")
 
     if (password !== passwordConfirm) {
-      alert("Passwords do not match")
+      setError("Passwords do not match")
+      return
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long")
       return
     }
 
     setIsLoading(true)
 
-    // TODO: Implement actual signup logic
-    console.log("[v0] Signup attempt:", { email, password })
+    try {
+      const res = await fetch("/auth/sign-up", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+      const data = await res.json()
 
-    setTimeout(() => {
-      setIsLoading(false)
+      if (!res.ok) {
+        setError(data.error || "Sign up failed")
+        return
+      }
+
       if (onSuccess) onSuccess(email)
       onClose()
-    }, 1000)
-  }
-
-  const toggleMode = () => {
-    setMode(mode === "login" ? "signup" : "login")
-    setEmail("")
-    setPassword("")
-    setPasswordConfirm("")
+    } catch {
+      setError("An error occurred. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        {/* X laranja no canto superior direito, fora do card */}
-        <span className="modal-close" onClick={onClose} />
-
         <div className="modal-card">
           <div className="login">
-            {mode === "login" ? (
-              <form className="login-form" onSubmit={handleLogin}>
+            {mode === "signup" ? (
+              /* ===== SIGN UP MODAL ===== */
+              <form className="login-form" onSubmit={handleSignup}>
                 <div className="login-form__field">
-                  <label htmlFor="email">Email or login*</label>
+                  <label htmlFor="signup-email">Email*</label>
                   <input
                     className="input"
                     type="text"
-                    id="email"
-                    placeholder="Enter email or login"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="login-form__field">
-                  <label htmlFor="password">Password*</label>
-                  <input
-                    className="input"
-                    type="password"
-                    id="password"
-                    placeholder="Enter password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-                <button type="submit" className="button green" disabled={isLoading}>
-                  {isLoading ? "Logging in..." : "Log in"}
-                </button>
-                <button type="button" className="button grey" onClick={toggleMode}>
-                  Sign up
-                </button>
-              </form>
-            ) : (
-              <form className="login-form" onSubmit={handleSignup}>
-                <div className="login-form__field">
-                  <label htmlFor="email">Email*</label>
-                  <input
-                    className="input"
-                    type="email"
-                    id="email"
+                    id="signup-email"
                     placeholder="Enter email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -116,11 +123,11 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login', onSuc
                   />
                 </div>
                 <div className="login-form__field">
-                  <label htmlFor="password">Password*</label>
+                  <label htmlFor="signup-password">Password*</label>
                   <input
                     className="input"
                     type="password"
-                    id="password"
+                    id="signup-password"
                     placeholder="Enter password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -128,32 +135,70 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = 'login', onSuc
                     minLength={8}
                   />
                   <p className="rules">
-                    The password must be at least 8 characters long, contain numbers and Latin letters, including
-                    capital letters, and must not coincide with the login.
+                    The password must be at least 8 characters long, contain numbers
+                    and Latin letters, including capital letters, and must not
+                    coincide with the login.
                   </p>
                 </div>
                 <div className="login-form__field">
-                  <label htmlFor="password_again">Password confirmation*</label>
+                  <label htmlFor="signup-password-again">Password confirmation*</label>
                   <input
                     className="input"
                     type="password"
-                    id="password_again"
+                    id="signup-password-again"
                     placeholder="Confirm password"
                     value={passwordConfirm}
                     onChange={(e) => setPasswordConfirm(e.target.value)}
                     required
                   />
                 </div>
+                {error && <p className="login-form__error">{error}</p>}
                 <button type="submit" className="button green" disabled={isLoading}>
                   {isLoading ? "Signing up..." : "Sign up"}
                 </button>
-                <button type="button" className="button grey" onClick={toggleMode}>
+                <button type="button" className="button grey" onClick={switchMode}>
                   Log in
+                </button>
+              </form>
+            ) : (
+              /* ===== LOG IN MODAL ===== */
+              <form className="login-form" onSubmit={handleLogin}>
+                <div className="login-form__field">
+                  <label htmlFor="login-email">Email or login*</label>
+                  <input
+                    className="input"
+                    type="text"
+                    id="login-email"
+                    placeholder="Enter email or login"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="login-form__field">
+                  <label htmlFor="login-password">Password*</label>
+                  <input
+                    className="input"
+                    type="password"
+                    id="login-password"
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                {error && <p className="login-form__error">{error}</p>}
+                <button type="submit" className="button green" disabled={isLoading}>
+                  {isLoading ? "Logging in..." : "Log in"}
+                </button>
+                <button type="button" className="button grey" onClick={switchMode}>
+                  Sign up
                 </button>
               </form>
             )}
           </div>
         </div>
+        <span className="modal-close" onClick={onClose} />
       </div>
     </div>
   )
