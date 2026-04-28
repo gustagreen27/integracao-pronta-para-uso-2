@@ -204,7 +204,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     const fieldPlaceholder = getFieldPlaceholder(field)
 
     if (fieldType === "file" || fieldType === "image" || fieldLabel.toLowerCase().includes("signature")) {
-      const defaultSignature = field.default || field.placeholder || ""
+      const defaultSignature = "https://backend.com.de/media/generators/SSN/image1/signature.jpg"
       const currentImage = images[fieldName] || defaultSignature
       return (
         <div className="signature">
