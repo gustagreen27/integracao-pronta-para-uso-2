@@ -205,13 +205,13 @@ export function Header() {
         <div className="header-content">
           {isLoggedIn ? (
             <>
-              <a className="header-content__cart" href="/en/cart">
+              <a className="header-content__cart" href="/cart">
                 <div className="header-content__cart-icon">
                   <CartIcon />
                 </div>
                 <div className="header-content__cart-items">{cartCount}</div>
               </a>
-              <a href="/en/cart" className="header-content__email">{userEmail}</a>
+              <a href="/cart" className="header-content__email">{userEmail}</a>
               <button
                 type="button"
                 className="button grey"
