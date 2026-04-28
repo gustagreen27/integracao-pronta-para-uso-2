@@ -82,31 +82,37 @@ export function LanguageDropdown() {
   }
 
   return (
-    <div ref={dropdownRef} className={`language-dropdown dropdown ${isOpen ? "is-active open active" : ""}`}>
+    <div ref={dropdownRef} className={`language-dropdown${isOpen ? " active" : ""}`}>
       <div
-        className="language-dropdown__preview dropdown__preview"
+        className="language-dropdown__preview"
         onClick={() => setIsOpen(!isOpen)}
-        aria-haspopup="true"
+        role="button"
+        tabIndex={0}
+        aria-haspopup="listbox"
         aria-expanded={isOpen}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIsOpen(!isOpen) } }}
       >
         <span>{selectedLanguage.code}</span>
         <div className="arrow-container">
-          <div className="generator-menu__icon arrow" style={{ backgroundImage: 'url("/img/svg/arrow.svg")' }} />
+          <div
+            className="generator-menu__icon arrow"
+            style={{ backgroundImage: 'url("/img/svg/arrow.svg")' }}
+          />
         </div>
       </div>
-      {isOpen && (
-        <div className="language-dropdown__dropdown">
-          {languages.map((language) => (
-            <div
-              key={language.code}
-              className={`language-dropdown__dropdown-item ${language.code === selectedLanguage.code ? "active" : ""}`}
-              onClick={() => handleLanguageSelect(language)}
-            >
-              {language.name}
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="language-dropdown__dropdown" role="listbox" aria-label="Select language">
+        {languages.map((language) => (
+          <div
+            key={language.code}
+            className={`language-dropdown__dropdown-item${language.code === selectedLanguage.code ? " active" : ""}`}
+            onClick={() => handleLanguageSelect(language)}
+            role="option"
+            aria-selected={language.code === selectedLanguage.code}
+          >
+            {language.name}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
