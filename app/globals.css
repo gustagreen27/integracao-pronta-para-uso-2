@@ -199,7 +199,8 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 @media (max-width: 952px) { .generator-menu { max-width: 100%; height: fit-content; min-height: fit-content; } }
 .generator-menu .generator-menu__input { margin: 0 0 15px; }
 .generator-menu__icon { background-size: contain; background-repeat: no-repeat; background-position: center; width: 100%; height: auto; aspect-ratio: 1/1; }
-.generator-menu__input { display: flex; align-items: center; height: 45px; padding: 4px 0 4px 10px; width: 100%; border-radius: 5px; border: 2px solid var(--gray-border); transition: border 0.25s; }
+.generator-menu__icon.loupe { width: 24px; height: 24px; min-width: 24px; flex-shrink: 0; }
+.generator-menu__input { display: flex; align-items: center; height: 45px; padding: 4px 0 4px 10px; width: 100%; border-radius: 5px; border: 2px solid var(--gray-border); transition: border 0.25s; background-color: var(--white); }
 .generator-menu__input:has(input:focus) { border: 2px solid #888888; }
 .generator-menu__input input { height: 100%; width: 100%; margin: 0 0 0 10px; font-size: 14px; }
 .generator-menu__show { height: 52px; border-radius: 10px; width: 100%; background: var(--orange); color: var(--white); margin: 0 0 10px; }

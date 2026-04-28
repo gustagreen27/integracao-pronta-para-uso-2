@@ -41,7 +41,7 @@ export function Sidebar({ items }: SidebarProps) {
         >
           <div
             className="generator-menu__icon loupe"
-            style={{ backgroundImage: "url(/img/svg/search.svg)", width: 24, height: 24, minWidth: 24 }}
+            style={{ backgroundImage: "url(/img/svg/search.svg)" }}
           />
           <input
             aria-label="Search"
@@ -50,7 +50,6 @@ export function Sidebar({ items }: SidebarProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search..."
           />
         </div>
 
