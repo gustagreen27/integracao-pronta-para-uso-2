@@ -409,13 +409,13 @@ footer { text-align: center; background-color: #fff; padding: 10px; font-size: 1
 .web-app__mygrid { margin-top: 20px; display: grid; grid-gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); list-style: none; padding: 0; }
 
 /* Modal */
-.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.modal-content { background: #fff; border-radius: 12px; padding: 0; max-width: 450px; width: 90%; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); }
-.modal-card { padding: 40px 30px; }
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: #fff; border-radius: 4px; padding: 0; max-width: 400px; width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); }
+.modal-card { padding: 30px 25px; }
 .status { text-align: center; }
-.status-title { font-size: 20px; font-weight: 600; color: #333; margin: 0 0 12px; }
-.status-description { font-size: 14px; color: #666; margin: 0 0 24px; line-height: 1.5; }
-.status img { width: 80px; height: 80px; }
+.status-title { font-size: 16px; font-weight: 600; color: #333; margin: 0 0 16px; }
+.status-description { font-size: 13px; color: #c0392b; margin: 0 0 20px; line-height: 1.6; }
+.status img { width: 40px; height: 40px; }
 
 /* Login */
 .login { padding: 40px 82px; }

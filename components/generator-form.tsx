@@ -547,7 +547,8 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
               <div className="status">
                 <h2 className="status-title">Trying to connect to the server</h2>
                 <p className="status-description">
-                  If you see this message more than 10 seconds, please check your internet connection.
+                  If you see this this message more than 10,<br />
+                  please check your internet connection.
                 </p>
                 <img alt="loading" src="https://veriftools.fans/gif/loading.gif" />
               </div>
