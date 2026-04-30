@@ -100,8 +100,6 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
 
       if (onSuccess) onSuccess(email)
       onClose()
-      // Mostrar mensagem de confirmação de email se necessário
-      alert("Account created! Please check your email to confirm your account.")
     } catch {
       setError("An error occurred. Please try again.")
     } finally {
