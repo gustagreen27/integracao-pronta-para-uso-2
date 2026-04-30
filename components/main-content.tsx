@@ -105,7 +105,7 @@ const faqItems = [
   { label: "Referral program guide", href: "/news/referral-system-guide" },
   { label: "How to print document and make selfie?", href: "/news/how-to-make-selfie/" },
   { label: "Verif Tools API", href: "https://api.veriftools.com/api/schema/swagger-ui/" },
-  { label: "Other question? Write to support!", href: "https://t.me/veriftools_martin" },
+  { label: "Other question? Write to support!", href: "https://t.me/owner_veriftools" },
 ]
 
 export function MainContent() {
@@ -129,9 +129,9 @@ export function MainContent() {
         <h2 className="homepage_title">Contact Us</h2>
         <p>
           Need help? Write to{" "}
-          <a href="https://t.me/veriftools_martin/">support.</a>{" "}
+          <a href="https://t.me/owner_veriftools">support.</a>{" "}
           Join our{" "}
-          <a href="https://t.me/veriftools_updates">Telegram channel</a>.{" "}
+          <a href="https://t.me/owner_veriftools">Telegram channel</a>.{" "}
           There is always the latest information and news. In addition, we often hold draws! Subscribe!{" "}
         </p>
       </section>

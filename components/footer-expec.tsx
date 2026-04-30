@@ -86,11 +86,11 @@ export function FooterExpec() {
         <h2>Contact Us</h2>
         <p>
           Need help? Write to{" "}
-          <a href="https://t.me/veriftools_martin/" target="_blank" rel="noopener noreferrer" style={{ color: "#ff8200" }}>
+          <a href="https://t.me/owner_veriftools" target="_blank" rel="noopener noreferrer" style={{ color: "#ff8200" }}>
             support.
           </a>{" "}
           Join our{" "}
-          <a href="https://t.me/veriftools_updates" target="_blank" rel="noopener noreferrer" style={{ color: "#ff8200" }}>
+          <a href="https://t.me/owner_veriftools" target="_blank" rel="noopener noreferrer" style={{ color: "#ff8200" }}>
             Telegram channel
           </a>
           . There is always the latest information and news. In addition, we often hold draws! Subscribe!
