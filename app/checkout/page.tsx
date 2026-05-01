@@ -271,12 +271,16 @@ function CheckoutContent() {
                 </div>
               </div>
 
-              <a 
-                href={walletLink}
+              <button 
+                type="button"
                 className="btn-main"
+                onClick={() => {
+                  navigator.clipboard.writeText(payment.pay_address)
+                  alert('Address copied to clipboard!')
+                }}
               >
-                Pay in wallet
-              </a>
+                Copy Address
+              </button>
             </section>
           ) : (
             <section className="paid-section">
