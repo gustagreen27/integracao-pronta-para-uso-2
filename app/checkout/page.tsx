@@ -120,13 +120,26 @@ function CheckoutContent() {
 
   if (!payment) return null
 
-  const qrValue = payment.pay_currency === "btc" 
-    ? `bitcoin:${payment.pay_address}?amount=${payment.pay_amount}`
-    : payment.pay_address
+  // Generate QR code value and wallet link based on currency
+  const getWalletUri = () => {
+    const currency = payment.pay_currency?.toLowerCase()
+    const address = payment.pay_address
+    const amount = payment.pay_amount
 
-  const walletLink = payment.pay_currency === "btc"
-    ? `bitcoin:${payment.pay_address}`
-    : payment.pay_address
+    if (currency === "btc" || currency === "bitcoin") {
+      return `bitcoin:${address}?amount=${amount}`
+    } else if (currency === "ltc" || currency === "litecoin") {
+      return `litecoin:${address}?amount=${amount}`
+    } else if (currency === "usdttrc20" || currency === "usdt") {
+      return `tron:${address}?amount=${amount}`
+    } else if (currency === "sol" || currency === "solana") {
+      return `solana:${address}?amount=${amount}`
+    }
+    return address
+  }
+
+  const qrValue = getWalletUri()
+  const walletLink = getWalletUri()
 
   return (
     <>
