@@ -1,8 +1,41 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { createClient as createAdminClient } from "@supabase/supabase-js"
 
-const NOWPAYMENTS_API_KEY = "Z7ZR9X8-CTJMVTC-GGF01AG-KFYS3ET"
 const WEBHOOK_URL = "https://pay.veriftools.blog/webhook.php"
+
+// Get NOWPayments API key from database
+async function getNowPaymentsApiKey(): Promise<string | null> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error("Missing Supabase credentials")
+    return null
+  }
+
+  const supabaseAdmin = createAdminClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+
+  const { data, error } = await supabaseAdmin
+    .from("settings")
+    .select("value")
+    .eq("key", "nowpayments_api_key")
+    .single()
+
+  if (error || !data) {
+    console.error("Error fetching API key:", error)
+    return null
+  }
+
+  // Parse JSON value (stored as quoted string)
+  try {
+    return JSON.parse(data.value)
+  } catch {
+    return data.value
+  }
+}
 
 interface PaymentResult {
   success: boolean
@@ -67,6 +100,12 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
 
     const orderId = deposit?.id || `order_${Date.now()}`
 
+    // Get API key from database
+    const apiKey = await getNowPaymentsApiKey()
+    if (!apiKey) {
+      return { success: false, error: "Payment system not configured" }
+    }
+
     // Create payment via NOWPayments API
     const postData = {
       price_amount: amount,
@@ -82,7 +121,7 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
     const response = await fetch("https://api.nowpayments.io/v1/payment", {
       method: "POST",
       headers: {
-        "x-api-key": NOWPAYMENTS_API_KEY,
+        "x-api-key": apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(postData),
