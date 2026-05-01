@@ -699,67 +699,73 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
 /* ====================== CHECKOUT STYLES ====================== */
 :root {
   --checkout-primary: #f57c00;
-  --checkout-text-muted: #888;
-  --checkout-icon-size: 58px;
-  --checkout-icon-border-size: 7px;
+  --checkout-text-muted: #6e7681;
+  --checkout-icon-size: 64px;
+  --checkout-icon-border-size: 8px;
   --checkout-icon-border-color: #ffffff;
+  --checkout-qr-size: 256px;
 }
 
-.checkout-body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; color: #111; min-height: 100vh; }
-.checkout-title { text-align: center; font-weight: 700; margin-top: 40px; font-size: 1.4rem; color: #111; }
+.checkout-body { background-color: #f8f9fa; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111; min-height: 100vh; overflow-x: hidden; }
+.checkout-title { text-align: center; font-weight: 700; margin-top: 40px; font-size: 1.3rem; color: #111; }
 .main-card { max-width: 440px; margin: 20px auto; background: white; border-radius: 24px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04); padding: 40px 30px; border: none; }
-.crypto-amount { font-size: 2.1rem; font-weight: 700; margin-bottom: 5px; color: #111; cursor: pointer; }
+.main-card .tile { text-align: center; }
+.crypto-amount { font-size: 2.1rem; font-weight: 700; margin: 0 0 5px; color: #111; cursor: pointer; transition: color 0.2s; }
 .crypto-amount:hover { color: var(--checkout-primary); }
 
 /* Payment Details Button */
-.payment-details-button { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 0 auto 15px; font-weight: 600; font-size: 1rem; color: var(--checkout-primary); background: none; border: none; cursor: pointer; transition: all 0.3s ease; text-decoration: none; }
-.payment-details-button:hover { color: #e06f00; transform: scale(1.05); }
-.icon-caret-down { width: 1.25rem; height: 1.25rem; transition: transform 0.3s ease; }
+.payment-details-button { display: inline-flex; align-items: center; gap: 4px; justify-content: center; margin: 0 auto 8px; font-weight: 600; font-size: 1rem; color: var(--checkout-primary); background: none; border: none; cursor: pointer; transition: all 0.2s ease; text-decoration: none; padding: 8px 0; }
+.payment-details-button:hover { color: #e06f00; }
+.payment-details-button .fw-semibold { font-weight: 600; }
+.icon-caret-down { width: 20px; height: 20px; transition: transform 0.3s ease; }
 .icon-caret-down.rotated { transform: rotate(180deg); }
 
 /* Details Box */
-.details-box { background: #fff; margin-top: 15px; font-size: 0.85rem; color: #666; border-top: 1px solid #eee; padding-top: 15px; }
+.details-box { background: #fff; margin-top: 0; font-size: 0.875rem; color: #666; border-top: 1px solid #eee; padding-top: 16px; text-align: left; }
 .payment-details dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; margin: 0; padding-bottom: 1rem; }
 .payment-details dl > div { display: contents; }
-.payment-details dt { text-align: left; white-space: nowrap; color: #6e7681; margin: 0; }
-.payment-details dd { text-align: right; margin: 0; font-weight: 600; color: #111; cursor: pointer; }
+.payment-details dt { text-align: left; white-space: nowrap; color: var(--checkout-text-muted); margin: 0; font-weight: 400; }
+.payment-details dd { text-align: right; margin: 0; font-weight: 600; color: #111; cursor: pointer; transition: color 0.2s; }
 .payment-details dd:hover { color: var(--checkout-primary); }
+.payment-details .pb-4 { padding-bottom: 1rem; }
 
 /* Pay With Section */
-.pay-with-label { font-size: 0.85rem; color: var(--checkout-text-muted); margin: 25px 0 15px; font-weight: 600; }
+.pay-with-label { font-size: 0.85rem; color: var(--checkout-text-muted); margin: 25px 0 15px; font-weight: 600; text-align: center; }
 .currency-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.btn-pill { border-radius: 50px; padding: 12px 25px; font-weight: 700; font-size: 0.85rem; border: 1px solid #f0f0f0; transition: 0.3s; cursor: pointer; }
+.btn-pill { border-radius: 50px; padding: 12px 25px; font-weight: 700; font-size: 0.85rem; border: 1px solid #f0f0f0; transition: all 0.2s; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn-active { background: var(--checkout-primary); color: white; border-color: var(--checkout-primary); box-shadow: 0 4px 15px rgba(245, 124, 0, 0.2); }
 .btn-inactive { background: #f1f4f9; color: #718096; }
 .btn-inactive:hover { background: #e2e8f0; }
 
 /* QR Code Area */
-.qr-area { margin: 35px 0; position: relative; display: flex; align-items: center; justify-content: center; min-height: 256px; }
-.qr-code { width: 256px; height: 256px; border-radius: 8px; background: #fff; padding: 8px; }
+.qr-area { margin: 35px 0; position: relative; display: flex; align-items: center; justify-content: center; min-height: var(--checkout-qr-size); }
+.qr-code { width: var(--checkout-qr-size); height: var(--checkout-qr-size); border-radius: 8px; background: #fff; }
 .qr-logo { box-sizing: content-box; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: var(--checkout-icon-size); height: var(--checkout-icon-size); border-radius: 50%; padding: var(--checkout-icon-border-size); background: var(--checkout-icon-border-color); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
 
 /* Address Section */
-.address-section { margin-top: 20px; }
-.address-label { display: block; padding-left: 8px; text-transform: uppercase; letter-spacing: .1rem; font-weight: 600; font-size: 0.75rem; color: #6e7681; margin-bottom: 4px; }
-.address-display { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
-.address-text { flex: 1; font-family: monospace; font-size: 0.85rem; font-weight: 600; color: #111; overflow: hidden; }
-.address-start, .address-end { display: inline; }
-.copy-btn { background: none; border: none; cursor: pointer; padding: 4px; color: #6e7681; transition: color 0.2s; }
+.address-section { margin-top: 16px; text-align: left; }
+.address-label { display: block; padding-left: 3px; text-transform: uppercase; letter-spacing: .1rem; font-weight: 600; font-size: 0.7rem; color: var(--checkout-text-muted); margin-bottom: 2px; }
+.address-display { display: flex; align-items: flex-end; gap: 0; padding: 0; }
+.address-text { flex: 1; font-family: 'SF Mono', 'Consolas', 'Liberation Mono', Menlo, monospace; font-size: 0.875rem; font-weight: 600; color: #111; overflow: hidden; padding-left: 3px; padding-bottom: 0; }
+.address-start { display: inline; }
+.address-end { display: inline; }
+.copy-btn { background: none; border: none; cursor: pointer; padding: 0 0 2px 8px; color: var(--checkout-text-muted); transition: color 0.2s; font-weight: 600; }
 .copy-btn:hover { color: var(--checkout-primary); }
+.copy-btn svg { vertical-align: middle; }
 
 /* Main Button */
-.btn-main { display: block; background: var(--checkout-primary); color: #000; border-radius: 50px; padding: 14px; font-weight: 700; width: 100%; border: none; margin-top: 30px; transition: 0.2s; text-align: center; text-decoration: none; font-size: 1rem; }
+.btn-main { display: block; background: var(--checkout-primary); color: #000; border-radius: 50px; padding: 14px; font-weight: 700; width: 100%; border: none; margin-top: 24px; transition: all 0.2s; text-align: center; text-decoration: none; font-size: 1rem; cursor: pointer; }
 .btn-main:hover { background: #e06f00; color: #fff; }
 
 /* Paid Section */
-.paid-section { padding: 40px 0; }
-.paid-section h2 { color: #22c55e; font-size: 2rem; margin-bottom: 10px; }
+.paid-section { padding: 40px 0; text-align: center; }
+.paid-section h2 { color: #22c55e; font-size: 2rem; margin-bottom: 10px; font-weight: 700; }
 .paid-section p { color: #666; margin-bottom: 20px; }
 
 /* Footer */
-.store-footer { text-align: center; padding: 30px 0 60px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
-.contact-link { color: var(--checkout-primary); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-.contact-link:hover { text-decoration: underline; }
+.store-footer { text-align: center; padding: 30px 0 60px; display: flex; flex-direction: column; align-items: center; gap: var(--btcpay-space-m, 16px); margin-top: auto; color: var(--checkout-text-muted); }
+.contact-link { color: var(--checkout-text-muted); text-decoration: none; font-weight: 500; font-size: 0.875rem; margin-bottom: 16px; transition: color 0.2s; }
+.contact-link:hover { color: var(--checkout-primary); text-decoration: none; }
 .powered-by { color: #bbb; font-size: 0.8rem; }
 
 /* Loading and Error States */
@@ -770,5 +776,30 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Clipboard Button Effects */
+.clipboard-button { cursor: pointer; transition: color 0.2s; }
+.clipboard-button:hover { color: var(--checkout-primary); }
 .clipboard-button-hover:hover { background: rgba(245, 124, 0, 0.05); border-radius: 4px; }
 [data-clipboard-confirming="true"] { color: #22c55e !important; }
+
+/* Text utilities */
+.text-center { text-align: center; }
+.text-start { text-align: left; }
+.text-success { color: #22c55e; }
+.fw-semibold { font-weight: 600; }
+.fw-bold { font-weight: 700; }
+.d-flex { display: flex; }
+.d-block { display: block; }
+.align-items-center { align-items: center; }
+.justify-content-center { justify-content: center; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mt-3 { margin-top: 12px; }
+.py-5 { padding-top: 48px; padding-bottom: 48px; }
+.p-3 { padding: 12px; }
+.w-100 { width: 100%; }
+.rounded-pill { border-radius: 50px; }
+.text-white { color: white; }
+.text-decoration-none { text-decoration: none; }
+.btn-warning { background-color: #f57c00; border-color: #f57c00; }
