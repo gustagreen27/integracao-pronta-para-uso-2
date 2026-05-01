@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 interface CartItem {
   id: number
@@ -68,6 +68,16 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
     { value: 'bitcart_usdt', label: 'Tether USDT (TRC20)' },
     { value: 'Solana', label: 'Solana (SOL)' },
   ]
+
+  // Set scroll position CSS variable for modal positioning
+  useEffect(() => {
+    const updateScrollY = () => {
+      document.documentElement.style.setProperty('--scroll-y', `${window.scrollY}px`)
+    }
+    window.addEventListener('scroll', updateScrollY)
+    updateScrollY()
+    return () => window.removeEventListener('scroll', updateScrollY)
+  }, [])
 
   const handleDelete = async (id: number) => {
     setIsDeleting(id)
