@@ -58,6 +58,9 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
   const [isDeleting, setIsDeleting] = useState<number | null>(null)
   const [isBuying, setIsBuying] = useState<number | null>(null)
   const [showTopupModal, setShowTopupModal] = useState(false)
+  const [topupAmount, setTopupAmount] = useState('')
+  const [topupMethod, setTopupMethod] = useState('xxx')
+  const [showPaymentOptions, setShowPaymentOptions] = useState(false)
 
   const handleDelete = async (id: number) => {
     setIsDeleting(id)
@@ -250,10 +253,54 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
       {showTopupModal && (
         <div className="modal-overlay" onClick={() => setShowTopupModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-card" style={{ padding: 30 }}>
-              <h2 style={{ marginBottom: 20, fontSize: 20, fontWeight: 600 }}>Top Up Balance</h2>
-              <p style={{ color: '#888', marginBottom: 20 }}>Select payment method and amount (minimum $15)</p>
-              <button className="button green" style={{ width: '100%' }}>Coming Soon</button>
+            <div className="modal-card">
+              <div className="topup">
+                <form className="topup-form" onSubmit={(e) => {
+                  e.preventDefault()
+                  // TODO: Implement top up logic
+                  alert(`Top up $${topupAmount} via ${topupMethod}`)
+                }}>
+                  <div className="topup-form__field">
+                    <label htmlFor="amount">Amount (USD)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      name="amount"
+                      id="amount"
+                      step="0.01"
+                      placeholder="Enter amount"
+                      value={topupAmount}
+                      onChange={(e) => setTopupAmount(e.target.value)}
+                    />
+                  </div>
+                  <div className="topup-form__field">
+                    <label>Payment system</label>
+                    <div 
+                      className="select" 
+                      onClick={() => setShowPaymentOptions(!showPaymentOptions)}
+                    >
+                      Bitcoin, Litecoin
+                    </div>
+                    {showPaymentOptions && (
+                      <div className="options">
+                        <div 
+                          className="option" 
+                          data-value="xxx"
+                          onClick={() => {
+                            setTopupMethod('xxx')
+                            setShowPaymentOptions(false)
+                          }}
+                        >
+                          Bitcoin, Litecoin
+                        </div>
+                      </div>
+                    )}
+                    <input type="hidden" name="method" value={topupMethod} />
+                  </div>
+                  <button type="submit" className="button green">Top up</button>
+                </form>
+                <p className="topup-info">To top up your balance, enter the amount and select a payment system.</p>
+              </div>
             </div>
             <span className="modal-close" onClick={() => setShowTopupModal(false)}></span>
           </div>
