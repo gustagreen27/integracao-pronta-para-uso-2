@@ -1,5 +1,8 @@
-// Internationalization Configuration
-export const locales = ["en", "pt", "es", "ru", "de", "fr", "it", "zh", "ja", "ko"] as const
+// Internationalization Configuration - Global SEO Support
+export const locales = [
+  "en", "pt", "es", "ru", "de", "fr", "it", "zh", "ja", "ko",
+  "ar", "hi", "tr", "pl", "nl", "vi", "th", "id", "sv", "cs"
+] as const
 export type Locale = (typeof locales)[number]
 
 export const defaultLocale: Locale = "en"
@@ -15,6 +18,16 @@ export const localeNames: Record<Locale, string> = {
   zh: "中文",
   ja: "日本語",
   ko: "한국어",
+  ar: "العربية",
+  hi: "हिन्दी",
+  tr: "Türkçe",
+  pl: "Polski",
+  nl: "Nederlands",
+  vi: "Tiếng Việt",
+  th: "ไทย",
+  id: "Bahasa Indonesia",
+  sv: "Svenska",
+  cs: "Čeština",
 }
 
 export const localeRegions: Record<Locale, string> = {
@@ -28,6 +41,23 @@ export const localeRegions: Record<Locale, string> = {
   zh: "zh_CN",
   ja: "ja_JP",
   ko: "ko_KR",
+  ar: "ar_SA",
+  hi: "hi_IN",
+  tr: "tr_TR",
+  pl: "pl_PL",
+  nl: "nl_NL",
+  vi: "vi_VN",
+  th: "th_TH",
+  id: "id_ID",
+  sv: "sv_SE",
+  cs: "cs_CZ",
+}
+
+// RTL languages
+export const rtlLocales: Locale[] = ["ar"]
+
+export function isRtlLocale(locale: Locale): boolean {
+  return rtlLocales.includes(locale)
 }
 
 export const BASE_URL = "https://veriftools.ch"
@@ -87,6 +117,56 @@ export const seoMetadata: Record<Locale, {
     title: "가짜 문서 생성기 - ID 카드, 여권 및 은행 명세서 생성 | Verif Tools",
     description: "Verif Tools는 고품질 신분증 사진을 생성하는 서비스입니다. 단 2분 만에 여권, ID 카드, 운전면허증, 청구서 및 은행 명세서를 생성할 수 있습니다.",
     keywords: "verif tools, 가짜 여권 생성기, ID 카드 생성기, 운전면허증 템플릿, 은행 명세서 생성기",
+  },
+  ar: {
+    title: "مولد المستندات المزيفة - إنشاء بطاقات الهوية وجوازات السفر وكشوف الحسابات البنكية | Verif Tools",
+    description: "Verif Tools هي خدمة لإنشاء صور عالية الجودة لوثائق الهوية. قم بإنشاء جوازات السفر وبطاقات الهوية ورخص القيادة والفواتير وكشوف الحسابات البنكية في دقيقتين فقط.",
+    keywords: "verif tools, مولد جواز سفر مزيف, منشئ بطاقة هوية, قالب رخصة قيادة, مولد كشف حساب بنكي",
+  },
+  hi: {
+    title: "फर्जी दस्तावेज़ जनरेटर - आईडी कार्ड, पासपोर्ट और बैंक स्टेटमेंट बनाएं | Verif Tools",
+    description: "Verif Tools उच्च गुणवत्ता वाले आईडी दस्तावेज़ों की तस्वीरें बनाने की सेवा है। केवल 2 मिनट में पासपोर्ट, आईडी कार्ड, ड्राइविंग लाइसेंस, बिल और बैंक स्टेटमेंट बनाएं।",
+    keywords: "verif tools, फर्जी पासपोर्ट जनरेटर, आईडी कार्ड निर्माता, ड्राइविंग लाइसेंस टेम्पलेट, बैंक स्टेटमेंट जनरेटर",
+  },
+  tr: {
+    title: "Sahte Belge Oluşturucu - Kimlik Kartları, Pasaportlar ve Banka Hesap Özetleri | Verif Tools",
+    description: "Verif Tools, yüksek kaliteli kimlik belgesi fotoğrafları oluşturma hizmetidir. Sadece 2 dakikada pasaport, kimlik kartı, ehliyet, fatura ve banka hesap özeti oluşturun.",
+    keywords: "verif tools, sahte pasaport oluşturucu, kimlik kartı oluşturucu, ehliyet şablonu, banka hesap özeti oluşturucu",
+  },
+  pl: {
+    title: "Generator Fałszywych Dokumentów - Twórz Dowody, Paszporty i Wyciągi Bankowe | Verif Tools",
+    description: "Verif Tools to usługa tworzenia wysokiej jakości zdjęć dokumentów tożsamości. Twórz paszporty, dowody osobiste, prawa jazdy, rachunki i wyciągi bankowe w zaledwie 2 minuty.",
+    keywords: "verif tools, generator fałszywych paszportów, kreator dowodów, szablon prawa jazdy, generator wyciągów bankowych",
+  },
+  nl: {
+    title: "Valse Documentengenerator - Maak ID-kaarten, Paspoorten & Bankafschriften | Verif Tools",
+    description: "Verif Tools is een dienst voor het maken van hoogwaardige foto's van identiteitsdocumenten. Maak paspoorten, ID-kaarten, rijbewijzen, rekeningen en bankafschriften in slechts 2 minuten.",
+    keywords: "verif tools, valse paspoort generator, ID-kaart maker, rijbewijs sjabloon, bankafschrift generator",
+  },
+  vi: {
+    title: "Trình Tạo Tài Liệu Giả - Tạo Thẻ CMND, Hộ Chiếu & Sao Kê Ngân Hàng | Verif Tools",
+    description: "Verif Tools là dịch vụ tạo ảnh tài liệu nhận dạng chất lượng cao. Tạo hộ chiếu, thẻ CMND, bằng lái xe, hóa đơn và sao kê ngân hàng chỉ trong 2 phút.",
+    keywords: "verif tools, trình tạo hộ chiếu giả, tạo thẻ CMND, mẫu bằng lái xe, trình tạo sao kê ngân hàng",
+  },
+  th: {
+    title: "เครื่องมือสร้างเอกสารปลอม - สร้างบัตรประชาชน หนังสือเดินทาง และใบแจ้งยอดธนาคาร | Verif Tools",
+    description: "Verif Tools เป็นบริการสร้างภาพเอกสารประจำตัวคุณภาพสูง สร้างหนังสือเดินทาง บัตรประชาชน ใบขับขี่ ใบเรียกเก็บเงิน และใบแจ้งยอดธนาคารได้ภายใน 2 นาที",
+    keywords: "verif tools, เครื่องมือสร้างหนังสือเดินทางปลอม, สร้างบัตรประชาชน, แม่แบบใบขับขี่, เครื่องมือสร้างใบแจ้งยอดธนาคาร",
+  },
+  id: {
+    title: "Generator Dokumen Palsu - Buat KTP, Paspor & Rekening Koran | Verif Tools",
+    description: "Verif Tools adalah layanan untuk membuat foto dokumen identitas berkualitas tinggi. Buat paspor, KTP, SIM, tagihan, dan rekening koran hanya dalam 2 menit.",
+    keywords: "verif tools, generator paspor palsu, pembuat KTP, template SIM, generator rekening koran",
+  },
+  sv: {
+    title: "Falsk Dokumentgenerator - Skapa ID-kort, Pass & Kontoutdrag | Verif Tools",
+    description: "Verif Tools är en tjänst för att skapa högkvalitativa foton av ID-dokument. Skapa pass, ID-kort, körkort, räkningar och kontoutdrag på bara 2 minuter.",
+    keywords: "verif tools, falsk passgenerator, ID-kort skapare, körkortsmall, kontoutdragsgenerator",
+  },
+  cs: {
+    title: "Generátor Falešných Dokumentů - Vytvořte Občanky, Pasy a Bankovní Výpisy | Verif Tools",
+    description: "Verif Tools je služba pro vytváření vysoce kvalitních fotografií identifikačních dokumentů. Vytvořte pasy, občanské průkazy, řidičské průkazy, účty a bankovní výpisy za pouhé 2 minuty.",
+    keywords: "verif tools, generátor falešných pasů, tvůrce občanek, šablona řidičského průkazu, generátor bankovních výpisů",
   },
 }
 

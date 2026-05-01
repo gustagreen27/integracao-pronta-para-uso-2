@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import Script from "next/script"
 import { getOrganizationSchema, getWebSiteSchema } from "@/lib/schema"
 import { BASE_URL, locales } from "@/lib/i18n"
+import { searchEngineVerification } from "@/lib/seo/verification"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"], display: "swap" })
@@ -24,6 +25,15 @@ export const metadata: Metadata = {
   creator: "Verif Tools Team",
   publisher: "Verif Tools",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  // Search Engine Verification
+  verification: {
+    google: searchEngineVerification.google || undefined,
+    yandex: searchEngineVerification.yandex || undefined,
+    other: {
+      "msvalidate.01": searchEngineVerification.bing || "",
+      "baidu-site-verification": searchEngineVerification.baidu || "",
+    },
+  },
   alternates: {
     canonical: BASE_URL,
     languages: alternateLanguages,

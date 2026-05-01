@@ -3,7 +3,7 @@ import { Sidebar } from "@/components/sidebar"
 import { MainContent } from "@/components/main-content"
 import { getMenuTree } from "@/lib/menu"
 import { notFound } from "next/navigation"
-import { locales, isValidLocale } from "@/lib/i18n"
+import { locales, isValidLocale, isRtlLocale, Locale } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
 
@@ -20,9 +20,10 @@ export default async function LangPage({ params }: PageProps) {
   }
 
   const menuTree = await getMenuTree()
+  const isRtl = isRtlLocale(lang as Locale)
 
   return (
-    <div className="default" dir="ltr">
+    <div className="default" dir={isRtl ? "rtl" : "ltr"}>
       <Header />
       <div
         itemScope
