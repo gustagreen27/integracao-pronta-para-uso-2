@@ -574,11 +574,12 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
 .topup-form__field .input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; color: #333; background: #fff; transition: border-color 0.2s; }
 .topup-form__field .input:focus { outline: none; border-color: var(--orange); }
 .topup-form__field .input::placeholder { color: #999; }
-.topup-form__field .select { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; color: #333; background: #f5f5f5; cursor: pointer; position: relative; }
+.topup-form__field .select { width: 100%; padding: 12px 15px; border: 1px solid #c4c4c4; border-radius: 5px; font-size: 14px; color: #333; background: #f5f5f5; cursor: pointer; position: relative; box-sizing: border-box; }
 .topup-form__field .select:after { content: ''; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid #666; }
-.topup-form__field .options { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #ddd; border-radius: 4px; margin-top: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-.topup-form__field .option { padding: 12px 15px; cursor: pointer; transition: background 0.2s; }
-.topup-form__field .option:hover { background: #f5f5f5; }
+.topup-form__field .options { position: absolute; top: 100%; left: 0; right: 0; width: 100%; background: #fff; border: 1px solid #c4c4c4; border-radius: 5px; margin-top: 2px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; }
+.topup-form__field .option { padding: 12px; cursor: pointer; transition: all 0.2s; background: #fff; border-bottom: 1px solid #eee; }
+.topup-form__field .option:last-child { border-bottom: none; }
+.topup-form__field .option:hover { background: #f8f9fa; }
 .topup-form .button.green { width: 100%; padding: 12px; font-size: 16px; margin-top: 10px; }
 .topup-info { text-align: center; color: #333; font-size: 14px; font-weight: 600; margin-top: 25px; line-height: 1.5; }
 

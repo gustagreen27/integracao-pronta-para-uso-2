@@ -59,8 +59,15 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
   const [isBuying, setIsBuying] = useState<number | null>(null)
   const [showTopupModal, setShowTopupModal] = useState(false)
   const [topupAmount, setTopupAmount] = useState('')
-  const [topupMethod, setTopupMethod] = useState('xxx')
+  const [topupMethod, setTopupMethod] = useState('bitcoin')
+  const [topupMethodLabel, setTopupMethodLabel] = useState('Bitcoin, Litecoin')
   const [showPaymentOptions, setShowPaymentOptions] = useState(false)
+  
+  const paymentOptions = [
+    { value: 'bitcoin', label: 'Bitcoin, Litecoin' },
+    { value: 'bitcart_usdt', label: 'Tether USDT (TRC20)' },
+    { value: 'Solana', label: 'Solana (SOL)' },
+  ]
 
   const handleDelete = async (id: number) => {
     setIsDeleting(id)
@@ -273,26 +280,30 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
                       onChange={(e) => setTopupAmount(e.target.value)}
                     />
                   </div>
-                  <div className="topup-form__field">
+                  <div className="topup-form__field" style={{ position: 'relative' }}>
                     <label>Payment system</label>
                     <div 
-                      className="select" 
+                      className={`select ${showPaymentOptions ? 'active' : ''}`}
                       onClick={() => setShowPaymentOptions(!showPaymentOptions)}
                     >
-                      Bitcoin, Litecoin
+                      {topupMethodLabel}
                     </div>
                     {showPaymentOptions && (
-                      <div className="options">
-                        <div 
-                          className="option" 
-                          data-value="xxx"
-                          onClick={() => {
-                            setTopupMethod('xxx')
-                            setShowPaymentOptions(false)
-                          }}
-                        >
-                          Bitcoin, Litecoin
-                        </div>
+                      <div className="options active">
+                        {paymentOptions.map((option) => (
+                          <div 
+                            key={option.value}
+                            className="option" 
+                            data-value={option.value}
+                            onClick={() => {
+                              setTopupMethod(option.value)
+                              setTopupMethodLabel(option.label)
+                              setShowPaymentOptions(false)
+                            }}
+                          >
+                            {option.label}
+                          </div>
+                        ))}
                       </div>
                     )}
                     <input type="hidden" name="method" value={topupMethod} />
