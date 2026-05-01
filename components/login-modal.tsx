@@ -84,22 +84,42 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
 
     try {
       const supabase = createClient()
-      const { error } = await supabase.auth.signUp({
+      
+      // Sign up the user
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? 
-            `${window.location.origin}/auth/callback`,
-        },
       })
 
-      if (error) {
-        setError(error.message)
+      if (signUpError) {
+        setError(signUpError.message)
         return
+      }
+
+      // Auto login after signup (no email confirmation needed)
+      if (signUpData.user && !signUpData.session) {
+        // If no session returned, try to sign in immediately
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+        
+        if (signInError) {
+          // If sign in fails due to email not confirmed, show friendly message
+          if (signInError.message.includes('Email not confirmed')) {
+            setError('Please contact support to activate your account.')
+            return
+          }
+          setError(signInError.message)
+          return
+        }
       }
 
       if (onSuccess) onSuccess(email)
       onClose()
+      
+      // Reload page to reflect logged in state
+      window.location.reload()
     } catch {
       setError("An error occurred. Please try again.")
     } finally {
