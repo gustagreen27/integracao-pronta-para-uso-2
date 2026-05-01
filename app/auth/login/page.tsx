@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -68,12 +67,6 @@ function LoginForm() {
       <Button type="submit" disabled={loading} className="button green">
         {loading ? "Signing in..." : "Sign in"}
       </Button>
-      <p className="text-sm text-center text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link href="/auth/sign-up" style={{ color: "var(--orange)" }}>
-          Sign up
-        </Link>
-      </p>
     </form>
   )
 }
