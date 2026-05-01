@@ -803,3 +803,35 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
 .text-white { color: white; }
 .text-decoration-none { text-decoration: none; }
 .btn-warning { background-color: #f57c00; border-color: #f57c00; }
+
+/* ====================== SEO PROGRAMMATIC PAGES ====================== */
+.generator-placeholder { padding: 40px; max-width: 800px; margin: 0 auto; }
+.generator-header { text-align: center; margin-bottom: 40px; }
+.generator-title { font-size: 2rem; font-weight: 700; color: #111; margin-bottom: 16px; }
+.generator-description { font-size: 1.1rem; color: #666; line-height: 1.6; }
+.generator-cta { text-align: center; margin: 40px 0; }
+.generator-cta .button.large { padding: 16px 48px; font-size: 1.1rem; }
+
+/* Related Tools Grid */
+.related-tools { margin-top: 60px; }
+.related-tools h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 20px; color: #111; }
+.related-tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.related-tool-card { display: block; padding: 20px; background: #f8f9fa; border-radius: 8px; text-decoration: none; color: #333; font-weight: 500; transition: all 0.2s; border: 1px solid #eee; }
+.related-tool-card:hover { background: var(--orange); color: #fff; border-color: var(--orange); transform: translateY(-2px); }
+
+/* SEO Content Visible Styles */
+.seo-content { padding: 40px; max-width: 800px; margin: 0 auto; }
+.seo-content__h1 { font-size: 2.2rem; font-weight: 700; color: #111; margin-bottom: 24px; }
+.seo-content__h2 { font-size: 1.5rem; font-weight: 600; color: #222; margin: 32px 0 16px; }
+.seo-content__text { font-size: 1rem; color: #555; line-height: 1.7; }
+.seo-content__section { margin-bottom: 32px; }
+.seo-content__faq { margin-top: 48px; padding-top: 32px; border-top: 1px solid #eee; }
+.seo-content__faq-list { display: flex; flex-direction: column; gap: 24px; }
+.seo-content__faq-item { background: #f8f9fa; padding: 20px; border-radius: 8px; }
+.seo-content__faq-question { font-size: 1.1rem; font-weight: 600; color: #111; margin-bottom: 8px; }
+.seo-content__faq-answer { font-size: 0.95rem; color: #555; line-height: 1.6; }
+.seo-content__related { margin-top: 48px; }
+.seo-content__links { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.seo-content__link { display: inline-block; padding: 8px 16px; background: #f0f0f0; border-radius: 20px; text-decoration: none; color: #333; font-size: 0.9rem; transition: all 0.2s; }
+.seo-content__link:hover { background: var(--orange); color: #fff; }
+.seo-content__cta { text-align: center; margin-top: 40px; }

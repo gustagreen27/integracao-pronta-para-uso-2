@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next"
 import { locales, BASE_URL } from "@/lib/i18n"
+import { getAllKeywordSlugs } from "@/lib/seo/keywords"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const currentDate = new Date().toISOString()
@@ -33,6 +34,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: currentDate,
         changeFrequency: "weekly",
         priority: 0.7,
+      })
+    }
+  }
+  
+  // Programmatic SEO pages - all keyword pages for all locales
+  const keywordSlugs = getAllKeywordSlugs()
+  
+  for (const slug of keywordSlugs) {
+    for (const locale of locales) {
+      routes.push({
+        url: `${BASE_URL}/${locale}/seo/${slug}`,
+        lastModified: currentDate,
+        changeFrequency: "weekly",
+        priority: 0.8,
       })
     }
   }
