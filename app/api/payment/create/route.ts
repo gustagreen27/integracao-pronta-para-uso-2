@@ -1,18 +1,31 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 
 const NOWPAYMENTS_API_KEY = "Z7ZR9X8-CTJMVTC-GGF01AG-KFYS3ET"
 const WEBHOOK_URL = "https://pay.veriftools.blog/webhook.php"
 
-export async function POST(request: Request) {
-  try {
-    const { amount, method } = await request.json()
+interface PaymentResult {
+  success: boolean
+  error?: string
+  payment?: {
+    payment_id: string
+    pay_address: string
+    pay_amount: number
+    pay_currency: string
+    price_amount: number
+    price_currency: string
+    order_id: string
+    coin_label: string
+    coin_symbol: string
+    coin_icon: string
+    exchange_rate: string
+  }
+}
 
+async function createPayment(amount: number, method: string): Promise<PaymentResult> {
+  try {
     if (!amount || amount < 1) {
-      return NextResponse.json(
-        { error: "Minimum amount is $1" },
-        { status: 400 }
-      )
+      return { success: false, error: "Minimum amount is $1" }
     }
 
     // Get current user
@@ -20,20 +33,19 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json(
-        { error: "You must be logged in" },
-        { status: 401 }
-      )
+      return { success: false, error: "You must be logged in" }
     }
 
     // Map method to pay_currency
     let pay_currency = "btc"
-    if (method === "bitcart_usdt" || method === "usdt") {
+    if (method === "bitcart_usdt" || method === "usdt" || method === "usdttrc20") {
       pay_currency = "usdttrc20"
     } else if (method === "Solana" || method === "sol") {
       pay_currency = "sol"
-    } else if (method === "ltc") {
+    } else if (method === "ltc" || method === "litecoin") {
       pay_currency = "ltc"
+    } else if (method === "btc" || method === "bitcoin") {
+      pay_currency = "btc"
     }
 
     // Create deposit record in database
@@ -41,7 +53,7 @@ export async function POST(request: Request) {
       .from("deposits")
       .insert({
         user_id: user.id,
-        amount: parseFloat(amount),
+        amount: amount,
         status: "pending",
         payment_method: pay_currency,
       })
@@ -57,7 +69,7 @@ export async function POST(request: Request) {
 
     // Create payment via NOWPayments API
     const postData = {
-      price_amount: parseFloat(amount),
+      price_amount: amount,
       price_currency: "usd",
       pay_currency: pay_currency,
       order_id: orderId.toString(),
@@ -79,10 +91,7 @@ export async function POST(request: Request) {
     const apiData = await response.json()
 
     if (!response.ok || !apiData.pay_address) {
-      return NextResponse.json(
-        { error: apiData.message || "Failed to create payment" },
-        { status: 400 }
-      )
+      return { success: false, error: apiData.message || "Failed to create payment" }
     }
 
     // Update deposit with crypto details
@@ -117,7 +126,7 @@ export async function POST(request: Request) {
       coinIcon = "https://cryptologos.cc/logos/solana-sol-logo.svg"
     }
 
-    return NextResponse.json({
+    return {
       success: true,
       payment: {
         payment_id: apiData.payment_id,
@@ -126,12 +135,57 @@ export async function POST(request: Request) {
         pay_currency: apiData.pay_currency,
         price_amount: amount,
         price_currency: "USD",
-        order_id: orderId,
+        order_id: orderId.toString(),
         coin_label: coinLabel,
         coin_symbol: coinSymbol,
         coin_icon: coinIcon,
         exchange_rate: (amount / apiData.pay_amount).toFixed(2),
       },
+    }
+  } catch (error) {
+    console.error("Payment creation error:", error)
+    return { success: false, error: "Failed to create payment" }
+  }
+}
+
+// GET handler for currency change redirect
+export async function GET(request: NextRequest) {
+  const searchParams = request.nextUrl.searchParams
+  const amount = searchParams.get("amount")
+  const currency = searchParams.get("currency")
+
+  if (!amount || !currency) {
+    return NextResponse.redirect(new URL("/cart", request.url))
+  }
+
+  const result = await createPayment(parseFloat(amount), currency)
+
+  if (!result.success || !result.payment) {
+    return NextResponse.redirect(new URL(`/cart?error=${encodeURIComponent(result.error || "Payment failed")}`, request.url))
+  }
+
+  // Redirect to checkout with payment data
+  const paymentData = Buffer.from(JSON.stringify(result.payment)).toString("base64")
+  return NextResponse.redirect(new URL(`/checkout?data=${paymentData}`, request.url))
+}
+
+// POST handler for form submission
+export async function POST(request: Request) {
+  try {
+    const { amount, method } = await request.json()
+
+    const result = await createPayment(amount, method)
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: 400 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      payment: result.payment,
     })
   } catch (error) {
     console.error("Payment creation error:", error)
