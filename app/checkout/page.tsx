@@ -227,12 +227,6 @@ function CheckoutContent() {
                 >
                   Litecoin
                 </button>
-                <button
-                  className={`btn btn-pill ${payment.pay_currency === "usdttrc20" ? "btn-active" : "btn-inactive"}`}
-                  onClick={() => changeCurrency("usdt")}
-                >
-                  USDT
-                </button>
               </div>
 
               <div className="qr-area">
