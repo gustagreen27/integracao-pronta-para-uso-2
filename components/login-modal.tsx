@@ -85,42 +85,29 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     try {
       const supabase = createClient()
       
-      // Sign up the user
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
+      // Use admin API to create user without email confirmation
+      const signupResponse = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       })
 
-      if (signUpError) {
-        setError(signUpError.message)
+      const signupResult = await signupResponse.json()
+
+      if (!signupResponse.ok) {
+        setError(signupResult.error || 'Failed to create account')
         return
       }
 
-      // If user was created but no session (email not confirmed), auto-confirm via API
-      if (signUpData.user && !signUpData.session) {
-        // Call API to auto-confirm the user
-        const confirmResponse = await fetch('/api/auth/confirm-user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: signUpData.user.id }),
-        })
-
-        if (!confirmResponse.ok) {
-          const confirmError = await confirmResponse.json()
-          setError(confirmError.error || 'Failed to create account')
-          return
-        }
-
-        // Now sign in the confirmed user
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        })
-        
-        if (signInError) {
-          setError(signInError.message)
-          return
-        }
+      // User created and auto-confirmed, now sign in
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+      
+      if (signInError) {
+        setError(signInError.message)
+        return
       }
 
       if (onSuccess) onSuccess(email)
