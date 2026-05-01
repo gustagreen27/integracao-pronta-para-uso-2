@@ -279,7 +279,7 @@ function CheckoutContent() {
                   alert('Address copied to clipboard!')
                 }}
               >
-                Copy Address
+                Pay in wallet
               </button>
             </section>
           ) : (
