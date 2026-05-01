@@ -228,18 +228,30 @@ function CheckoutContent() {
 
               <div className="pay-with-label">Pay with</div>
               <div className="currency-buttons">
-                <button
-                  className={`btn btn-pill ${payment.pay_currency === "btc" ? "btn-active" : "btn-inactive"}`}
-                  onClick={() => changeCurrency("btc")}
-                >
-                  Bitcoin
-                </button>
-                <button
-                  className={`btn btn-pill ${payment.pay_currency === "ltc" ? "btn-active" : "btn-inactive"}`}
-                  onClick={() => changeCurrency("ltc")}
-                >
-                  Litecoin
-                </button>
+                {(payment.pay_currency === "usdttrc20" || payment.pay_currency === "usdt") ? (
+                  <button className="btn btn-pill btn-active">
+                    Tether (TRC20)
+                  </button>
+                ) : (payment.pay_currency === "sol" || payment.pay_currency === "solana") ? (
+                  <button className="btn btn-pill btn-active">
+                    Solana
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      className={`btn btn-pill ${payment.pay_currency === "btc" ? "btn-active" : "btn-inactive"}`}
+                      onClick={() => changeCurrency("btc")}
+                    >
+                      Bitcoin
+                    </button>
+                    <button
+                      className={`btn btn-pill ${payment.pay_currency === "ltc" ? "btn-active" : "btn-inactive"}`}
+                      onClick={() => changeCurrency("ltc")}
+                    >
+                      Litecoin
+                    </button>
+                  </>
+                )}
               </div>
 
               <div className="qr-area">
