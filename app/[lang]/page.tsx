@@ -3,10 +3,9 @@ import { Sidebar } from "@/components/sidebar"
 import { MainContent } from "@/components/main-content"
 import { getMenuTree } from "@/lib/menu"
 import { notFound } from "next/navigation"
+import { locales, isValidLocale } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
-
-const SUPPORTED_LANGUAGES = ["en", "pt", "es", "ru", "de", "fr", "it", "zh", "ja", "ko"]
 
 interface PageProps {
   params: Promise<{ lang: string }>
@@ -16,7 +15,7 @@ export default async function LangPage({ params }: PageProps) {
   const { lang } = await params
   
   // Validate language
-  if (!SUPPORTED_LANGUAGES.includes(lang)) {
+  if (!isValidLocale(lang)) {
     notFound()
   }
 
@@ -43,5 +42,5 @@ export default async function LangPage({ params }: PageProps) {
 }
 
 export async function generateStaticParams() {
-  return SUPPORTED_LANGUAGES.map((lang) => ({ lang }))
+  return locales.map((lang) => ({ lang }))
 }

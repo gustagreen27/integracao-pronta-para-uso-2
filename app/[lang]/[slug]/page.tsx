@@ -1,9 +1,12 @@
+import type { Metadata } from "next"
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { GeneratorForm } from "@/components/generator-form"
 import { FooterExpec } from "@/components/footer-expec"
 import { getMenuTree } from "@/lib/menu"
 import { notFound } from "next/navigation"
+import { isValidLocale, BASE_URL, locales, localeRegions, Locale } from "@/lib/i18n"
+import { getProductSchema, getBreadcrumbSchema } from "@/lib/schema"
 
 export const dynamic = "force-dynamic"
 
@@ -77,8 +80,9 @@ async function getGeneratorData(slug: string): Promise<GeneratorData | null> {
   }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }) {
-  const { slug } = await params
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
+  const { lang, slug } = await params
+  const locale = isValidLocale(lang) ? lang : "en"
   const data = await getGeneratorData(slug)
   
   if (!data) {
@@ -87,14 +91,52 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     }
   }
 
+  const title = `${data.name} - Verif Tools`
+  const description = data.description || `Create ${data.name} documents with Verif Tools in just 2 minutes.`
+  const url = `${BASE_URL}/${locale}/${slug}`
+  
+  // Generate alternate languages for this specific page
+  const languages: Record<string, string> = {
+    "x-default": `${BASE_URL}/${slug}`,
+  }
+  for (const l of locales) {
+    languages[l] = `${BASE_URL}/${l}/${slug}`
+  }
+
   return {
-    title: `${data.name} - Verif Tools`,
-    description: data.description || `Create ${data.name} documents with Verif Tools`,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages,
+    },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url,
+      siteName: "Verif Tools",
+      images: [{
+        url: data.preview_image || `${BASE_URL}/img/og_preview.jpg`,
+        width: 1200,
+        height: 630,
+        alt: `${data.name} - Verif Tools`,
+      }],
+      locale: localeRegions[locale],
+      alternateLocale: locales.filter(l => l !== locale).map(l => localeRegions[l as Locale]),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [data.preview_image || `${BASE_URL}/img/og_preview.jpg`],
+    },
   }
 }
 
 export default async function GeneratorPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params
+  const locale = isValidLocale(lang) ? lang : "en"
   
   const [menuTree, generatorData] = await Promise.all([
     getMenuTree(),
@@ -108,9 +150,35 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
   // Formatar preço para exibição
   const formattedPrice = generatorData.price?.toFixed(2) || "0.99"
 
+  // JSON-LD schemas for this product
+  const productSchema = getProductSchema({
+    name: generatorData.name,
+    slug: slug,
+    description: generatorData.description,
+    price: generatorData.price,
+    image: generatorData.preview_image,
+  }, locale)
+
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Home", url: BASE_URL },
+    { name: generatorData.category || "Generators", url: `${BASE_URL}/${locale}` },
+    { name: generatorData.name, url: `${BASE_URL}/${locale}/${slug}` },
+  ])
+
   return (
-    <div className="default" dir="ltr">
-      <Header />
+    <>
+      {/* Product JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      
+      <div className="default" dir="ltr">
+        <Header />
       <div
         itemScope
         itemType="https://schema.org/WebApplication"
@@ -164,5 +232,6 @@ export default async function GeneratorPage({ params }: { params: Promise<{ lang
         {" "}Verif Tools © 2020 - <span itemProp="copyrightYear">2026</span>
       </footer>
     </div>
+    </>
   )
 }

@@ -7,8 +7,35 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "api.veriftools.fans",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "veriftools.fans",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "veriftools.ch",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "backend.com.de",
+        pathname: "/**",
+      },
+    ],
+    formats: ["image/avif", "image/webp"],
   },
+  // Performance optimizations
+  compress: true,
+  poweredByHeader: false,
+  // Generate static params for better performance
+  generateEtags: true,
 }
 
 export default nextConfig

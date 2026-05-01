@@ -3,9 +3,18 @@ import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import Script from "next/script"
+import { getOrganizationSchema, getWebSiteSchema } from "@/lib/schema"
+import { BASE_URL, locales } from "@/lib/i18n"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"], display: "swap" })
+
+// Generate alternate languages for metadata
+const alternateLanguages: Record<string, string> = {}
+for (const locale of locales) {
+  alternateLanguages[locale] = `${BASE_URL}/${locale}/`
+}
+alternateLanguages["x-default"] = BASE_URL
 
 export const metadata: Metadata = {
   title: "Fake Document Generator - Create ID Cards, Passports & Bank Statements | Verif Tools",
@@ -16,16 +25,8 @@ export const metadata: Metadata = {
   publisher: "Verif Tools",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   alternates: {
-    canonical: "https://veriftools.ch/",
-    languages: {
-      "x-default": "https://veriftools.ch/",
-      en: "https://veriftools.ch/en/",
-      pt: "https://veriftools.ch/pt/",
-      ru: "https://veriftools.ch/ru/",
-      es: "https://veriftools.ch/es/",
-      fr: "https://veriftools.ch/fr/",
-      de: "https://veriftools.ch/de/",
-    },
+    canonical: BASE_URL,
+    languages: alternateLanguages,
   },
   openGraph: {
     type: "website",
@@ -85,6 +86,20 @@ export default function RootLayout({
         
         {/* XTracky Tracking (if configured) */}
         <script defer src="https://api.xtracky.com/scripts/sdk.js" data-token=""></script>
+        
+        {/* JSON-LD Structured Data */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(getOrganizationSchema()),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(getWebSiteSchema()),
+          }}
+        />
       </head>
       <body className={inter.className} itemScope itemType="http://schema.org/WebPage">
         <Script id="gtag-init" strategy="afterInteractive">
