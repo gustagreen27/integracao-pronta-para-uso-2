@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import { Suspense } from "react"
+import Script from "next/script"
 
 interface PaymentData {
   payment_id: string
@@ -19,12 +20,14 @@ interface PaymentData {
 
 function CheckoutContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const [payment, setPayment] = useState<PaymentData | null>(null)
   const [status, setStatus] = useState<string>("waiting")
+  const [statusText, setStatusText] = useState<string>("Waiting for payment...")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const [timeLeft, setTimeLeft] = useState(30 * 60) // 30 minutes
+  const [showDetails, setShowDetails] = useState(false)
+  const [isPaid, setIsPaid] = useState(false)
 
   useEffect(() => {
     const paymentData = searchParams.get("data")
@@ -45,7 +48,7 @@ function CheckoutContent() {
 
   // Poll payment status
   useEffect(() => {
-    if (!payment?.payment_id) return
+    if (!payment?.payment_id || isPaid) return
 
     const checkStatus = async () => {
       try {
@@ -55,11 +58,10 @@ function CheckoutContent() {
         if (data.payment_status) {
           setStatus(data.payment_status)
           
-          if (data.payment_status === "finished" || data.payment_status === "confirmed") {
-            // Payment confirmed - redirect to success
-            setTimeout(() => {
-              window.location.href = "/cart?payment=success"
-            }, 2000)
+          if (["finished", "confirmed", "sending"].includes(data.payment_status)) {
+            setIsPaid(true)
+          } else if (data.payment_status === "confirming") {
+            setStatusText("Confirming on network...")
           }
         }
       } catch (err) {
@@ -67,43 +69,34 @@ function CheckoutContent() {
       }
     }
 
-    const interval = setInterval(checkStatus, 10000) // Check every 10 seconds
-    checkStatus() // Initial check
+    const interval = setInterval(checkStatus, 5000)
+    checkStatus()
 
     return () => clearInterval(interval)
-  }, [payment?.payment_id])
+  }, [payment?.payment_id, isPaid])
 
-  // Countdown timer
-  useEffect(() => {
-    if (timeLeft <= 0) return
-
-    const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1)
-    }, 1000)
-
-    return () => clearInterval(timer)
-  }, [timeLeft])
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
-  }
-
-  const copyAddress = () => {
-    if (payment?.pay_address) {
-      navigator.clipboard.writeText(payment.pay_address)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+  const copyToClipboard = (value: string, event?: React.MouseEvent) => {
+    try {
+      navigator.clipboard.writeText(value)
+      
+      if (event) {
+        const btn = event.currentTarget as HTMLElement
+        btn.setAttribute("data-clipboard-confirming", "true")
+        setTimeout(() => {
+          btn.removeAttribute("data-clipboard-confirming")
+        }, 1200)
+      }
+      
+      alert("Copied!")
+    } catch (e) {
+      console.warn("Clipboard failed", e)
     }
   }
 
-  const copyAmount = () => {
-    if (payment?.pay_amount) {
-      navigator.clipboard.writeText(payment.pay_amount.toString())
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
+  const changeCurrency = (currency: string) => {
+    // Redirect to create new payment with different currency
+    const amount = payment?.price_amount || 30
+    window.location.href = `/api/payment/create?amount=${amount}&currency=${currency}&redirect=true`
   }
 
   if (loading) {
@@ -120,118 +113,186 @@ function CheckoutContent() {
       <div className="checkout-error">
         <h2>Error</h2>
         <p>{error}</p>
-        <a href="/cart" className="button">Back to Cart</a>
+        <a href="/cart" className="btn btn-warning rounded-pill p-3 fw-bold">Back to Cart</a>
       </div>
     )
   }
 
   if (!payment) return null
 
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payment.pay_address)}`
+  const qrValue = payment.pay_currency === "btc" 
+    ? `bitcoin:${payment.pay_address}?amount=${payment.pay_amount}`
+    : payment.pay_address
+
+  const walletLink = payment.pay_currency === "btc"
+    ? `bitcoin:${payment.pay_address}`
+    : payment.pay_address
 
   return (
-    <div className="checkout-page">
-      <div className="checkout-container">
-        <div className="checkout-header">
-          <img src={payment.coin_icon} alt={payment.coin_label} className="coin-icon" />
-          <h1>Pay with {payment.coin_label}</h1>
-          <p className="checkout-subtitle">Send exactly the amount shown below</p>
-        </div>
+    <>
+      <Script src="https://cdn.jsdelivr.net/npm/vue-qrcode@1.0.2/dist/vue-qrcode.min.js" />
+      
+      <div className="checkout-body">
+        <div className="checkout-title">Verif Tools</div>
 
-        <div className="checkout-timer">
-          <span className="timer-label">Time remaining:</span>
-          <span className="timer-value">{formatTime(timeLeft)}</span>
-        </div>
+        <div className="main-card text-center">
+          {!isPaid ? (
+            <section className="tile">
+              <h2 
+                className="crypto-amount clipboard-button clipboard-button-hover text-center"
+                onClick={(e) => copyToClipboard(payment.pay_amount.toString(), e)}
+                style={{ cursor: "pointer" }}
+              >
+                {payment.pay_amount} {payment.coin_symbol}
+              </h2>
 
-        <div className="checkout-amount-box">
-          <div className="amount-row">
-            <span className="amount-label">Amount to pay:</span>
-            <div className="amount-value-wrapper">
-              <span className="amount-value">{payment.pay_amount} {payment.coin_symbol}</span>
-              <button className="copy-btn" onClick={copyAmount} title="Copy amount">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              <button
+                type="button"
+                className="payment-details-button"
+                onClick={() => setShowDetails(!showDetails)}
+                aria-expanded={showDetails}
+              >
+                <span className="fw-semibold">View Details</span>
+                <svg 
+                  className={`icon-caret-down ${showDetails ? "rotated" : ""}`}
+                  width="20" 
+                  height="20" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  strokeWidth="2"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
-            </div>
-          </div>
-          <div className="amount-usd">
-            = ${payment.price_amount} USD
-          </div>
-          <div className="exchange-rate">
-            1 {payment.coin_symbol} = ${payment.exchange_rate} USD
-          </div>
-        </div>
 
-        <div className="checkout-qr">
-          <img src={qrCodeUrl} alt="QR Code" className="qr-image" />
-        </div>
-
-        <div className="checkout-address">
-          <label>Send to this address:</label>
-          <div className="address-box">
-            <span className="address-text">{payment.pay_address}</span>
-            <button className="copy-btn" onClick={copyAddress} title="Copy address">
-              {copied ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
+              {showDetails && (
+                <div className="details-box payment-details">
+                  <dl className="pb-4">
+                    <div>
+                      <dt>Total Price</dt>
+                      <dd 
+                        className="clipboard-button"
+                        onClick={(e) => copyToClipboard(payment.pay_amount.toString(), e)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        {payment.pay_amount} {payment.coin_symbol}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Total Fiat</dt>
+                      <dd 
+                        className="clipboard-button"
+                        onClick={(e) => copyToClipboard(payment.price_amount.toFixed(2), e)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        ${payment.price_amount.toFixed(2)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Exchange Rate</dt>
+                      <dd 
+                        className="clipboard-button"
+                        onClick={(e) => copyToClipboard(payment.exchange_rate, e)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        1 {payment.coin_symbol} = ${payment.exchange_rate}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Amount Due</dt>
+                      <dd 
+                        className="clipboard-button"
+                        onClick={(e) => copyToClipboard(payment.pay_amount.toString(), e)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        {payment.pay_amount} {payment.coin_symbol}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
               )}
-            </button>
-          </div>
+
+              <div className="pay-with-label">Pay with</div>
+              <div className="currency-buttons">
+                <button
+                  className={`btn btn-pill ${payment.pay_currency === "btc" ? "btn-active" : "btn-inactive"}`}
+                  onClick={() => changeCurrency("btc")}
+                >
+                  Bitcoin
+                </button>
+                <button
+                  className={`btn btn-pill ${payment.pay_currency === "ltc" ? "btn-active" : "btn-inactive"}`}
+                  onClick={() => changeCurrency("ltc")}
+                >
+                  Litecoin
+                </button>
+                <button
+                  className={`btn btn-pill ${payment.pay_currency === "usdttrc20" ? "btn-active" : "btn-inactive"}`}
+                  onClick={() => changeCurrency("usdt")}
+                >
+                  USDT
+                </button>
+              </div>
+
+              <div className="qr-area">
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrValue)}`}
+                  alt="QR Code"
+                  className="qr-code"
+                />
+                <img src={payment.coin_icon} className="qr-logo" alt={payment.coin_label} />
+              </div>
+
+              <div className="address-section">
+                <label className="address-label">ADDRESS</label>
+                <div className="address-display">
+                  <span className="address-text">
+                    <span className="address-start">{payment.pay_address.substring(0, 24)}</span>
+                    <span className="address-end">{payment.pay_address.slice(-12)}</span>
+                  </span>
+                  <button 
+                    type="button" 
+                    className="copy-btn"
+                    onClick={(e) => copyToClipboard(payment.pay_address, e)}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <a 
+                href={walletLink}
+                className="btn-main"
+              >
+                Pay in wallet
+              </a>
+            </section>
+          ) : (
+            <section className="paid-section">
+              <h2 className="text-success fw-bold">Paid!</h2>
+              <p>Your deposit has been confirmed.</p>
+              <a 
+                href="/"
+                className="btn btn-warning w-100 rounded-pill p-3 fw-bold text-white"
+              >
+                Back to Store
+              </a>
+            </section>
+          )}
         </div>
 
-        <div className="checkout-status">
-          <div className={`status-indicator ${status}`}>
-            {status === "waiting" && (
-              <>
-                <div className="status-spinner"></div>
-                <span>Waiting for payment...</span>
-              </>
-            )}
-            {status === "confirming" && (
-              <>
-                <div className="status-spinner"></div>
-                <span>Confirming transaction...</span>
-              </>
-            )}
-            {(status === "confirmed" || status === "finished") && (
-              <>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                <span>Payment confirmed!</span>
-              </>
-            )}
-            {status === "expired" && (
-              <>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="15" y1="9" x2="9" y2="15"></line>
-                  <line x1="9" y1="9" x2="15" y2="15"></line>
-                </svg>
-                <span>Payment expired</span>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="checkout-warning">
-          <strong>Important:</strong> Send only {payment.coin_symbol} to this address. 
-          Sending any other cryptocurrency may result in permanent loss.
-        </div>
-
-        <a href="/cart" className="checkout-back-link">
-          Back to Cart
-        </a>
+        <footer className="store-footer">
+          <a href="https://t.me/owner_veriftools" className="contact-link">Contact Us</a>
+          <span className="powered-by">
+            Powered by Verif Tools
+          </span>
+        </footer>
       </div>
-    </div>
+    </>
   )
 }
 
