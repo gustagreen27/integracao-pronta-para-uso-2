@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { createFaq, deleteFaq, updateFaq } from "@/app/admin/faq/actions"
@@ -12,6 +13,7 @@ import { createFaq, deleteFaq, updateFaq } from "@/app/admin/faq/actions"
 type FaqItem = {
   id: string
   label: string
+  answer: string | null
   href: string | null
   sort_order: number
   is_active: boolean
@@ -94,7 +96,7 @@ export function FaqManager({ items }: { items: FaqItem[] }) {
           </DialogHeader>
           <FaqForm
             mode="create"
-            initial={{ id: "", label: "", href: "", sort_order: 0, is_active: true }}
+            initial={{ id: "", label: "", answer: "", href: "", sort_order: 0, is_active: true }}
             onClose={() => setCreating(false)}
           />
         </DialogContent>
@@ -134,16 +136,22 @@ function FaqForm({
   return (
     <form action={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="label">Pergunta / Label</Label>
-        <Input id="label" name="label" defaultValue={initial.label} required />
+        <Label htmlFor="label">Pergunta</Label>
+        <Input id="label" name="label" defaultValue={initial.label} required placeholder="Ex: How do I create a document?" />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="href">Link (opcional)</Label>
-        <Input id="href" name="href" defaultValue={initial.href ?? ""} />
+        <Label htmlFor="answer">Resposta</Label>
+        <Textarea id="answer" name="answer" rows={4} defaultValue={initial.answer ?? ""} placeholder="Digite a resposta para esta pergunta..." />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="sort_order">Ordem</Label>
-        <Input id="sort_order" name="sort_order" type="number" defaultValue={initial.sort_order} />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="href">Link (opcional)</Label>
+          <Input id="href" name="href" defaultValue={initial.href ?? ""} placeholder="/faq/topic" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="sort_order">Ordem</Label>
+          <Input id="sort_order" name="sort_order" type="number" defaultValue={initial.sort_order} />
+        </div>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="is_active" defaultChecked={initial.is_active} />

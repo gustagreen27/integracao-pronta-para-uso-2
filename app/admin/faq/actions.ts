@@ -17,11 +17,12 @@ async function assertAdmin() {
 export async function createFaq(formData: FormData) {
   const supabase = await assertAdmin()
   const label = String(formData.get("label") ?? "").trim()
+  const answer = String(formData.get("answer") ?? "").trim() || null
   const href = String(formData.get("href") ?? "").trim() || null
   const sort_order = Number(formData.get("sort_order") ?? 0)
   const is_active = formData.get("is_active") === "on"
   if (!label) throw new Error("Label required")
-  const { error } = await supabase.from("faq_items").insert({ label, href, sort_order, is_active })
+  const { error } = await supabase.from("faq_items").insert({ label, answer, href, sort_order, is_active })
   if (error) throw new Error(error.message)
   revalidatePath("/admin/faq")
   revalidatePath("/")
@@ -30,10 +31,11 @@ export async function createFaq(formData: FormData) {
 export async function updateFaq(id: string, formData: FormData) {
   const supabase = await assertAdmin()
   const label = String(formData.get("label") ?? "").trim()
+  const answer = String(formData.get("answer") ?? "").trim() || null
   const href = String(formData.get("href") ?? "").trim() || null
   const sort_order = Number(formData.get("sort_order") ?? 0)
   const is_active = formData.get("is_active") === "on"
-  const { error } = await supabase.from("faq_items").update({ label, href, sort_order, is_active }).eq("id", id)
+  const { error } = await supabase.from("faq_items").update({ label, answer, href, sort_order, is_active }).eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/faq")
   revalidatePath("/")
