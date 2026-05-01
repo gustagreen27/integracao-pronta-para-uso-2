@@ -96,20 +96,28 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
         return
       }
 
-      // Auto login after signup (no email confirmation needed)
+      // If user was created but no session (email not confirmed), auto-confirm via API
       if (signUpData.user && !signUpData.session) {
-        // If no session returned, try to sign in immediately
+        // Call API to auto-confirm the user
+        const confirmResponse = await fetch('/api/auth/confirm-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: signUpData.user.id }),
+        })
+
+        if (!confirmResponse.ok) {
+          const confirmError = await confirmResponse.json()
+          setError(confirmError.error || 'Failed to create account')
+          return
+        }
+
+        // Now sign in the confirmed user
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
         
         if (signInError) {
-          // If sign in fails due to email not confirmed, show friendly message
-          if (signInError.message.includes('Email not confirmed')) {
-            setError('Please contact support to activate your account.')
-            return
-          }
           setError(signInError.message)
           return
         }
