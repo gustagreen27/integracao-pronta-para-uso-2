@@ -272,10 +272,38 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-card">
               <div className="topup">
-                <form className="topup-form" onSubmit={(e) => {
+                <form className="topup-form" onSubmit={async (e) => {
                   e.preventDefault()
-                  // TODO: Implement top up logic
-                  alert(`Top up $${topupAmount} via ${topupMethod}`)
+                  
+                  if (!topupAmount || parseFloat(topupAmount) < 1) {
+                    alert('Minimum amount is $1')
+                    return
+                  }
+                  
+                  try {
+                    const response = await fetch('/api/payment/create', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        amount: parseFloat(topupAmount),
+                        method: topupMethod,
+                      }),
+                    })
+                    
+                    const result = await response.json()
+                    
+                    if (!response.ok) {
+                      alert(result.error || 'Failed to create payment')
+                      return
+                    }
+                    
+                    // Redirect to checkout page with payment data
+                    const paymentData = btoa(JSON.stringify(result.payment))
+                    window.location.href = `/checkout?data=${paymentData}`
+                  } catch (error) {
+                    console.error('Payment error:', error)
+                    alert('Failed to create payment. Please try again.')
+                  }
                 }}>
                   <div className="topup-form__field">
                     <label htmlFor="amount">Amount (USD)</label>

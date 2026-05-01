@@ -695,3 +695,44 @@ pre { font-family: monospace; font-size: 16px; width: 100%; display: block; bord
   .admin-stats { grid-template-columns: 1fr; }
   .admin-content { padding: 20px; }
 }
+
+/* ====================== CHECKOUT STYLES ====================== */
+.checkout-page { min-height: 100vh; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; padding: 20px; font-family: 'Inter', sans-serif; }
+.checkout-container { background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 420px; width: 100%; padding: 30px; }
+.checkout-header { text-align: center; margin-bottom: 24px; }
+.checkout-header .coin-icon { width: 48px; height: 48px; margin-bottom: 12px; }
+.checkout-header h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; margin: 0 0 8px; }
+.checkout-subtitle { color: #666; font-size: 14px; margin: 0; }
+.checkout-timer { display: flex; justify-content: center; align-items: center; gap: 8px; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 20px; }
+.timer-label { color: #666; font-size: 13px; }
+.timer-value { font-size: 18px; font-weight: 700; color: #e74c3c; font-family: monospace; }
+.checkout-amount-box { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.amount-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.amount-label { color: #666; font-size: 13px; }
+.amount-value-wrapper { display: flex; align-items: center; gap: 8px; }
+.amount-value { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+.amount-usd { text-align: right; color: #888; font-size: 14px; margin-bottom: 8px; }
+.exchange-rate { text-align: right; color: #aaa; font-size: 12px; }
+.checkout-qr { display: flex; justify-content: center; margin-bottom: 20px; }
+.qr-image { width: 180px; height: 180px; border-radius: 12px; border: 4px solid #f0f0f0; }
+.checkout-address { margin-bottom: 20px; }
+.checkout-address label { display: block; color: #666; font-size: 13px; margin-bottom: 8px; }
+.address-box { display: flex; align-items: center; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; gap: 10px; }
+.address-text { flex: 1; font-size: 12px; font-family: monospace; word-break: break-all; color: #333; }
+.copy-btn { background: none; border: none; cursor: pointer; padding: 4px; color: #666; transition: color 0.2s; }
+.copy-btn:hover { color: var(--orange); }
+.checkout-status { text-align: center; margin-bottom: 20px; }
+.status-indicator { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.status-indicator.waiting { background: #fff3cd; color: #856404; }
+.status-indicator.confirming { background: #cce5ff; color: #004085; }
+.status-indicator.confirmed, .status-indicator.finished { background: #d4edda; color: #155724; }
+.status-indicator.expired { background: #f8d7da; color: #721c24; }
+.status-spinner { width: 20px; height: 20px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.checkout-warning { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px; font-size: 12px; color: #856404; margin-bottom: 20px; }
+.checkout-back-link { display: block; text-align: center; color: var(--orange); font-size: 14px; text-decoration: none; }
+.checkout-back-link:hover { text-decoration: underline; }
+.checkout-loading, .checkout-error { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f8f9fa; }
+.checkout-loading .spinner { width: 40px; height: 40px; border: 3px solid #e0e0e0; border-top-color: var(--orange); border-radius: 50%; animation: spin 1s linear infinite; }
+.checkout-error h2 { color: #e74c3c; margin: 0; }
+.checkout-error p { color: #666; margin: 0 0 20px; }
