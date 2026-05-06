@@ -275,8 +275,8 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
                 <form className="topup-form" onSubmit={async (e) => {
                   e.preventDefault()
                   
-                  if (!topupAmount || parseFloat(topupAmount) < 1) {
-                    alert('Minimum amount is $1')
+                  if (!topupAmount || parseFloat(topupAmount) < 15) {
+                    alert('Minimum amount is $15')
                     return
                   }
                   
@@ -312,8 +312,9 @@ export function CartContent({ items, paidItems, userEmail, balance, referralBala
                       type="number"
                       name="amount"
                       id="amount"
+                      min="15"
                       step="0.01"
-                      placeholder="Enter amount"
+                      placeholder="Enter amount (min $15)"
                       value={topupAmount}
                       onChange={(e) => setTopupAmount(e.target.value)}
                     />
