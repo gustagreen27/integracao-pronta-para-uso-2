@@ -57,10 +57,25 @@ async function getIPNSecret(): Promise<string | null> {
   }
 }
 
-// Verify IPN signature
-function verifySignature(payload: string, signature: string, secret: string): boolean {
+// Recursively sort object keys (required by NOWPayments)
+function sortObject(obj: Record<string, unknown>): Record<string, unknown> {
+  return Object.keys(obj).sort().reduce(
+    (result: Record<string, unknown>, key: string) => {
+      const value = obj[key]
+      result[key] = (value && typeof value === 'object' && !Array.isArray(value)) 
+        ? sortObject(value as Record<string, unknown>) 
+        : value
+      return result
+    },
+    {}
+  )
+}
+
+// Verify IPN signature using NOWPayments method
+function verifySignature(payload: Record<string, unknown>, signature: string, secret: string): boolean {
+  const sortedPayload = sortObject(payload)
   const hmac = crypto.createHmac("sha512", secret)
-  hmac.update(payload)
+  hmac.update(JSON.stringify(sortedPayload))
   const calculatedSignature = hmac.digest("hex")
   return calculatedSignature === signature
 }
@@ -102,19 +117,12 @@ export async function POST(request: NextRequest) {
     // Verify signature if IPN secret is configured
     const ipnSecret = await getIPNSecret()
     if (ipnSecret && signature) {
-      // Sort payload keys alphabetically for signature verification
-      const sortedPayload = Object.keys(payload)
-        .sort()
-        .reduce((acc, key) => {
-          acc[key] = payload[key as keyof IPNPayload]
-          return acc
-        }, {} as Record<string, unknown>)
-
-      const isValid = verifySignature(JSON.stringify(sortedPayload), signature, ipnSecret)
+      const isValid = verifySignature(payload as unknown as Record<string, unknown>, signature, ipnSecret)
       if (!isValid) {
         console.error("[v0] Invalid IPN signature")
         return NextResponse.json({ error: "Invalid signature" }, { status: 401 })
       }
+      console.log("[v0] IPN signature verified successfully")
     }
 
     const supabase = getSupabaseAdmin()
