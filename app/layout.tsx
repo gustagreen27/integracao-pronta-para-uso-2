@@ -89,9 +89,10 @@ export default function RootLayout({
         <meta property="og:image" content="/img/og_preview.jpg" />
         
         {/* PWA Meta Tags */}
-        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Verif Tools" />
+        <meta name="application-name" content="Verif Tools" />
         <link rel="manifest" href="/manifest.json" />
         
         {/* XTracky Tracking (if configured) */}
