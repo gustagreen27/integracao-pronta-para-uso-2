@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
 
-const WEBHOOK_URL = "https://pay.veriftools.blog/webhook.php"
+// Use environment variable for webhook URL or fallback to production URL
+const WEBHOOK_URL = process.env.NEXT_PUBLIC_APP_URL 
+  ? `${process.env.NEXT_PUBLIC_APP_URL}/api/webhook/nowpayments`
+  : "https://veriftools.works/api/webhook/nowpayments"
 
 // Get NOWPayments API key from database
 async function getNowPaymentsApiKey(): Promise<string | null> {
