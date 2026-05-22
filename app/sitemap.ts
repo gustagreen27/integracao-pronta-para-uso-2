@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next"
 import { locales, BASE_URL } from "@/lib/i18n"
 import { getAllKeywordSlugs } from "@/lib/seo/keywords"
+import { getAllBlogSlugs } from "@/lib/blog"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date().toISOString()
   
   const routes: MetadataRoute.Sitemap = []
@@ -25,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
   
   // Static pages for each locale
-  const staticPages = ["cart", "checkout"]
+  const staticPages = ["cart", "checkout", "blog", "faq", "news"]
   
   for (const page of staticPages) {
     for (const locale of locales) {
@@ -50,6 +51,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
       })
     }
+  }
+  
+  // Blog posts for each locale
+  try {
+    const blogSlugs = await getAllBlogSlugs()
+    
+    for (const slug of blogSlugs) {
+      for (const locale of locales) {
+        routes.push({
+          url: `${BASE_URL}/${locale}/blog/${slug}`,
+          lastModified: currentDate,
+          changeFrequency: "weekly",
+          priority: 0.8,
+        })
+      }
+    }
+  } catch (error) {
+    console.error("Failed to fetch blog slugs for sitemap:", error)
   }
   
   return routes

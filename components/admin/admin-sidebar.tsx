@@ -16,6 +16,7 @@ import {
   Newspaper,
   HelpCircle,
   ShoppingCart,
+  BookOpen,
 } from "lucide-react"
 
 const mainMenuItems = [
@@ -27,6 +28,7 @@ const mainMenuItems = [
 ]
 
 const contentMenuItems = [
+  { label: "Blog", href: "/admin/blog", icon: BookOpen },
   { label: "Templates", href: "/admin/templates", icon: Layers },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "News", href: "/admin/news", icon: Newspaper },
