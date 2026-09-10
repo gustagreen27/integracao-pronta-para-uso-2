@@ -158,7 +158,7 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
     // Get coin label and icon
     let coinLabel = "Bitcoin"
     let coinSymbol = "BTC"
-    let coinIcon = "https://pay.veriftools.fans/imlegacy/bitcoin.svg"
+    let coinIcon = "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/120px-Bitcoin.svg.png"
 
     if (pay_currency === "usdttrc20") {
       coinLabel = "Tether"
