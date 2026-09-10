@@ -58,6 +58,33 @@ export async function POST(request: Request) {
       )
     }
 
+    if (!data.user) {
+      return NextResponse.json(
+        { error: "Unable to create user" },
+        { status: 500 }
+      )
+    }
+
+    // The admin API does not run the profile trigger used by client sign-ups.
+    // Create the profile here so every account can load its application data.
+    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
+      {
+        id: data.user.id,
+        email: data.user.email ?? email,
+        full_name: null,
+        is_admin: false,
+      },
+      { onConflict: "id" },
+    )
+
+    if (profileError) {
+      await supabaseAdmin.auth.admin.deleteUser(data.user.id)
+      return NextResponse.json(
+        { error: "Unable to create user profile" },
+        { status: 500 }
+      )
+    }
+
     return NextResponse.json({
       success: true,
       user: {
