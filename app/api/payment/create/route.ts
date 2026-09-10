@@ -9,6 +9,9 @@ const WEBHOOK_URL = process.env.NEXT_PUBLIC_APP_URL
 
 // Get NOWPayments API key from database
 async function getNowPaymentsApiKey(): Promise<string | null> {
+  const configuredEnvKey = process.env.NOWPAYMENTS_API_KEY
+  if (configuredEnvKey?.trim()) return configuredEnvKey.trim()
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
@@ -106,7 +109,10 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
     // Get API key from database
     const apiKey = await getNowPaymentsApiKey()
     if (!apiKey) {
-      return { success: false, error: "Payment system not configured" }
+      return {
+        success: false,
+        error: "Payment system not configured. Add NOWPayments API key in Admin > Settings.",
+      }
     }
 
     // Create payment via NOWPayments API

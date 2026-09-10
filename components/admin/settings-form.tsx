@@ -14,6 +14,8 @@ const SETTING_FIELDS: { key: string; label: string; placeholder?: string }[] = [
   { key: "telegram_support", label: "Telegram (suporte)", placeholder: "https://t.me/..." },
   { key: "telegram_channel", label: "Telegram (canal)", placeholder: "https://t.me/..." },
   { key: "price_per_document", label: "Preço por documento (USD)", placeholder: "0.99" },
+  { key: "nowpayments_api_key", label: "NOWPayments API key", placeholder: "Cole sua API key" },
+  { key: "nowpayments_ipn_secret", label: "NOWPayments IPN secret", placeholder: "Cole seu IPN secret" },
 ]
 
 export function SettingsForm({ settings }: { settings: Record<string, string> }) {

@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { createAdminClient, createClient } from "@/lib/supabase/server"
 
 async function assertAdmin() {
   const supabase = await createClient()
@@ -22,12 +22,29 @@ export async function updateSettings(formData: FormData) {
       entries.push({ key: key.replace(/^setting_/, ""), value: String(value ?? "") })
     }
   })
-  for (const entry of entries) {
+  const paymentEntries = entries.filter(({ key }) =>
+    key === "nowpayments_api_key" || key === "nowpayments_ipn_secret",
+  )
+  const publicEntries = entries.filter(({ key }) => !paymentEntries.some((entry) => entry.key === key))
+
+  for (const entry of publicEntries) {
     const { error } = await supabase
       .from("site_settings")
       .upsert({ key: entry.key, value: entry.value }, { onConflict: "key" })
     if (error) throw new Error(error.message)
   }
+
+  if (paymentEntries.length > 0) {
+    const adminSupabase = createAdminClient()
+    for (const entry of paymentEntries) {
+      if (!entry.value.trim()) continue
+      const { error } = await adminSupabase
+        .from("settings")
+        .upsert({ key: entry.key, value: entry.value.trim() }, { onConflict: "key" })
+      if (error) throw new Error(error.message)
+    }
+  }
+
   revalidatePath("/admin/settings")
   revalidatePath("/")
 }
