@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { createAdminClient, createClient } from "@/lib/supabase/server"
 import { AdminShell } from "@/components/admin/admin-shell"
 
 export const dynamic = "force-dynamic"
@@ -40,11 +40,21 @@ export default async function AdminLayout({
     redirect("/auth/login?next=/admin")
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("is_admin, email, full_name")
-    .eq("id", user.id)
-    .maybeSingle()
+  let profile: { is_admin: boolean; email: string | null; full_name: string | null } | null = null
+  let profileError: { message: string } | null = null
+
+  try {
+    const adminSupabase = createAdminClient()
+    const result = await adminSupabase
+      .from("profiles")
+      .select("is_admin, email, full_name")
+      .eq("id", user.id)
+      .maybeSingle()
+    profile = result.data
+    profileError = result.error
+  } catch (error) {
+    profileError = { message: error instanceof Error ? error.message : "Unknown profile error" }
+  }
 
   if (profileError) {
     console.log("[v0] AdminLayout profile error:", profileError.message)
