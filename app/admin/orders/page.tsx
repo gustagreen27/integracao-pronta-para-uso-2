@@ -1,8 +1,8 @@
-import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/server"
 import { OrdersManager } from "@/components/admin/orders-manager"
 
 export default async function AdminOrdersPage() {
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const { data: orders } = await supabase
     .from("orders")
     .select("*")
