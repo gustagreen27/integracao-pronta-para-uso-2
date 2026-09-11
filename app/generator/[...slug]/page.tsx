@@ -37,11 +37,15 @@ interface GeneratorData {
 }
 
 async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null> {
-  const apiUrl = `https://api.veriftools.fans/api/integration/generator-full-information/${slug}/`
+  const apiUrl = `https://layer-palette-api.lovable.app/api/v1/generate/${encodeURIComponent(slug)}/data`
   
   try {
     const response = await fetch(apiUrl, {
-      next: { revalidate: 60 }, // Cache por 60 segundos
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${process.env.PSD_API_KEY}`,
+      },
+      next: { revalidate: 60 },
     })
     
     if (!response.ok) {

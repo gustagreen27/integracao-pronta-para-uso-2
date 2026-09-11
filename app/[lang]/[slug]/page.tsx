@@ -45,6 +45,7 @@ interface GeneratorData {
   category?: string
   icon?: string
   preview_image?: string
+  preview?: string
   fields?: Field[]
   steps?: Step[]
 }
