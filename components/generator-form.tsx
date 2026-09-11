@@ -379,7 +379,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     }
 
     if (isSignature || fieldType === "file" || fieldType === "image") {
-      const defaultSignature = "https://backend.com.de/media/generators/SSN/image1/signature.jpg"
+      const defaultSignature = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/signature-WQAVda2pgFOaoyX7lXQVGP39I5UULm.webp"
       const currentImage = images[fieldName] || defaultSignature
       return (
         <div className="signature">
