@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const formData = new FormData()
     formData.set("data", data)
     formData.set("format", String(incoming.get("format") || "png"))
-    formData.set("quality", String(incoming.get("quality") || "100"))
+    formData.set("quality", String(incoming.get("quality") || "90"))
 
     for (const [key, value] of incoming.entries()) {
       if (key === "generator" || key === "data" || key === "format" || key === "quality") continue

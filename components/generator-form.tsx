@@ -149,14 +149,17 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       const data: Record<string, string> = {}
       Object.entries(formData).forEach(([key, value]) => {
         if (!key.startsWith("image") && value) {
-          data[key.toUpperCase()] = value
+          // The PSD API expects the field identifiers exactly as returned by /data.
+          data[key] = value
         }
       })
 
-      // Create FormData for multipart request
+      // Create the same multipart payload accepted by the PSD API curl example.
       const formDataPayload = new FormData()
       formDataPayload.append("generator", generatorId)
       formDataPayload.append("data", JSON.stringify(data))
+      formDataPayload.append("format", "png")
+      formDataPayload.append("quality", "90")
 
       // Append images if any
       Object.entries(images).forEach(([key, value]) => {
