@@ -96,7 +96,7 @@ async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null
         info.price_per_generation ??
         0,
     )
-    const price = Number.isFinite(rawPrice) ? Math.ceil(rawPrice * 2 * 100) / 100 : 0
+    const price = Number.isFinite(rawPrice) ? rawPrice : 0
 
     return {
       name: info.name || slug,

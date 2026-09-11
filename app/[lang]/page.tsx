@@ -59,7 +59,7 @@ export default async function LangPage({ params }: PageProps) {
         generatorInfo.price_per_generation ??
         0,
     )
-    const price = Number.isFinite(rawPrice) ? (Math.ceil(rawPrice * 2 * 100) / 100).toFixed(2) : "0.00"
+    const price = Number.isFinite(rawPrice) ? rawPrice.toFixed(2) : "0.00"
     const previewUrl = data.preview?.url || data.preview_image || ""
 
     // Normalize the PSD API "fields" ({ key, type, required, default })
