@@ -180,8 +180,9 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         throw new Error(result.error || result.detail || "Failed to generate document")
       }
 
-      if (result.task_id) {
-        setTaskId(result.task_id)
+      const jobId = result.data?.job_id || result.job_id
+      if (jobId) {
+        setTaskId(jobId)
         setGenerationStatus("added")
       } else {
         setError("No task ID returned")
@@ -232,34 +233,23 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
         })
         const result = await response.json()
 
-        const status = result.task_status?.toLowerCase()
+        const job = result.data || result
+        const status = String(job.status || "").toLowerCase()
 
-        if (status === "end") {
+        if (status === "completed" || status === "end") {
           setGenerationStatus("end")
-          // Use image_url from the API response
-          if (result.image_url) {
-            setPreview(result.image_url)
-          }
+          if (job.image_url) setPreview(job.image_url)
           setLoading(false)
           setShowModal(false)
-          setPollCount(0) // Reset for next generation
-        } else if (status === "added" || status === "queue") {
-          setGenerationStatus("added")
-          setPollCount(prev => prev + 1) // Continue polling
-        } else if (status === "started" || status === "processing") {
-          setGenerationStatus("started")
-          setPollCount(prev => prev + 1) // Continue polling
-        } else if (status === "restart") {
-          setGenerationStatus("restart")
-          setPollCount(prev => prev + 1) // Continue polling
-        } else if (["mrz_error", "server_error", "not_queue", "error", "failed"].includes(status)) {
+          setPollCount(0)
+        } else if (status === "failed" || status === "error") {
           setGenerationStatus("error")
-          setError(result.error || result.message || status)
+          setError(typeof job.error === "object" ? job.error?.message : job.error || "Generation failed")
           setLoading(false)
           setShowModal(false)
-          setPollCount(0) // Reset for next generation
+          setPollCount(0)
         } else {
-          // Not ready yet, continue polling
+          setGenerationStatus(status === "processing" ? "started" : "added")
           setPollCount(prev => prev + 1)
         }
       } catch {
@@ -271,11 +261,15 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
       }
     }
 
-    // First poll after 22 seconds, subsequent polls after 7.5 seconds
-    // Task enters queue as "started", image generation happens in background
-    // Keep polling until task_status = "end" when image_url is available
-    const delay = pollCount === 0 ? 22000 : 7500
-    const timer = setTimeout(pollResult, delay)
+    // PSD jobs are polled every 2 seconds, with a 180-second total timeout.
+    if (pollCount >= 90) {
+      setGenerationStatus("error")
+      setError("Generation timed out after 180 seconds")
+      setLoading(false)
+      setShowModal(false)
+      return
+    }
+    const timer = setTimeout(pollResult, 2000)
     return () => clearTimeout(timer)
   }, [taskId, generationStatus, pollCount])
 

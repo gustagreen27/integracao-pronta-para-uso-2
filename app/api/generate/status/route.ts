@@ -13,15 +13,17 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    if (!process.env.PSD_API_KEY) {
+      return NextResponse.json({ error: "PSD API is not configured" }, { status: 503 })
+    }
+
     const response = await fetch(
-      `https://api.veriftools.fans/api/integration/generation-status/${taskId}/`,
+      `https://layer-palette-api.lovable.app/api/v1/jobs/${encodeURIComponent(taskId)}`,
       {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        cache: 'no-store', // Prevent fetch caching
-      }
+        headers: { Authorization: `Bearer ${process.env.PSD_API_KEY}` },
+        cache: "no-store",
+      },
     )
 
     const data = await response.json()
