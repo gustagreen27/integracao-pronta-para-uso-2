@@ -48,7 +48,17 @@ export default async function LangPage({ params }: PageProps) {
     const data = payload.data
     const generatorInfo = data.generator || {}
     const name = generatorInfo.name || lang
-    const rawPrice = Number(data.price ?? generatorInfo.price ?? 0)
+    const rawPrice = Number(
+      data.price ??
+        data.price_per_generation ??
+        data.generation_price ??
+        data.cost ??
+        data.amount ??
+        data.pricing?.price ??
+        generatorInfo.price ??
+        generatorInfo.price_per_generation ??
+        0,
+    )
     const price = Number.isFinite(rawPrice) ? (Math.ceil(rawPrice * 2 * 100) / 100).toFixed(2) : "0.00"
     const previewUrl = data.preview?.url || data.preview_image || ""
 
