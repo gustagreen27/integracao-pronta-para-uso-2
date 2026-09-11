@@ -9,6 +9,15 @@ import { locales, isValidLocale, isRtlLocale, Locale } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
 
+// "GRAPHIC_DESIGNER" -> "Graphic Designer"
+function prettifyLabel(key: string): string {
+  return String(key || "")
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .trim()
+}
+
 interface PageProps {
   params: Promise<{ lang: string }>
 }
@@ -33,10 +42,29 @@ export default async function LangPage({ params }: PageProps) {
 
     if (!response.ok) notFound()
 
-    const generator = await response.json()
-    const rawPrice = Number(generator.price ?? 0)
+    const payload = await response.json()
+    if (!payload?.success || !payload?.data) notFound()
+
+    const data = payload.data
+    const generatorInfo = data.generator || {}
+    const name = generatorInfo.name || lang
+    const rawPrice = Number(data.price ?? generatorInfo.price ?? 0)
     const price = Number.isFinite(rawPrice) ? (Math.ceil(rawPrice * 2 * 100) / 100).toFixed(2) : "0.00"
-    const name = generator.name || generator.title || lang
+    const previewUrl = data.preview?.url || data.preview_image || ""
+
+    // Normalize the PSD API "fields" ({ key, type, required, default })
+    // into the shape the generator form renders.
+    const fields = Array.isArray(data.fields)
+      ? data.fields.map((f: any) => ({
+          input_name: f.key,
+          input_label: prettifyLabel(f.key),
+          input_placeholder: prettifyLabel(f.key),
+          type: f.type || "text",
+          required: Boolean(f.required),
+          value: f.default ?? "",
+          options: f.options,
+        }))
+      : []
 
     return (
       <div className="default" dir="ltr">
@@ -53,17 +81,10 @@ export default async function LangPage({ params }: PageProps) {
                 <GeneratorForm
                   generatorId={lang}
                   generatorName={name}
-                  fields={generator.fields}
-                  steps={generator.steps}
-                  defaultPreview={generator.preview || generator.preview_image}
+                  fields={fields}
+                  defaultPreview={previewUrl}
                 />
               </div>
-              {generator.description && (
-                <div className="generator-page__description">
-                  <h2>Description</h2>
-                  <div dangerouslySetInnerHTML={{ __html: generator.description }} />
-                </div>
-              )}
             </div>
             <FooterExpec />
           </main>

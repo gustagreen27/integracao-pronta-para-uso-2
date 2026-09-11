@@ -11,7 +11,8 @@ interface FieldOption {
 
 interface Field {
   id?: number
-  input_label: string
+  key?: string
+  input_label?: string
   input_label_default?: string
   input_placeholder?: string
   input_placeholder_default?: string
@@ -76,8 +77,12 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const allFields = formSteps.flatMap(step => step.fields)
 
   // Helper para obter nome do campo (suporta API e legacy)
-  const getFieldName = (field: Field) => field.input_name || field.name || ''
-  const getFieldLabel = (field: Field) => field.input_label || field.input_label_default || field.label || ''
+  const getFieldName = (field: Field) => field.input_name || field.name || field.key || ''
+  const getFieldLabel = (field: Field) =>
+    field.input_label ||
+    field.input_label_default ||
+    field.label ||
+    (field.key ? field.key.replace(/[_-]+/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '')
   const getFieldPlaceholder = (field: Field) => field.input_placeholder || field.input_placeholder_default || field.placeholder || ''
   const getFieldDefault = (field: Field) => field.value || field.default || ''
 

@@ -36,6 +36,15 @@ interface GeneratorData {
   [key: string]: unknown
 }
 
+// "GRAPHIC_DESIGNER" -> "Graphic Designer"
+function prettifyLabel(key: string): string {
+  return String(key || "")
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .trim()
+}
+
 async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null> {
   const apiUrl = `https://layer-palette-api.lovable.app/api/v1/generate/${encodeURIComponent(slug)}/data`
   
@@ -52,29 +61,37 @@ async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null
       return null
     }
     
-    const data: GeneratorData = await response.json()
-    
-    // Aplicar markup de 100% no preço (dobrar o valor)
-    if (data.price !== undefined) {
-      const originalPrice = typeof data.price === 'string' 
-        ? parseFloat(data.price) 
-        : data.price
-      const newPrice = originalPrice * 2
-      // Arredondar para cima para o centavo mais próximo
-      data.price = Math.ceil(newPrice * 100) / 100
-    }
-    
-    // Se o preço estiver em formato de string com moeda, processar adequadamente
-    if (data.price_formatted) {
-      // Extrair apenas os números do preço
-      const priceValue = data.price_formatted.replace(/[^\d.,]/g, '').replace(',', '.')
-      const originalPrice = parseFloat(priceValue)
-      const newPrice = originalPrice * 2
-      // Arredondar para cima para o centavo mais próximo
-      data.price = Math.ceil(newPrice * 100) / 100
-    }
-    
-    return data
+    const payload = await response.json()
+    if (!payload?.success || !payload?.data) return null
+
+    const apiData = payload.data
+    const info = apiData.generator || {}
+
+    // A API retorna os campos como { key, type, required, default }.
+    // Normalizamos para o formato que o formulário renderiza.
+    const fields = Array.isArray(apiData.fields)
+      ? apiData.fields.map((f: any) => ({
+          input_name: f.key,
+          input_label: prettifyLabel(f.key),
+          input_placeholder: prettifyLabel(f.key),
+          type: f.type || "text",
+          required: Boolean(f.required),
+          value: f.default ?? "",
+          options: f.options,
+        }))
+      : []
+
+    const rawPrice = Number(apiData.price ?? info.price ?? 0)
+    const price = Number.isFinite(rawPrice) ? Math.ceil(rawPrice * 2 * 100) / 100 : 0
+
+    return {
+      name: info.name || slug,
+      slug: info.slug || slug,
+      price,
+      preview: apiData.preview?.url || apiData.preview_image || "",
+      description: apiData.description,
+      fields,
+    } as GeneratorData
   } catch (error) {
     console.error('Error fetching generator data:', error)
     return null
