@@ -80,6 +80,17 @@ export default async function LangPage({ params }: PageProps) {
         })
       : []
 
+    const fieldByName = new Map(fields.map((field: any) => [field.input_name, field]))
+    const normalizedSteps = Array.isArray(data.steps)
+      ? data.steps.map((step: any, index: number) => ({
+          id: step.number ?? index + 1,
+          name: step.title || `Step ${step.number ?? index + 1}`,
+          fields: Array.isArray(step.fields)
+            ? step.fields.map((name: string) => fieldByName.get(name)).filter(Boolean)
+            : [],
+        }))
+      : []
+
     return (
       <div className="default" dir="ltr">
         <Header />
@@ -96,6 +107,7 @@ export default async function LangPage({ params }: PageProps) {
                   generatorId={lang}
                   generatorName={name}
                   fields={fields}
+                  steps={normalizedSteps}
                   defaultPreview={previewUrl}
                 />
               </div>

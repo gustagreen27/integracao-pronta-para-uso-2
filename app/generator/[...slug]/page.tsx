@@ -85,6 +85,17 @@ async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null
         })
       : []
 
+    const fieldByName = new Map(fields.map((field: any) => [field.input_name, field]))
+    const steps = Array.isArray(apiData.steps)
+      ? apiData.steps.map((step: any, index: number) => ({
+          id: step.number ?? index + 1,
+          name: step.title || `Step ${step.number ?? index + 1}`,
+          fields: Array.isArray(step.fields)
+            ? step.fields.map((name: string) => fieldByName.get(name)).filter(Boolean)
+            : [],
+        }))
+      : []
+
     const rawPrice = Number(
       apiData.price ??
         apiData.price_per_generation ??
@@ -105,6 +116,7 @@ async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null
       preview: apiData.preview?.url || apiData.preview_image || "",
       description: apiData.description,
       fields,
+      steps,
     } as GeneratorData
   } catch (error) {
     console.error('Error fetching generator data:', error)
