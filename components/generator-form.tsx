@@ -145,11 +145,19 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
     setShowModal(true)
 
     try {
-      // Build the data object from form fields (excluding images)
-      const data: Record<string, string> = {}
+      // Build the exact PSD API `data` object using input_name as the key.
+      const data: Record<string, string | number | boolean> = {}
       Object.entries(formData).forEach(([key, value]) => {
-        if (!key.startsWith("image") && value) {
-          // The PSD API expects the field identifiers exactly as returned by /data.
+        if (key.startsWith("image") || value === "" || value == null) return
+
+        const field = (fields || []).find((item) => getFieldName(item) === key)
+        const fieldType = (field?.type || "text").toLowerCase()
+        if (fieldType === "number") {
+          const numericValue = Number(value)
+          if (Number.isFinite(numericValue)) data[key] = numericValue
+        } else if (fieldType === "boolean" || fieldType === "checkbox") {
+          data[key] = value === "true" || value === "1"
+        } else {
           data[key] = value
         }
       })

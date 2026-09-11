@@ -28,9 +28,13 @@ export async function GET(request: NextRequest) {
 
     const data = await response.json()
 
-    if (!response.ok) {
+    if (!response.ok || data.success === false) {
       return NextResponse.json(
-        { error: data.detail || data.error || "Failed to get status" },
+        {
+          error: data.error?.message || data.detail || data.error || "Failed to get status",
+          code: data.error?.code,
+          request_id: data.request_id,
+        },
         { status: response.status }
       )
     }

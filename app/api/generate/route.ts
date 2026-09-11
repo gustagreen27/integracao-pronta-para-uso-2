@@ -33,9 +33,13 @@ export async function POST(request: NextRequest) {
 
     const result = await response.json()
 
-    if (!response.ok) {
+    if (!response.ok || result.success === false) {
       return NextResponse.json(
-        { error: result.detail || result.error || "Failed to generate" },
+        {
+          error: result.error?.message || result.detail || result.error || "Failed to generate",
+          code: result.error?.code,
+          request_id: result.request_id,
+        },
         { status: response.status }
       )
     }
