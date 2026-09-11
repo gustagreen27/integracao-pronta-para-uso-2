@@ -13,7 +13,22 @@ export function FooterExpec() {
     { href: "https://t.me/owner_veriftools", label: "Other question? Write to support!", external: true },
   ]
 
-  const signatures = Array.from({ length: 12 }, (_, i) => i + 1)
+  const signatures = [
+    { name: "15.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/15-h7hNKYTJKsyaYWZ2PIbFKCVd3jBrwf.jpg" },
+    { name: "12 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/12%20%281%29-3k5kq3eYuy3IqoftPSG3uWVxarHcRI.jpg" },
+    { name: "3.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/3-orzjwlfl0HuXNXiBCYwIFj2cacUJHa.jpg" },
+    { name: "2.webp", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/2-hyEvV0ZbjOyMBB7Sv2tKwDQwUhYhiU.webp" },
+    { name: "5 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/5%20%281%29-aH6pKMvFB5EXGbggVnY27HOoW7GkB0.jpg" },
+    { name: "10 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/10%20%281%29-ciExtZ2yWyBSkQo1JOQ3crHXd9wgqM.jpg" },
+    { name: "9 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/9%20%281%29-3gie1DVKXxCsqCknh8iekDNBF88382.jpg" },
+    { name: "7.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/7-1s2YUgXBSqWwpYUXl5Tvo9i5DHg7sg.jpg" },
+    { name: "13.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/13-e2gwHmmWstISwibb2qOQlU5NMBFgPe.jpg" },
+    { name: "11.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/11-oazEuPY6wu63PddcJAhHwCXV598MQW.jpg" },
+    { name: "6.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/6-4G0KWEA4tF4HH2Fjt2FTcVkQ1D7qKg.jpg" },
+    { name: "8 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/8%20%281%29-eVuvI3ULSZO0ePr7fW0C52fDCmO5Hc.jpg" },
+    { name: "4 (1).jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/4%20%281%29-F331SmD2TF219xZIWUinLmAX2ashO3.jpg" },
+    { name: "14.jpg", url: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/14-vY2rWV3c29QAPFwhOEikgtobFo4F7P.jpg" },
+  ]
 
   return (
     <>
@@ -62,12 +77,12 @@ export function FooterExpec() {
           or use these sample signatures:
         </p>
         <ul className="web-app__mygrid">
-          {signatures.map((num) => (
-            <li key={num}>
-              <a href={`https://veriftools.fans/img/signatures/${num}.jpg`} download>
+          {signatures.map((signature) => (
+            <li key={signature.name}>
+              <a href={signature.url} download={signature.name}>
                 <img 
-                  src={`https://veriftools.fans/img/signatures/${num}.webp`} 
-                  alt={`signature${num}`}
+                  src={signature.url} 
+                  alt={`Signature ${signature.name}`}
                   className="scale"
                   loading="lazy"
                   style={{ 
