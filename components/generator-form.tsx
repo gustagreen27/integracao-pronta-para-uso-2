@@ -16,8 +16,8 @@ interface Field {
   input_label_default?: string
   input_placeholder?: string
   input_placeholder_default?: string
-  input_name: string
-  type: string
+  input_name?: string
+  type?: string
   value?: string
   required?: boolean
   regular_expression?: string
@@ -305,7 +305,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   }
 
   const renderField = (field: Field) => {
-    const fieldType = field.type.toLowerCase()
+    const fieldType = (field.type || "text").toLowerCase()
     const fieldName = getFieldName(field)
     const fieldLabel = getFieldLabel(field)
     const fieldPlaceholder = getFieldPlaceholder(field)

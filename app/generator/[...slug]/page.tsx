@@ -70,15 +70,19 @@ async function fetchGeneratorFromAPI(slug: string): Promise<GeneratorData | null
     // A API retorna os campos como { key, type, required, default }.
     // Normalizamos para o formato que o formulário renderiza.
     const fields = Array.isArray(apiData.fields)
-      ? apiData.fields.map((f: any) => ({
-          input_name: f.key,
-          input_label: prettifyLabel(f.key),
-          input_placeholder: prettifyLabel(f.key),
-          type: f.type || "text",
-          required: Boolean(f.required),
-          value: f.default ?? "",
-          options: f.options,
-        }))
+      ? apiData.fields.map((f: any) => {
+          const fieldName = f.input_name || f.key || f.name || ""
+          return {
+            ...f,
+            input_name: fieldName,
+            input_label: f.input_label || f.input_label_default || f.label || prettifyLabel(fieldName),
+            input_placeholder: f.input_placeholder || f.input_placeholder_default || f.placeholder || "",
+            type: f.type || "text",
+            required: Boolean(f.required),
+            value: f.value ?? f.default ?? "",
+            options: f.options,
+          }
+        })
       : []
 
     const rawPrice = Number(apiData.price ?? info.price ?? 0)

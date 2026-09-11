@@ -55,15 +55,19 @@ export default async function LangPage({ params }: PageProps) {
     // Normalize the PSD API "fields" ({ key, type, required, default })
     // into the shape the generator form renders.
     const fields = Array.isArray(data.fields)
-      ? data.fields.map((f: any) => ({
-          input_name: f.key,
-          input_label: prettifyLabel(f.key),
-          input_placeholder: prettifyLabel(f.key),
-          type: f.type || "text",
-          required: Boolean(f.required),
-          value: f.default ?? "",
-          options: f.options,
-        }))
+      ? data.fields.map((f: any) => {
+          const fieldName = f.input_name || f.key || f.name || ""
+          return {
+            ...f,
+            input_name: fieldName,
+            input_label: f.input_label || f.input_label_default || f.label || prettifyLabel(fieldName),
+            input_placeholder: f.input_placeholder || f.input_placeholder_default || f.placeholder || "",
+            type: f.type || "text",
+            required: Boolean(f.required),
+            value: f.value ?? f.default ?? "",
+            options: f.options,
+          }
+        })
       : []
 
     return (
