@@ -637,7 +637,7 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
                   If you see this this message more than 10,<br />
                   please check your internet connection.
                 </p>
-                <img alt="loading" src="https://veriftools.fans/gif/loading.gif" />
+                <img alt="loading" src="https://enworld.org/media/loading-gif-gif.111398/full" />
               </div>
             </div>
           </div>
