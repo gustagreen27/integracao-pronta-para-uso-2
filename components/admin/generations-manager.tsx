@@ -29,6 +29,22 @@ export function GenerationsManager({ initialGenerations }: { initialGenerations:
       g.template.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
+  const exportCsv = () => {
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
+    const rows = [
+      ["id", "usuário", "template", "status", "créditos", "data", "imagem", "erro"],
+      ...filteredGenerations.map((g) => [g.id, g.user, g.template, g.status, g.credits, g.date, g.image, g.error]),
+    ]
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\n")
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "geracoes.csv"
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   const completed = generations.filter((g) => g.status === "completed").length
   const failed = generations.filter((g) => g.status === "failed").length
   const totalCredits = generations.reduce((sum, g) => sum + g.credits, 0)
@@ -58,7 +74,7 @@ export function GenerationsManager({ initialGenerations }: { initialGenerations:
           <CardContent className="p-6">
             <p className="text-sm font-medium text-muted-foreground">Gerações Concluídas</p>
             <p className="text-3xl font-bold text-foreground mt-2">{completed}</p>
-            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{Math.round((completed / generations.length) * 100)}% de sucesso</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{generations.length ? Math.round((completed / generations.length) * 100) : 0}% de sucesso</p>
           </CardContent>
         </Card>
 
@@ -66,7 +82,7 @@ export function GenerationsManager({ initialGenerations }: { initialGenerations:
           <CardContent className="p-6">
             <p className="text-sm font-medium text-muted-foreground">Gerações com Erro</p>
             <p className="text-3xl font-bold text-foreground mt-2">{failed}</p>
-            <p className="text-xs text-red-600 dark:text-red-400 mt-2">{Math.round((failed / generations.length) * 100)}% de falha</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-2">{generations.length ? Math.round((failed / generations.length) * 100) : 0}% de falha</p>
           </CardContent>
         </Card>
 
@@ -74,7 +90,7 @@ export function GenerationsManager({ initialGenerations }: { initialGenerations:
           <CardContent className="p-6">
             <p className="text-sm font-medium text-muted-foreground">Créditos Consumidos</p>
             <p className="text-3xl font-bold text-foreground mt-2">{totalCredits}</p>
-            <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">Média: {(totalCredits / generations.length).toFixed(1)}/geração</p>
+            <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">Média: {generations.length ? (totalCredits / generations.length).toFixed(1) : "0.0"}/geração</p>
           </CardContent>
         </Card>
       </div>
@@ -97,7 +113,12 @@ export function GenerationsManager({ initialGenerations }: { initialGenerations:
       {/* Tabela */}
       <Card className="border-border bg-card">
         <CardHeader>
-          <CardTitle>Histórico Completo</CardTitle>
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle>Histórico Completo</CardTitle>
+            <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
+              <Download className="mr-2 h-4 w-4" /> Exportar CSV
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">

@@ -4,9 +4,9 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { AlertCircle, CheckCircle, Info } from "lucide-react"
+import { AlertCircle, CheckCircle, Download, Info } from "lucide-react"
 
-const mockLogs = [
+const mockLogs: Log[] = [
   {
     id: "1",
     level: "info",
@@ -64,6 +64,21 @@ export default function LogsPage() {
 
   const filteredLogs = logs.filter((log) => filterLevel === "all" || log.level === filterLevel)
 
+  const exportCsv = () => {
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
+    const rows = [
+      ["id", "nível", "ação", "usuário", "mensagem", "data"],
+      ...filteredLogs.map((log) => [log.id, log.level, log.action, log.user, log.message, log.timestamp]),
+    ]
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\n")
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "logs.csv"
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   const getLevelIcon = (level: string) => {
     switch (level) {
       case "success":
@@ -92,7 +107,12 @@ export default function LogsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-foreground">Logs do Sistema</h1>
-        <p className="text-muted-foreground mt-1">Histórico de ações e erros da plataforma</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground mt-1">Histórico de ações e erros da plataforma</p>
+            <Button variant="outline" onClick={exportCsv}>
+              <Download className="mr-2 h-4 w-4" /> Exportar CSV
+            </Button>
+          </div>
       </div>
 
       {/* Filtro */}

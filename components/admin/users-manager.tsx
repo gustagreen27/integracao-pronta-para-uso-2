@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { DollarSign, Pencil, Trash2 } from "lucide-react"
+import { Download, DollarSign, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -34,6 +34,22 @@ export function UsersManager({ users }: { users: Profile[] }) {
     )
   })
 
+  const exportCsv = () => {
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
+    const rows = [
+      ["id", "nome", "email", "saldo", "status", "admin", "cadastro"],
+      ...filtered.map((u) => [u.id, u.full_name, u.email, u.balance, u.is_blocked ? "bloqueado" : "ativo", u.is_admin, u.created_at]),
+    ]
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\n")
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "usuarios.csv"
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   const handleDelete = (id: string, email: string | null) => {
     if (!confirm(`Excluir usuário ${email ?? id}? Isso é irreversível.`)) return
     startTransition(async () => {
@@ -50,12 +66,17 @@ export function UsersManager({ users }: { users: Profile[] }) {
       {/* Search Bar */}
       <Card className="border-border bg-card">
         <CardContent className="p-6">
-          <Input
-            placeholder="Buscar por email ou nome..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="max-w-md"
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              placeholder="Buscar por email ou nome..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="max-w-md"
+            />
+            <Button type="button" variant="outline" onClick={exportCsv}>
+              <Download className="mr-2 h-4 w-4" /> Exportar CSV
+            </Button>
+          </div>
           <p className="text-xs text-muted-foreground mt-2">{filtered.length} usuários encontrados</p>
         </CardContent>
       </Card>

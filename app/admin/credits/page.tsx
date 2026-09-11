@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, TrendingUp, TrendingDown, Filter } from "lucide-react"
 
 // Mock data de transações
-const mockTransactions = [
+const mockTransactions: Transaction[] = [
   { id: "1", user: "João Silva", type: "purchase", amount: 100, description: "Compra de créditos", date: "2024-02-10", status: "completed" },
   { id: "2", user: "Maria Santos", type: "usage", amount: -50, description: "10 gerações de imagens", date: "2024-02-10", status: "completed" },
   { id: "3", user: "Pedro Costa", type: "refund", amount: 25, description: "Reembolso - erro na geração", date: "2024-02-09", status: "completed" },
@@ -98,7 +98,7 @@ export default function CreditsPage() {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Créditos Vendidos</p>
                 <p className="text-3xl font-bold text-foreground mt-2">{totalPurchased}</p>
-                <p className="text-xs text-green-600 dark:text-green-400 mt-2">+$500 de receita</p>
+                <p className="text-xs text-green-600 dark:text-green-400 mt-2">Total registrado</p>
               </div>
               <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center text-white">
                 <TrendingUp className="h-6 w-6" />
@@ -113,7 +113,7 @@ export default function CreditsPage() {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Créditos Consumidos</p>
                 <p className="text-3xl font-bold text-foreground mt-2">{totalUsed}</p>
-                <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">Média: 12.5/dia</p>
+                <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">Consumo registrado</p>
               </div>
               <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white">
                 <TrendingDown className="h-6 w-6" />

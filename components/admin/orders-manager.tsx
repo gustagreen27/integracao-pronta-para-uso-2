@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { Trash2 } from "lucide-react"
+import { Download, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
@@ -35,6 +35,22 @@ export function OrdersManager({ orders }: { orders: Order[] }) {
     )
   })
 
+  const exportCsv = () => {
+    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
+    const rows = [
+      ["id", "data", "usuário", "gerador", "valor", "status", "resultado"],
+      ...filtered.map((o) => [o.id, o.created_at, o.user_email, o.generator_name, o.amount, o.status, o.result_url]),
+    ]
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\n")
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "pedidos.csv"
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   const handleStatusChange = (id: string, status: string) => {
     startTransition(async () => {
       try {
@@ -65,6 +81,9 @@ export function OrdersManager({ orders }: { orders: Order[] }) {
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
         />
+        <Button type="button" variant="outline" onClick={exportCsv}>
+          <Download className="mr-2 h-4 w-4" /> Exportar CSV
+        </Button>
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}

@@ -11,11 +11,21 @@ export default async function AdminDashboard() {
     supabase.from("generations").select("id", { count: "exact", head: true }),
   ])
 
+  const revenueRes = await supabase
+    .from("orders")
+    .select("total_amount, amount, price")
+    .eq("status", "completed")
+
+  const revenue = (revenueRes.data ?? []).reduce((total, order) => {
+    const amount = Number(order.total_amount ?? order.amount ?? order.price ?? 0)
+    return total + (Number.isFinite(amount) ? amount : 0)
+  }, 0)
+
   const stats = [
-    { label: "Total Users", value: usersRes.count ?? 0, change: "+12%", positive: true, icon: Users, iconClass: "blue" },
-    { label: "Total Orders", value: ordersRes.count ?? 0, change: "+8%", positive: true, icon: ShoppingCart, iconClass: "purple" },
-    { label: "Generations", value: generationsRes.count ?? 0, change: "+24%", positive: true, icon: ImageIcon, iconClass: "orange" },
-    { label: "Revenue", value: "$12,450", change: "+18%", positive: true, icon: DollarSign, iconClass: "green" },
+    { label: "Total Users", value: usersRes.count ?? 0, change: "Dados atuais", positive: true, icon: Users, iconClass: "blue" },
+    { label: "Total Orders", value: ordersRes.count ?? 0, change: "Dados atuais", positive: true, icon: ShoppingCart, iconClass: "purple" },
+    { label: "Generations", value: generationsRes.count ?? 0, change: "Dados atuais", positive: true, icon: ImageIcon, iconClass: "orange" },
+    { label: "Revenue", value: `$${revenue.toFixed(2)}`, change: "Pedidos concluídos", positive: true, icon: DollarSign, iconClass: "green" },
   ]
 
   return (
