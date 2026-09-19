@@ -3,6 +3,16 @@
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 
+function normalizeBlogSlug(value: string, fallbackTitle = "") {
+  const source = value.trim() || fallbackTitle
+  return source
+    .replace(/^https?:\/\/[^/]+/i, "")
+    .replace(/^\/+/, "")
+    .replace(/^(?:news|blog)\//i, "")
+    .replace(/\/+$/, "")
+    .trim()
+}
+
 async function assertAdmin() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -61,7 +71,7 @@ export async function createBlogPost(formData: FormData) {
   const supabase = await assertAdmin()
   
   const title = String(formData.get("title") ?? "").trim()
-  const slug = String(formData.get("slug") ?? "").trim() || title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")
+  const slug = normalizeBlogSlug(String(formData.get("slug") ?? ""), title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))
   const excerpt = String(formData.get("excerpt") ?? "").trim() || null
   const content = String(formData.get("content") ?? "").trim() || null
   const cover_image = String(formData.get("cover_image") ?? "").trim() || null
@@ -101,7 +111,7 @@ export async function updateBlogPost(id: string, formData: FormData) {
   const supabase = await assertAdmin()
   
   const title = String(formData.get("title") ?? "").trim()
-  const slug = String(formData.get("slug") ?? "").trim()
+  const slug = normalizeBlogSlug(String(formData.get("slug") ?? ""), title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))
   const excerpt = String(formData.get("excerpt") ?? "").trim() || null
   const content = String(formData.get("content") ?? "").trim() || null
   const cover_image = String(formData.get("cover_image") ?? "").trim() || null

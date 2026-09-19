@@ -98,6 +98,37 @@ export function getProductSchema(generator: {
   }
 }
 
+// Article Schema
+export function getArticleSchema(article: {
+  title: string
+  description: string
+  url: string
+  image?: string
+  datePublished: string
+  dateModified?: string
+  authorName: string
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    url: article.url,
+    image: article.image ? [article.image] : undefined,
+    datePublished: article.datePublished,
+    dateModified: article.dateModified || article.datePublished,
+    author: {
+      "@type": "Person",
+      name: article.authorName,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Verif Tools",
+      url: BASE_URL,
+    },
+  }
+}
+
 // BreadcrumbList Schema
 export function getBreadcrumbSchema(items: Array<{ name: string; url: string }>) {
   return {
