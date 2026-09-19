@@ -128,7 +128,13 @@ export function BlogManager({ initialPosts, initialCategories, initialTags }: Bl
       {tab === "posts" && (
         <div className="admin-blog__posts">
           <div className="admin-blog__header">
-            <Button onClick={() => setCreating(true)} disabled={creating}>
+            <Button
+              onClick={() => {
+                setEditing(null)
+                setCreating(true)
+              }}
+              disabled={creating}
+            >
               <Plus className="w-4 h-4 mr-2" /> New Post
             </Button>
           </div>
@@ -151,6 +157,15 @@ export function BlogManager({ initialPosts, initialCategories, initialTags }: Bl
           {editing && (
             <Card className="mb-4">
               <CardContent className="pt-4">
+                <div className="mb-4 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold">Editando publicação</p>
+                    <p className="text-sm text-muted-foreground">Atualize o conteúdo e salve as alterações.</p>
+                  </div>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>
+                    Cancelar edição
+                  </Button>
+                </div>
                 <PostForm
                   mode="edit"
                   initial={editing}
@@ -194,8 +209,18 @@ export function BlogManager({ initialPosts, initialCategories, initialTags }: Bl
                   >
                     {post.published ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setEditing(post)}>
-                    <Pencil className="w-4 h-4" />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCreating(false)
+                      setEditing(post)
+                    }}
+                    disabled={isPending}
+                    title={`Editar ${post.title}`}
+                  >
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Editar
                   </Button>
                   <Button
                     variant="ghost"
@@ -310,20 +335,31 @@ function PostForm({
   onClose: () => void
 }) {
   const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(formData: FormData) {
+    setError(null)
     startTransition(async () => {
-      if (mode === "create") {
-        await createBlogPost(formData)
-      } else if (initial) {
-        await updateBlogPost(initial.id, formData)
+      try {
+        if (mode === "create") {
+          await createBlogPost(formData)
+        } else if (initial) {
+          await updateBlogPost(initial.id, formData)
+        }
+        onClose()
+      } catch (submissionError) {
+        setError(submissionError instanceof Error ? submissionError.message : "Não foi possível salvar a publicação.")
       }
-      onClose()
     })
   }
 
   return (
     <form action={handleSubmit} className="admin-blog__form">
+      {error && (
+        <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </div>
+      )}
       <div className="admin-blog__form-grid">
         <div className="admin-blog__form-field">
           <Label htmlFor="title">Title *</Label>
