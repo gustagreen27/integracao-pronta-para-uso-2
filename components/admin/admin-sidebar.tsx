@@ -7,7 +7,6 @@ import {
   Users,
   Zap,
   ImageIcon,
-  Layers,
   Key,
   FolderTree,
   FileText,
@@ -51,8 +50,6 @@ const mainMenuItems = [
 
 const contentMenuItems = [
   { label: "Blog", href: "/admin/blog", icon: BookOpen },
-  { label: "Templates", href: "/admin/templates", icon: Layers },
-  { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "News", href: "/admin/news", icon: Newspaper },
   { label: "FAQ", href: "/admin/faq", icon: HelpCircle },
 ]
