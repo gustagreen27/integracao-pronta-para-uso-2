@@ -331,13 +331,29 @@ function PostForm({
         </div>
         <div className="admin-blog__form-field">
           <Label htmlFor="slug">Slug</Label>
-          <Input id="slug" name="slug" defaultValue={initial?.slug ?? ""} placeholder="auto-generated" />
+          <Input
+            id="slug"
+            name="slug"
+            defaultValue={initial?.slug ?? ""}
+            placeholder="exemplo-de-artigo-seo"
+            pattern="[a-z0-9-]+"
+            title="Use apenas letras minúsculas, números e hífens"
+          />
+          <p className="text-xs text-muted-foreground">URL amigável, sem acentos ou espaços.</p>
         </div>
       </div>
 
       <div className="admin-blog__form-field">
-        <Label htmlFor="excerpt">Excerpt</Label>
-        <Textarea id="excerpt" name="excerpt" rows={2} defaultValue={initial?.excerpt ?? ""} />
+          <Label htmlFor="excerpt">Excerpt</Label>
+          <Textarea
+            id="excerpt"
+            name="excerpt"
+            rows={3}
+            maxLength={180}
+            defaultValue={initial?.excerpt ?? ""}
+            placeholder="Resumo da publicação para listagens e compartilhamentos"
+          />
+          <p className="text-xs text-muted-foreground">Use um resumo único de até 180 caracteres.</p>
       </div>
 
       <div className="admin-blog__form-field">
@@ -372,14 +388,35 @@ function PostForm({
         </div>
       </div>
 
-      <div className="admin-blog__form-grid">
-        <div className="admin-blog__form-field">
-          <Label htmlFor="meta_title">Meta Title</Label>
-          <Input id="meta_title" name="meta_title" defaultValue={initial?.meta_title ?? ""} />
+      <div className="admin-blog__form-field">
+        <div className="mb-2">
+          <h3 className="font-semibold">SEO</h3>
+          <p className="text-sm text-muted-foreground">Otimize o título, a descrição e o endereço da publicação para mecanismos de busca.</p>
         </div>
-        <div className="admin-blog__form-field">
-          <Label htmlFor="meta_description">Meta Description</Label>
-          <Input id="meta_description" name="meta_description" defaultValue={initial?.meta_description ?? ""} />
+        <div className="admin-blog__form-grid">
+          <div className="admin-blog__form-field">
+            <Label htmlFor="meta_title">Meta Title</Label>
+            <Input
+              id="meta_title"
+              name="meta_title"
+              defaultValue={initial?.meta_title ?? ""}
+              maxLength={60}
+              placeholder="Título com até 60 caracteres"
+            />
+            <p className="text-xs text-muted-foreground">Recomendado: 50–60 caracteres.</p>
+          </div>
+          <div className="admin-blog__form-field">
+            <Label htmlFor="meta_description">Meta Description</Label>
+            <Textarea
+              id="meta_description"
+              name="meta_description"
+              defaultValue={initial?.meta_description ?? ""}
+              maxLength={160}
+              rows={3}
+              placeholder="Resumo claro para aparecer nos resultados de busca"
+            />
+            <p className="text-xs text-muted-foreground">Recomendado: 140–160 caracteres.</p>
+          </div>
         </div>
       </div>
 
