@@ -13,11 +13,28 @@ export const metadata: Metadata = {
 
 export default async function NewsPage() {
   const supabase = await createClient()
-  const { data: news } = await supabase
-    .from("news")
-    .select("*")
-    .eq("published", true)
-    .order("sort_order", { ascending: true })
+  const [{ data: news }, { data: blogPosts }] = await Promise.all([
+    supabase
+      .from("news")
+      .select("id, slug, title, description, content, image_url, published, sort_order, updated_at")
+      .eq("published", true)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("blog_posts")
+      .select("id, slug, title, excerpt, content, cover_image, published, updated_at")
+      .eq("published", true)
+      .order("updated_at", { ascending: false }),
+  ])
+
+  const articles = [
+    ...(news || []),
+    ...(blogPosts || []).map((post) => ({
+      ...post,
+      description: post.excerpt,
+      image_url: post.cover_image,
+      sort_order: 999,
+    })),
+  ].sort((a, b) => a.sort_order - b.sort_order)
 
   return (
     <div className="default">
@@ -27,7 +44,7 @@ export default async function NewsPage() {
           <h1 className="news-page__title">News &amp; Updates</h1>
           <p className="news-page__subtitle">Stay informed about the latest features and updates.</p>
           <div className="news-page__grid">
-            {news && news.length > 0 ? news.map((item) => (
+            {articles.length > 0 ? articles.map((item) => (
               <Link key={item.id} href={`/news/${item.slug}`} className="news-card">
                 {item.image_url && (
                   <div className="news-card__image">

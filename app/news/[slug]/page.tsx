@@ -12,14 +12,32 @@ interface PageProps {
 
 async function getNewsArticle(slug: string) {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data: newsArticle } = await supabase
     .from("news")
     .select("*")
     .eq("slug", slug)
     .eq("published", true)
-    .single()
+    .maybeSingle()
 
-  return data
+  if (newsArticle) return newsArticle
+
+  const { data: blogPost } = await supabase
+    .from("blog_posts")
+    .select("id, slug, title, excerpt, content, cover_image, published")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle()
+
+  if (!blogPost) return null
+
+  return {
+    id: blogPost.id,
+    slug: blogPost.slug,
+    title: blogPost.title,
+    description: blogPost.excerpt,
+    content: blogPost.content,
+    image_url: blogPost.cover_image,
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
