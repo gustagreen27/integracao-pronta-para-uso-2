@@ -1,167 +1,109 @@
-"use client"
+import { createAdminClient } from "@/lib/supabase/server"
+import { LogsManager, type ActivityLog } from "@/components/admin/logs-manager"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { AlertCircle, CheckCircle, Download, Info } from "lucide-react"
+export const dynamic = "force-dynamic"
 
-const mockLogs: Log[] = [
-  {
-    id: "1",
-    level: "info",
-    action: "User Login",
-    user: "joao@example.com",
-    message: "Usuário fez login com sucesso",
-    timestamp: "2024-02-10 14:32:15",
-  },
-  {
-    id: "2",
-    level: "success",
-    action: "Image Generated",
-    user: "maria@example.com",
-    message: "Imagem gerada com sucesso - Business Card",
-    timestamp: "2024-02-10 14:28:42",
-  },
-  {
-    id: "3",
-    level: "error",
-    action: "Generation Failed",
-    user: "pedro@example.com",
-    message: "Timeout ao gerar imagem - Template: Certificate",
-    timestamp: "2024-02-10 14:15:08",
-  },
-  {
-    id: "4",
-    level: "info",
-    action: "Credits Purchased",
-    user: "ana@example.com",
-    message: "100 créditos comprados - $10.00",
-    timestamp: "2024-02-10 13:45:22",
-  },
-  {
-    id: "5",
-    level: "error",
-    action: "Payment Failed",
-    user: "carlos@example.com",
-    message: "Falha ao processar pagamento - Cartão recusado",
-    timestamp: "2024-02-10 13:32:01",
-  },
-]
-
-interface Log {
+type ProfileRow = { id: string; email: string | null; full_name: string | null }
+type GenerationRow = { id: string; user_id: string | null; generator_slug: string | null; status: string | null; created_at: string }
+type OrderRow = {
   id: string
-  level: "info" | "success" | "error" | "warning"
-  action: string
-  user: string
-  message: string
-  timestamp: string
+  user_id: string | null
+  generator_slug: string | null
+  status: string | null
+  amount: number | null
+  created_at: string
+}
+type DepositRow = {
+  id: string
+  user_id: string
+  amount: number
+  status: string
+  payment_method: string | null
+  created_at: string
+}
+type BalanceTransactionRow = {
+  id: string
+  user_id: string
+  amount: number
+  reason: string | null
+  created_by: string | null
+  created_at: string
 }
 
-export default function LogsPage() {
-  const [logs, setLogs] = useState<Log[]>(mockLogs)
-  const [filterLevel, setFilterLevel] = useState("all")
+function levelFromStatus(status: string | null): ActivityLog["level"] {
+  const key = (status ?? "").toLowerCase()
+  if (["completed", "success", "paid", "published", "active"].includes(key)) return "success"
+  if (["failed", "error", "cancelled", "canceled", "blocked", "revoked"].includes(key)) return "error"
+  if (["pending", "processing", "draft"].includes(key)) return "warning"
+  return "info"
+}
 
-  const filteredLogs = logs.filter((log) => filterLevel === "all" || log.level === filterLevel)
+export default async function LogsPage() {
+  const supabase = createAdminClient()
 
-  const exportCsv = () => {
-    const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`
-    const rows = [
-      ["id", "nível", "ação", "usuário", "mensagem", "data"],
-      ...filteredLogs.map((log) => [log.id, log.level, log.action, log.user, log.message, log.timestamp]),
-    ]
-    const csv = rows.map((row) => row.map(escape).join(",")).join("\n")
-    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }))
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "logs.csv"
-    link.click()
-    URL.revokeObjectURL(url)
-  }
+  const [profilesRes, generationsRes, ordersRes, depositsRes, transactionsRes] = await Promise.all([
+    supabase.from("profiles").select("id, email, full_name"),
+    supabase.from("generations").select("id, user_id, generator_slug, status, created_at").order("created_at", { ascending: false }).limit(150),
+    supabase.from("orders").select("id, user_id, generator_slug, status, amount, created_at").order("created_at", { ascending: false }).limit(150),
+    supabase.from("deposits").select("id, user_id, amount, status, payment_method, created_at").order("created_at", { ascending: false }).limit(150),
+    supabase
+      .from("balance_transactions")
+      .select("id, user_id, amount, reason, created_by, created_at")
+      .order("created_at", { ascending: false })
+      .limit(150),
+  ])
 
-  const getLevelIcon = (level: string) => {
-    switch (level) {
-      case "success":
-        return <CheckCircle className="h-5 w-5 text-green-600" />
-      case "error":
-        return <AlertCircle className="h-5 w-5 text-red-600" />
-      default:
-        return <Info className="h-5 w-5 text-blue-600" />
-    }
-  }
+  const profiles = (profilesRes.data ?? []) as ProfileRow[]
+  const profileMap = new Map(profiles.map((p) => [p.id, p.full_name || p.email || "Usuário desconhecido"]))
+  const userLabel = (id: string | null) => (id ? profileMap.get(id) ?? "Usuário desconhecido" : "Sistema")
 
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case "success":
-        return "bg-green-500/20 text-green-700 dark:text-green-400"
-      case "error":
-        return "bg-red-500/20 text-red-700 dark:text-red-400"
-      case "warning":
-        return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400"
-      default:
-        return "bg-blue-500/20 text-blue-700 dark:text-blue-400"
-    }
-  }
+  const generationLogs: ActivityLog[] = ((generationsRes.data ?? []) as GenerationRow[]).map((g) => ({
+    id: `generation-${g.id}`,
+    level: levelFromStatus(g.status),
+    action: "Geração de imagem",
+    user: userLabel(g.user_id),
+    message: `Geração "${g.generator_slug ?? "desconhecida"}" — status: ${g.status ?? "desconhecido"}`,
+    timestamp: g.created_at,
+  }))
+
+  const orderLogs: ActivityLog[] = ((ordersRes.data ?? []) as OrderRow[]).map((o) => ({
+    id: `order-${o.id}`,
+    level: levelFromStatus(o.status),
+    action: "Pedido",
+    user: userLabel(o.user_id),
+    message: `Pedido de "${o.generator_slug ?? "desconhecido"}" no valor de $${Number(o.amount ?? 0).toFixed(2)} — status: ${o.status ?? "desconhecido"}`,
+    timestamp: o.created_at,
+  }))
+
+  const depositLogs: ActivityLog[] = ((depositsRes.data ?? []) as DepositRow[]).map((d) => ({
+    id: `deposit-${d.id}`,
+    level: levelFromStatus(d.status),
+    action: "Depósito de créditos",
+    user: userLabel(d.user_id),
+    message: `Depósito de $${Number(d.amount).toFixed(2)}${d.payment_method ? ` via ${d.payment_method}` : ""} — status: ${d.status}`,
+    timestamp: d.created_at,
+  }))
+
+  const adjustmentLogs: ActivityLog[] = ((transactionsRes.data ?? []) as BalanceTransactionRow[]).map((t) => ({
+    id: `adjustment-${t.id}`,
+    level: t.amount >= 0 ? "success" : "warning",
+    action: "Ajuste de créditos",
+    user: userLabel(t.user_id),
+    message: `${t.amount >= 0 ? "Crédito" : "Débito"} de $${Math.abs(Number(t.amount)).toFixed(2)}${t.reason ? ` — ${t.reason}` : ""} (por ${userLabel(t.created_by)})`,
+    timestamp: t.created_at,
+  }))
+
+  const logs = [...generationLogs, ...orderLogs, ...depositLogs, ...adjustmentLogs].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+  )
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-foreground">Logs do Sistema</h1>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-muted-foreground mt-1">Histórico de ações e erros da plataforma</p>
-            <Button variant="outline" onClick={exportCsv}>
-              <Download className="mr-2 h-4 w-4" /> Exportar CSV
-            </Button>
-          </div>
+        <p className="text-muted-foreground mt-1">Histórico real de gerações, pedidos, depósitos e ajustes de crédito</p>
       </div>
-
-      {/* Filtro */}
-      <Card className="border-border bg-card">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-3">
-            <label className="text-sm font-medium text-foreground">Filtrar por:</label>
-            <Select value={filterLevel} onValueChange={setFilterLevel}>
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="info">Informação</SelectItem>
-                <SelectItem value="success">Sucesso</SelectItem>
-                <SelectItem value="warning">Aviso</SelectItem>
-                <SelectItem value="error">Erro</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Logs */}
-      <div className="space-y-3">
-        {filteredLogs.map((log) => (
-          <Card key={log.id} className="border-border bg-card hover:shadow-md transition-shadow">
-            <CardContent className="p-4">
-              <div className="flex gap-4">
-                <div className="mt-1">{getLevelIcon(log.level)}</div>
-                <div className="flex-1">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`px-2 py-0.5 rounded text-xs font-semibold ${getLevelColor(log.level)}`}>
-                          {log.action}
-                        </span>
-                        <span className="text-xs text-muted-foreground">{log.timestamp}</span>
-                      </div>
-                      <p className="text-sm text-foreground font-medium mb-1">{log.message}</p>
-                      <p className="text-xs text-muted-foreground">Usuário: {log.user}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <LogsManager logs={logs} />
     </div>
   )
 }
