@@ -76,8 +76,8 @@ export default async function NewsArticlePage({ params }: PageProps) {
       <Header />
       <main className="article-page">
         <div className="article-page__container">
-          <Link href="/news" className="article-page__back">
-            ← Back to News
+          <Link href="/" className="article-page__back">
+            ← Back to Verif Tools
           </Link>
 
           <article className="article">
