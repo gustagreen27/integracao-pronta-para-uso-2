@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { GeneratorsManager } from "@/components/admin/generators-manager"
+import { PageHeader } from "@/components/admin/page-header"
 
 export const dynamic = "force-dynamic"
 
@@ -18,17 +19,14 @@ export default async function AdminGeneratorsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-3xl font-bold">Geradores e categorias</h1>
-        <p className="text-muted-foreground">
-          Gerencie a árvore do menu &quot;All generators&quot;: países, documentos, tools, etc.
-        </p>
-        {error ? (
-          <p className="text-sm text-red-600 mt-2">
-            Erro ao carregar dados: {error.message}
-          </p>
-        ) : null}
-      </header>
+      <PageHeader
+        title="Generators"
+        description="Manage the &quot;All generators&quot; menu tree: countries, documents, tools, and more."
+        breadcrumbs={[{ label: "Generators" }]}
+      />
+      {error ? (
+        <p className="text-sm text-red-600 mt-2">Failed to load data: {error.message}</p>
+      ) : null}
 
       <GeneratorsManager items={items ?? []} />
     </div>

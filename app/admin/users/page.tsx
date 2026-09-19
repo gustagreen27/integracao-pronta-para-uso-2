@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { UsersManager } from "@/components/admin/users-manager"
+import { PageHeader } from "@/components/admin/page-header"
 
 export default async function AdminUsersPage() {
   const supabase = createAdminClient()
@@ -10,10 +11,11 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Usuários</h1>
-        <p className="text-muted-foreground mt-1">Gerenciamento completo de contas, créditos e permissões</p>
-      </div>
+      <PageHeader
+        title="Users"
+        description="Manage accounts, credit balances, and admin permissions."
+        breadcrumbs={[{ label: "Users" }]}
+      />
       <UsersManager users={users ?? []} />
     </div>
   )

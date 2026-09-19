@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { OrdersManager } from "@/components/admin/orders-manager"
+import { PageHeader } from "@/components/admin/page-header"
 
 export default async function AdminOrdersPage() {
   const supabase = createAdminClient()
@@ -11,10 +12,11 @@ export default async function AdminOrdersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-3xl font-bold">Pedidos</h1>
-        <p className="text-muted-foreground">Pedidos de geração de documentos.</p>
-      </header>
+      <PageHeader
+        title="Orders"
+        description="Document generation orders placed by users."
+        breadcrumbs={[{ label: "Orders" }]}
+      />
       <OrdersManager orders={orders ?? []} />
     </div>
   )
