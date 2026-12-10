@@ -1,47 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { createAdminClient, createClient } from "@/lib/supabase/server"
+import {
+  ConfigError,
+  NOWPAYMENTS_API_BASE,
+  getApiKey,
+  getCallbackUrl,
+  parseDepositAmount,
+  resolvePayCurrency,
+} from "@/lib/payments/nowpayments"
 
-// Use environment variable for webhook URL or fallback to production URL
-const WEBHOOK_URL = process.env.NEXT_PUBLIC_APP_URL 
-  ? `${process.env.NEXT_PUBLIC_APP_URL}/api/webhook/nowpayments`
-  : "https://veriftools.works/api/webhook/nowpayments"
-
-// Get NOWPayments API key from database
-async function getNowPaymentsApiKey(): Promise<string | null> {
-  const configuredEnvKey = process.env.NOWPAYMENTS_API_KEY
-  if (configuredEnvKey?.trim()) return configuredEnvKey.trim()
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    console.error("Missing Supabase credentials")
-    return null
-  }
-
-  const supabaseAdmin = createAdminClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
-
-  const { data, error } = await supabaseAdmin
-    .from("settings")
-    .select("value")
-    .eq("key", "nowpayments_api_key")
-    .single()
-
-  if (error || !data) {
-    console.error("Error fetching API key:", error)
-    return null
-  }
-
-  // Parse JSON value (stored as quoted string)
-  try {
-    return JSON.parse(data.value)
-  } catch {
-    return data.value
-  }
-}
+export const dynamic = "force-dynamic"
 
 interface PaymentResult {
   success: boolean
@@ -61,99 +29,80 @@ interface PaymentResult {
   }
 }
 
-async function createPayment(amount: number, method: string): Promise<PaymentResult> {
+async function createPayment(rawAmount: unknown, method: unknown): Promise<PaymentResult> {
   try {
-    if (!amount || amount < 1) {
-      return { success: false, error: "Minimum amount is $1" }
+    const amount = parseDepositAmount(rawAmount)
+    if (amount === null) {
+      return { success: false, error: "Amount must be between $1 and $10,000 (max 2 decimals)" }
     }
+    const pay_currency = resolvePayCurrency(method)
+    if (!pay_currency) return { success: false, error: "Unsupported payment method" }
 
-    // Get current user
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: "You must be logged in" }
 
-    if (!user) {
-      return { success: false, error: "You must be logged in" }
-    }
-
-    // Map method to pay_currency
-    let pay_currency = "btc"
-    if (method === "bitcart_usdt" || method === "usdt" || method === "usdttrc20") {
-      pay_currency = "usdttrc20"
-    } else if (method === "Solana" || method === "sol") {
-      pay_currency = "sol"
-    } else if (method === "ltc" || method === "litecoin") {
-      pay_currency = "ltc"
-    } else if (method === "btc" || method === "bitcoin") {
-      pay_currency = "btc"
-    }
-
-    // Create deposit record in database
-    const { data: deposit, error: depositError } = await supabase
-      .from("deposits")
-      .insert({
-        user_id: user.id,
-        amount: amount,
-        status: "pending",
-        payment_method: pay_currency,
-      })
-      .select()
-      .single()
-
-    if (depositError) {
-      console.error("Deposit error:", depositError)
-      // Continue without deposit record if table doesn't exist
-    }
-
-    const orderId = deposit?.id || `order_${Date.now()}`
-
-    // Get API key from database
-    const apiKey = await getNowPaymentsApiKey()
-    if (!apiKey) {
-      return {
-        success: false,
-        error: "Payment system not configured. Add NOWPayments API key in Admin > Settings.",
+    let apiKey: string
+    let callbackUrl: string
+    try {
+      apiKey = getApiKey()
+      callbackUrl = getCallbackUrl()
+    } catch (e) {
+      if (e instanceof ConfigError) {
+        console.error("[payment/create] configuration error:", e.message)
+        return { success: false, error: "Payment system is temporarily unavailable" }
       }
+      throw e
     }
 
-    // Create payment via NOWPayments API
-    const postData = {
-      price_amount: amount,
-      price_currency: "usd",
-      pay_currency: pay_currency,
-      order_id: orderId.toString(),
-      order_description: `Top up $${amount} - User ${user.email}`,
-      ipn_callback_url: WEBHOOK_URL,
-      is_fixed_rate: false,
-      is_fee_paid_by_user: false,
+    // Deposits are created by the backend only (users cannot insert them via RLS).
+    const admin = createAdminClient()
+    const { data: deposit, error: depositError } = await admin
+      .from("deposits")
+      .insert({ user_id: user.id, amount, status: "pending", payment_method: pay_currency, price_currency: "usd" })
+      .select("id")
+      .single()
+    if (depositError || !deposit) {
+      console.error("[payment/create] deposit insert failed:", depositError?.code)
+      return { success: false, error: "Failed to create payment" }
     }
+    const orderId: string = deposit.id
 
-    const response = await fetch("https://api.nowpayments.io/v1/payment", {
+    const response = await fetch(`${NOWPAYMENTS_API_BASE}/payment`, {
       method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(postData),
+      headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        price_amount: amount,
+        price_currency: "usd",
+        pay_currency,
+        order_id: orderId,
+        order_description: `Top up $${amount} - Deposit ${orderId}`,
+        ipn_callback_url: callbackUrl,
+        is_fixed_rate: false,
+        is_fee_paid_by_user: false,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     })
+    const apiData = await response.json().catch(() => ({}))
 
-    const apiData = await response.json()
-
-    if (!response.ok || !apiData.pay_address) {
+    if (!response.ok || !apiData.pay_address || apiData.payment_id == null) {
+      await admin.from("deposits").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", orderId)
       return { success: false, error: apiData.message || "Failed to create payment" }
     }
 
-    // Update deposit with crypto details
-    if (deposit?.id) {
-      await supabase
-        .from("deposits")
-        .update({
-          crypto_amount: apiData.pay_amount,
-          crypto_currency: apiData.pay_currency.toUpperCase(),
-          crypto_address: apiData.pay_address,
-          payment_id: apiData.payment_id,
-        })
-        .eq("id", deposit.id)
-    }
+    await admin
+      .from("deposits")
+      .update({
+        crypto_amount: apiData.pay_amount,
+        crypto_currency: String(apiData.pay_currency).toUpperCase(),
+        crypto_address: apiData.pay_address,
+        payment_id: String(apiData.payment_id),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", orderId)
 
     // Get coin label and icon
     let coinLabel = "Bitcoin"
@@ -183,7 +132,7 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
         pay_currency: apiData.pay_currency,
         price_amount: amount,
         price_currency: "USD",
-        order_id: orderId.toString(),
+        order_id: orderId,
         coin_label: coinLabel,
         coin_symbol: coinSymbol,
         coin_icon: coinIcon,
@@ -206,7 +155,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/cart", request.url))
   }
 
-  const result = await createPayment(parseFloat(amount), currency)
+  const result = await createPayment(amount, currency)
 
   if (!result.success || !result.payment) {
     return NextResponse.redirect(new URL(`/cart?error=${encodeURIComponent(result.error || "Payment failed")}`, request.url))

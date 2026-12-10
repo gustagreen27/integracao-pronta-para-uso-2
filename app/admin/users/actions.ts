@@ -19,33 +19,25 @@ export async function updateUser(id: string, formData: FormData) {
   const full_name = String(formData.get("full_name") ?? "").trim() || null
   const is_admin = formData.get("is_admin") === "on"
   const is_blocked = formData.get("is_blocked") === "on"
-  const balance = Number(formData.get("balance") ?? 0)
+  // balance is intentionally NOT editable here: use adjustBalance (atomic + ledger).
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name, is_admin, is_blocked, balance })
+    .update({ full_name, is_admin, is_blocked })
     .eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/users")
 }
 
 export async function adjustBalance(userId: string, amount: number, reason: string) {
-  const { supabase, adminId } = await assertAdmin()
-  const { data: profile, error: pErr } = await supabase
-    .from("profiles")
-    .select("balance")
-    .eq("id", userId)
-    .single()
-  if (pErr) throw new Error(pErr.message)
-  const newBalance = Number(profile?.balance ?? 0) + amount
-  const { error: uErr } = await supabase.from("profiles").update({ balance: newBalance }).eq("id", userId)
-  if (uErr) throw new Error(uErr.message)
-  await supabase.from("balance_transactions").insert({
-    user_id: userId,
-    amount,
-    reason,
-    created_by: adminId,
+  if (!Number.isFinite(amount) || amount === 0) throw new Error("Enter a valid, non-zero amount")
+  const { supabase } = await assertAdmin()
+  const { error } = await supabase.rpc("admin_adjust_balance", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_reason: reason,
   })
+  if (error) throw new Error(error.message)
   revalidatePath("/admin/users")
 }
 

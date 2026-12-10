@@ -18,25 +18,14 @@ export async function addCredits(userId: string, amount: number, reason: string)
   if (!userId) throw new Error("Select a user")
   if (!Number.isFinite(amount) || amount === 0) throw new Error("Enter a valid, non-zero amount")
 
-  const { supabase, adminId } = await assertAdmin()
-  const { data: profile, error: pErr } = await supabase
-    .from("profiles")
-    .select("balance")
-    .eq("id", userId)
-    .single()
-  if (pErr) throw new Error(pErr.message)
-
-  const newBalance = Number(profile?.balance ?? 0) + amount
-  const { error: uErr } = await supabase.from("profiles").update({ balance: newBalance }).eq("id", userId)
-  if (uErr) throw new Error(uErr.message)
-
-  const { error: iErr } = await supabase.from("balance_transactions").insert({
-    user_id: userId,
-    amount,
-    reason: reason.trim() || (amount > 0 ? "Manual credit adjustment" : "Manual debit adjustment"),
-    created_by: adminId,
+  const { supabase } = await assertAdmin()
+  // Atomic: balance update + ledger entry in a single DB transaction.
+  const { error } = await supabase.rpc("admin_adjust_balance", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_reason: reason,
   })
-  if (iErr) throw new Error(iErr.message)
+  if (error) throw new Error(error.message)
 
   revalidatePath("/admin/credits")
   revalidatePath("/admin/users")

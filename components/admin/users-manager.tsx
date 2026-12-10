@@ -225,7 +225,8 @@ function UserForm({ user, onClose }: { user: Profile; onClose: () => void }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="balance">Saldo</Label>
-        <Input id="balance" name="balance" type="number" step="0.01" defaultValue={user.balance} />
+        <Input id="balance" type="number" step="0.01" defaultValue={user.balance} readOnly disabled />
+        <p className="text-xs text-muted-foreground">Use "Créditos" para ajustar o saldo (registrado no histórico).</p>
       </div>
       <div className="flex gap-4">
         <label className="flex items-center gap-2 text-sm">

@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createAdminClient, createClient } from "@/lib/supabase/server"
+import { createClient } from "@/lib/supabase/server"
 
 async function assertAdmin() {
   const supabase = await createClient()
@@ -22,27 +22,13 @@ export async function updateSettings(formData: FormData) {
       entries.push({ key: key.replace(/^setting_/, ""), value: String(value ?? "") })
     }
   })
-  const paymentEntries = entries.filter(({ key }) =>
-    key === "nowpayments_api_key" || key === "nowpayments_ipn_secret",
-  )
-  const publicEntries = entries.filter(({ key }) => !paymentEntries.some((entry) => entry.key === key))
-
-  for (const entry of publicEntries) {
+  // Payment credentials live only in environment variables (Coolify); never in the database.
+  const BLOCKED = new Set(["nowpayments_api_key", "nowpayments_ipn_secret"])
+  for (const entry of entries.filter(({ key }) => !BLOCKED.has(key))) {
     const { error } = await supabase
       .from("site_settings")
       .upsert({ key: entry.key, value: entry.value }, { onConflict: "key" })
     if (error) throw new Error(error.message)
-  }
-
-  if (paymentEntries.length > 0) {
-    const adminSupabase = createAdminClient()
-    for (const entry of paymentEntries) {
-      if (!entry.value.trim()) continue
-      const { error } = await adminSupabase
-        .from("settings")
-        .upsert({ key: entry.key, value: entry.value.trim() }, { onConflict: "key" })
-      if (error) throw new Error(error.message)
-    }
   }
 
   revalidatePath("/admin/settings")
