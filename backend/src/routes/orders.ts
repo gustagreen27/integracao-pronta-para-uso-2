@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import type { CreateOrderBody, UpdateOrderBody, OrdersQuery } from '../types.js';
 
 export async function orderRoutes(app: FastifyInstance) {
   // List user's own orders
@@ -45,11 +46,7 @@ export async function orderRoutes(app: FastifyInstance) {
   // Create order
   app.post('/', { preHandler: authenticate }, async (request, reply) => {
     const userId = request.user!.sub;
-    const { generator_slug, amount, form_data } = request.body as {
-      generator_slug: string;
-      amount?: number;
-      form_data?: any;
-    };
+    const { generator_slug, amount, form_data } = request.body as CreateOrderBody;
 
     if (!generator_slug) {
       return reply.code(400).send({ error: 'generator_slug is required' });
@@ -79,7 +76,7 @@ export async function orderRoutes(app: FastifyInstance) {
   // Update order status (admin or owner for certain fields)
   app.put('/:id', { preHandler: authenticate }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const { status, result_url } = request.body as { status?: string; result_url?: string };
+    const { status, result_url } = request.body as UpdateOrderBody;
     const userId = request.user!.sub;
     const isAdmin = request.user!.is_admin;
 

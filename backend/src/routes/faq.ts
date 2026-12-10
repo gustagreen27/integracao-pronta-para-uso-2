@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { requireAdmin } from '../middleware/auth.js';
+import type { CreateFaqBody, UpdateFaqBody } from '../types.js';
 
 export async function faqRoutes(app: FastifyInstance) {
   // List active FAQ items (public)
@@ -24,7 +25,7 @@ export async function faqRoutes(app: FastifyInstance) {
 
   // Admin: create FAQ item
   app.post('/', { preHandler: requireAdmin }, async (request, reply) => {
-    const { label, answer, href, sort_order, is_active } = request.body as any;
+    const { label, answer, href, sort_order, is_active } = request.body as CreateFaqBody;
     if (!label) {
       return reply.code(400).send({ error: 'Label is required' });
     }
@@ -40,7 +41,7 @@ export async function faqRoutes(app: FastifyInstance) {
   // Admin: update FAQ item
   app.put('/:id', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const updates = request.body as any;
+    const updates = request.body as UpdateFaqBody;
     const allowedFields = ['label', 'answer', 'href', 'sort_order', 'is_active'];
     const sets: string[] = [];
     const params: any[] = [];

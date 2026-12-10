@@ -1,14 +1,16 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import type { BlogPostsQuery, CreateBlogPostBody, UpdateBlogPostBody } from '../types.js';
 
 export async function blogRoutes(app: FastifyInstance) {
   // List published posts (public)
   app.get('/posts', async (request) => {
-    const page = parseInt((request.query as any).page || '1', 10);
-    const limit = Math.min(parseInt((request.query as any).limit || '20', 10), 50);
+    const q = request.query as BlogPostsQuery;
+    const page = parseInt(q.page || '1', 10);
+    const limit = Math.min(parseInt(q.limit || '20', 10), 50);
     const offset = (page - 1) * limit;
-    const categorySlug = (request.query as any).category;
+    const categorySlug = q.category;
 
     let whereClause = 'WHERE bp.published = TRUE';
     const params: any[] = [];
@@ -71,8 +73,9 @@ export async function blogRoutes(app: FastifyInstance) {
 
   // Admin: list all posts including drafts
   app.get('/admin/posts', { preHandler: requireAdmin }, async (request) => {
-    const page = parseInt((request.query as any).page || '1', 10);
-    const limit = Math.min(parseInt((request.query as any).limit || '50', 10), 100);
+    const q = request.query as BlogPostsQuery;
+    const page = parseInt(q.page || '1', 10);
+    const limit = Math.min(parseInt(q.limit || '50', 10), 100);
     const offset = (page - 1) * limit;
 
     const result = await query(
@@ -92,7 +95,7 @@ export async function blogRoutes(app: FastifyInstance) {
 
   // Admin: create post
   app.post('/admin/posts', { preHandler: requireAdmin }, async (request, reply) => {
-    const { slug, title, excerpt, content, cover_image, category_id, published, featured, meta_title, meta_description, read_time, tags } = request.body as any;
+    const { slug, title, excerpt, content, cover_image, category_id, published, featured, meta_title, meta_description, read_time, tags } = request.body as CreateBlogPostBody;
 
     if (!slug || !title) {
       return reply.code(400).send({ error: 'Slug and title are required' });
@@ -123,7 +126,7 @@ export async function blogRoutes(app: FastifyInstance) {
   // Admin: update post
   app.put('/admin/posts/:id', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const updates = request.body as any;
+    const updates = request.body as UpdateBlogPostBody;
 
     const allowedFields = ['title', 'excerpt', 'content', 'cover_image', 'category_id', 'published', 'featured', 'meta_title', 'meta_description', 'read_time'];
     const sets: string[] = [];

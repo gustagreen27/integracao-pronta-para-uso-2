@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { requireAdmin } from '../middleware/auth.js';
+import type { AdminUsersQuery, BlockUserBody, SetAdminBody } from '../types.js';
 
 export async function adminRoutes(app: FastifyInstance) {
   // Dashboard stats
@@ -21,10 +22,11 @@ export async function adminRoutes(app: FastifyInstance) {
 
   // List all users with pagination
   app.get('/users', { preHandler: requireAdmin }, async (request) => {
-    const page = parseInt((request.query as any).page || '1', 10);
-    const limit = Math.min(parseInt((request.query as any).limit || '50', 10), 100);
+    const q = request.query as AdminUsersQuery;
+    const page = parseInt(q.page || '1', 10);
+    const limit = Math.min(parseInt(q.limit || '50', 10), 100);
     const offset = (page - 1) * limit;
-    const search = (request.query as any).search || '';
+    const search = q.search || '';
 
     let whereClause = '';
     const params: any[] = [];
@@ -56,7 +58,7 @@ export async function adminRoutes(app: FastifyInstance) {
   // Block/unblock user
   app.put('/users/:id/block', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const { is_blocked } = request.body as { is_blocked: boolean };
+    const { is_blocked } = request.body as BlockUserBody;
 
     const result = await query(
       'UPDATE public.profiles SET is_blocked = $1, updated_at = NOW() WHERE id = $2 RETURNING id, email, is_blocked',
@@ -72,7 +74,7 @@ export async function adminRoutes(app: FastifyInstance) {
   // Set admin status
   app.put('/users/:id/admin', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const { is_admin } = request.body as { is_admin: boolean };
+    const { is_admin } = request.body as SetAdminBody;
 
     const result = await query(
       'UPDATE public.profiles SET is_admin = $1, updated_at = NOW() WHERE id = $2 RETURNING id, email, is_admin',

@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
 import { query } from '../services/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import type { CreateDepositBody, AdjustBalanceBody, DepositsQuery, NowPaymentsInvoiceResponse } from '../types.js';
 
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY;
 const NOWPAYMENTS_CALLBACK_URL = process.env.NOWPAYMENTS_CALLBACK_URL || 'https://api.veriftools.info/api/webhook/nowpayments';
@@ -47,7 +48,7 @@ export async function depositRoutes(app: FastifyInstance) {
   // Create deposit (initiates NOWPayments payment)
   app.post('/', { preHandler: authenticate }, async (request, reply) => {
     const userId = request.user!.sub;
-    const { amount, currency } = request.body as { amount: number; currency?: string };
+    const { amount, currency } = request.body as CreateDepositBody;
 
     if (!amount || amount <= 0) {
       return reply.code(400).send({ error: 'Valid amount is required' });
@@ -90,7 +91,7 @@ export async function depositRoutes(app: FastifyInstance) {
         return reply.code(502).send({ error: 'Payment provider error' });
       }
 
-      const payment = await res.json() as any;
+      const payment = await res.json() as NowPaymentsInvoiceResponse;
 
       await query(
         `UPDATE public.deposits SET
@@ -119,11 +120,7 @@ export async function depositRoutes(app: FastifyInstance) {
 
   // Admin: adjust balance manually
   app.post('/adjust-balance', { preHandler: requireAdmin }, async (request, reply) => {
-    const { user_id, amount, reason } = request.body as {
-      user_id: string;
-      amount: number;
-      reason: string;
-    };
+    const { user_id, amount, reason } = request.body as AdjustBalanceBody;
 
     if (!user_id || amount === undefined || !reason) {
       return reply.code(400).send({ error: 'user_id, amount and reason are required' });

@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
 import { query, withTransaction } from '../services/database.js';
+import type { NowPaymentsWebhookPayload } from '../types.js';
 
 const NOWPAYMENTS_IPN_SECRET = process.env.NOWPAYMENTS_IPN_SECRET;
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY;
@@ -37,7 +38,7 @@ export async function webhookRoutes(app: FastifyInstance) {
       return reply.code(401).send({ error: 'Invalid signature' });
     }
 
-    const body = request.body as any;
+    const body = request.body as NowPaymentsWebhookPayload;
     const paymentId = String(body.payment_id || body.invoice_id || '');
     if (!paymentId) {
       return reply.code(400).send({ error: 'Missing payment_id' });

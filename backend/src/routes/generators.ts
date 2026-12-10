@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import type { CreateGeneratorBody, UpdateGeneratorBody } from '../types.js';
 
 export async function generatorRoutes(app: FastifyInstance) {
   // List all active generators (public)
@@ -45,7 +46,7 @@ export async function generatorRoutes(app: FastifyInstance) {
   // Create generator (admin)
   app.post('/', { preHandler: requireAdmin }, async (request, reply) => {
     const { slug, name, description, price, category, country, template_config, is_active, sort_order } =
-      request.body as any;
+      request.body as CreateGeneratorBody;
 
     if (!slug || !name) {
       return reply.code(400).send({ error: 'Slug and name are required' });
@@ -68,7 +69,7 @@ export async function generatorRoutes(app: FastifyInstance) {
   // Update generator (admin)
   app.put('/:id', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const updates = request.body as any;
+    const updates = request.body as UpdateGeneratorBody;
 
     const allowedFields = ['name', 'description', 'price', 'category', 'country', 'template_config', 'is_active', 'sort_order'];
     const sets: string[] = [];

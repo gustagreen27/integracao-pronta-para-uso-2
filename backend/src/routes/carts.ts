@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { authenticate } from '../middleware/auth.js';
+import type { CreateCartItemBody } from '../types.js';
 
 export async function cartRoutes(app: FastifyInstance) {
   // List user's cart items
@@ -17,11 +18,7 @@ export async function cartRoutes(app: FastifyInstance) {
   // Add item to cart
   app.post('/', { preHandler: authenticate }, async (request, reply) => {
     const userId = request.user!.sub;
-    const { item_slug, item_img, price } = request.body as {
-      item_slug: string;
-      item_img?: string;
-      price?: number;
-    };
+    const { item_slug, item_img, price } = request.body as CreateCartItemBody;
 
     if (!item_slug) {
       return reply.code(400).send({ error: 'item_slug is required' });

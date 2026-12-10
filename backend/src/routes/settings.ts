@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { requireAdmin } from '../middleware/auth.js';
+import type { UpdateSettingBody } from '../types.js';
 
 export async function settingsRoutes(app: FastifyInstance) {
   // Get all public settings
@@ -34,7 +35,7 @@ export async function settingsRoutes(app: FastifyInstance) {
   // Admin: upsert setting
   app.put('/:key', { preHandler: requireAdmin }, async (request, reply) => {
     const { key } = request.params as { key: string };
-    const { value } = request.body as { value: string };
+    const { value } = request.body as UpdateSettingBody;
 
     if (value === undefined) {
       return reply.code(400).send({ error: 'Value is required' });

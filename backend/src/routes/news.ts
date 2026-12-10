@@ -1,12 +1,14 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { requireAdmin } from '../middleware/auth.js';
+import type { PaginationQuery, CreateNewsBody, UpdateNewsBody } from '../types.js';
 
 export async function newsRoutes(app: FastifyInstance) {
   // List published news (public)
   app.get('/', async (request) => {
-    const page = parseInt((request.query as any).page || '1', 10);
-    const limit = Math.min(parseInt((request.query as any).limit || '20', 10), 50);
+    const q = request.query as PaginationQuery;
+    const page = parseInt(q.page || '1', 10);
+    const limit = Math.min(parseInt(q.limit || '20', 10), 50);
     const offset = (page - 1) * limit;
 
     const result = await query(
@@ -43,7 +45,7 @@ export async function newsRoutes(app: FastifyInstance) {
 
   // Admin: create news
   app.post('/', { preHandler: requireAdmin }, async (request, reply) => {
-    const { slug, title, description, content, image_url, sort_order, published } = request.body as any;
+    const { slug, title, description, content, image_url, sort_order, published } = request.body as CreateNewsBody;
     if (!slug || !title) {
       return reply.code(400).send({ error: 'Slug and title are required' });
     }
@@ -64,7 +66,7 @@ export async function newsRoutes(app: FastifyInstance) {
   // Admin: update news
   app.put('/:id', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const updates = request.body as any;
+    const updates = request.body as UpdateNewsBody;
     const allowedFields = ['title', 'description', 'content', 'image_url', 'sort_order', 'published'];
     const sets: string[] = [];
     const params: any[] = [];

@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { query } from '../services/database.js';
 import { requireAdmin } from '../middleware/auth.js';
+import type { CreateMenuItemBody, UpdateMenuItemBody } from '../types.js';
 
 export async function menuRoutes(app: FastifyInstance) {
   // Get active menu tree (public)
@@ -24,7 +25,7 @@ export async function menuRoutes(app: FastifyInstance) {
 
   // Admin: create menu item
   app.post('/', { preHandler: requireAdmin }, async (request, reply) => {
-    const { parent_id, name, icon, href, sort_order, is_leaf, slug, is_active } = request.body as any;
+    const { parent_id, name, icon, href, sort_order, is_leaf, slug, is_active } = request.body as CreateMenuItemBody;
     if (!name) {
       return reply.code(400).send({ error: 'Name is required' });
     }
@@ -40,7 +41,7 @@ export async function menuRoutes(app: FastifyInstance) {
   // Admin: update menu item
   app.put('/:id', { preHandler: requireAdmin }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    const updates = request.body as any;
+    const updates = request.body as UpdateMenuItemBody;
     const allowedFields = ['parent_id', 'name', 'icon', 'href', 'sort_order', 'is_leaf', 'slug', 'is_active'];
     const sets: string[] = [];
     const params: any[] = [];

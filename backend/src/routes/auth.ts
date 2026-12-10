@@ -3,15 +3,12 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { query, withTransaction } from '../services/database.js';
 import { authenticate, signToken, getUserProfile, JwtPayload } from '../middleware/auth.js';
+import type { RegisterBody, LoginBody, ChangePasswordBody, ForgotPasswordBody, ResetPasswordBody, UpdateProfileBody } from '../types.js';
 
 export async function authRoutes(app: FastifyInstance) {
   // Register
   app.post('/register', async (request, reply) => {
-    const { email, password, full_name } = request.body as {
-      email: string;
-      password: string;
-      full_name?: string;
-    };
+    const { email, password, full_name } = request.body as RegisterBody;
 
     if (!email || !password) {
       return reply.code(400).send({ error: 'Email and password are required' });
@@ -49,7 +46,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Login
   app.post('/login', async (request, reply) => {
-    const { email, password } = request.body as { email: string; password: string };
+    const { email, password } = request.body as LoginBody;
 
     if (!email || !password) {
       return reply.code(400).send({ error: 'Email and password are required' });
@@ -91,7 +88,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Update profile
   app.put('/me', { preHandler: authenticate }, async (request, reply) => {
-    const { full_name, avatar_url } = request.body as { full_name?: string; avatar_url?: string };
+    const { full_name, avatar_url } = request.body as UpdateProfileBody;
     const userId = request.user!.sub;
 
     await query(
@@ -105,10 +102,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Change password
   app.post('/change-password', { preHandler: authenticate }, async (request, reply) => {
-    const { current_password, new_password } = request.body as {
-      current_password: string;
-      new_password: string;
-    };
+    const { current_password, new_password } = request.body as ChangePasswordBody;
 
     if (!current_password || !new_password) {
       return reply.code(400).send({ error: 'Current and new passwords are required' });
@@ -139,7 +133,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Forgot password (generates reset token)
   app.post('/forgot-password', async (request, reply) => {
-    const { email } = request.body as { email: string };
+    const { email } = request.body as ForgotPasswordBody;
     if (!email) {
       return reply.code(400).send({ error: 'Email is required' });
     }
@@ -165,7 +159,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Reset password with token
   app.post('/reset-password', async (request, reply) => {
-    const { token, new_password } = request.body as { token: string; new_password: string };
+    const { token, new_password } = request.body as ResetPasswordBody;
 
     if (!token || !new_password) {
       return reply.code(400).send({ error: 'Token and new password are required' });
