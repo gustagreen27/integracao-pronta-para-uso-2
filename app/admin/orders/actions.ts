@@ -1,29 +1,27 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { apiRequest, isAdmin } from "@/lib/auth/server"
 
 async function assertAdmin() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-  const { data: profile } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single()
-  if (!profile?.is_admin) throw new Error("Not authorized")
-  return supabase
+  const admin = await isAdmin()
+  if (!admin) throw new Error("Not authorized")
 }
 
 export async function updateOrderStatus(id: string, status: string) {
-  const supabase = await assertAdmin()
-  const { error } = await supabase.from("orders").update({ status }).eq("id", id)
-  if (error) throw new Error(error.message)
+  await assertAdmin()
+
+  const { error } = await apiRequest(`/api/orders/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  })
+  if (error) throw new Error(error)
+
   revalidatePath("/admin/orders")
 }
 
 export async function deleteOrder(id: string) {
-  const supabase = await assertAdmin()
-  const { error } = await supabase.from("orders").delete().eq("id", id)
-  if (error) throw new Error(error.message)
-  revalidatePath("/admin/orders")
+  await assertAdmin()
+  // Backend doesn't expose a DELETE /orders/:id endpoint yet.
+  throw new Error("Order deletion is not yet supported by the new backend API")
 }

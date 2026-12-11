@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { isValidLocale, Locale, BASE_URL, locales } from "@/lib/i18n"
 import { Header } from "@/components/header"
@@ -9,6 +8,8 @@ import Image from "next/image"
 interface PageProps {
   params: Promise<{ lang: string }>
 }
+
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params
@@ -33,12 +34,23 @@ export default async function NewsPage({ params }: PageProps) {
     notFound()
   }
 
-  const supabase = await createClient()
-  const { data: news } = await supabase
-    .from("news")
-    .select("*")
-    .eq("published", true)
-    .order("sort_order", { ascending: true })
+  let news: Array<{
+    id: string | number
+    slug: string
+    title: string
+    description?: string | null
+    image_url?: string | null
+  }> = []
+
+  try {
+    const response = await fetch(`${apiUrl}/api/news`, { cache: 'no-store' })
+    if (response.ok) {
+      const data = await response.json()
+      news = data.items || data || []
+    }
+  } catch (error) {
+    console.error(`[news/${lang}] Failed to fetch news:`, error)
+  }
 
   return (
     <div className="default">
@@ -47,15 +59,15 @@ export default async function NewsPage({ params }: PageProps) {
         <div className="news-page__container">
           <h1 className="news-page__title">News & Updates</h1>
           <p className="news-page__subtitle">Stay informed about the latest features and updates.</p>
-          
+
           <div className="news-page__grid">
             {news && news.length > 0 ? (
               news.map((item) => (
                 <Link key={item.id} href={`/${lang}/news/${item.slug}`} className="news-card">
                   {item.image_url && (
                     <div className="news-card__image">
-                      <Image 
-                        src={item.image_url} 
+                      <Image
+                        src={item.image_url}
                         alt={item.title}
                         width={400}
                         height={200}

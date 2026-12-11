@@ -95,8 +95,13 @@ function CheckoutContent() {
 
   const changeCurrency = (currency: string) => {
     // Redirect to create new payment with different currency
+    // Use relative path via router or same-origin fetch to avoid localhost:3000 redirect in dev/prod mismatch
     const amount = payment?.price_amount || 30
-    window.location.href = `/api/payment/create?amount=${amount}&currency=${currency}&redirect=true`
+    const url = new URL("/api/payment/create", window.location.origin)
+    url.searchParams.set("amount", String(amount))
+    url.searchParams.set("currency", currency)
+    url.searchParams.set("redirect", "true")
+    window.location.assign(url.toString())
   }
 
   if (loading) {

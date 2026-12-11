@@ -1,15 +1,16 @@
-import { createClient } from "@/lib/supabase/server"
+import { getUser, getTokenFromCookie } from "@/lib/auth/server"
 import { CartContent } from "@/components/cart-content"
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
 import { getMenuTree } from "@/lib/menu"
 import Link from "next/link"
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
+
 export default async function CartPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const supabase = await createClient()
   const menuTree = await getMenuTree()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getUser()
 
   if (!user) {
     return (
@@ -42,21 +43,36 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
     )
   }
 
-  // Get unpaid items (cart)
-  const { data: cartItems } = await supabase
-    .from("carts")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("status", "nopaid")
-    .order("created_at", { ascending: false })
+  // Fetch cart items from backend
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let cartItems: any[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let paidItems: any[] = []
+  const token = await getTokenFromCookie()
 
-  // Get paid items (history)
-  const { data: paidItems } = await supabase
-    .from("carts")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("status", "paid")
-    .order("created_at", { ascending: false })
+  try {
+    // Get unpaid items (cart)
+    const cartResponse = await fetch(`${apiUrl}/api/carts`, {
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      cache: 'no-store',
+    })
+    if (cartResponse.ok) {
+      const cartData = await cartResponse.json()
+      cartItems = cartData.items || cartData || []
+    }
+
+    // Get paid items (history)
+    const historyResponse = await fetch(`${apiUrl}/api/carts?status=paid`, {
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      cache: 'no-store',
+    })
+    if (historyResponse.ok) {
+      const historyData = await historyResponse.json()
+      paidItems = historyData.items || historyData || []
+    }
+  } catch (error) {
+    console.error(`[cart/${lang}] Failed to fetch cart data:`, error)
+  }
 
   // TODO: Get balance and referral info from user profile table
   const balance = 0
@@ -72,10 +88,10 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
         className="web-app main-content"
       >
         <Sidebar items={menuTree} />
-        <CartContent 
-          items={cartItems || []} 
-          paidItems={paidItems || []}
-          userEmail={user.email || ""} 
+        <CartContent
+          items={cartItems}
+          paidItems={paidItems}
+          userEmail={user.email || ""}
           balance={balance}
           referralBalance={referralBalance}
           referralCode={referralCode}

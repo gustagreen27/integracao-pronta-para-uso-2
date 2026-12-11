@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { apiRequest, isAdmin } from "@/lib/auth/server"
 import { randomUUID } from "crypto"
 
 // =====================================================
@@ -16,30 +16,30 @@ interface Node {
 
 function parseNavHtml(html: string): Node {
   const root: Node = { children: [] }
-  
+
   // Stack para rastrear hierarquia de <li>
   const stack: Node[] = [root]
-  
+
   // Regex para encontrar tags relevantes
   const tagRegex = /<(\/?)([a-z0-9]+)([^>]*)>/gi
   let match: RegExpExecArray | null
-  
+
   // Buffer para capturar texto entre tags de título
   let capturingTitle = false
   let titleBuf = ""
   let lastIndex = 0
-  
+
   while ((match = tagRegex.exec(html)) !== null) {
     const isClose = match[1] === "/"
     const tagName = match[2].toLowerCase()
     const attrs = match[3]
-    
+
     // Capturar texto antes desta tag se estamos capturando título
     if (capturingTitle) {
       titleBuf += html.slice(lastIndex, match.index)
     }
     lastIndex = tagRegex.lastIndex
-    
+
     if (tagName === "li") {
       if (isClose) {
         // Fechar <li> - subir um nível
@@ -72,20 +72,15 @@ function parseNavHtml(html: string): Node {
       }
     } else if (tagName === "div" && !isClose) {
       // Extrair ícone de background-image no style
-      // O style pode ser style="..." ou style='...'
-      // Importante: style="background-image:url('...')" contém aspas simples
-      // dentro de aspas duplas, então NÃO podemos usar [^"'] como delimitador
       let styleValue: string | null = null
-      const styleDQ = attrs.match(/style="([^"]*)"/i)  // aspas duplas
-      const styleSQ = attrs.match(/style='([^']*)'/i)  // aspas simples
+      const styleDQ = attrs.match(/style="([^"]*)"/i)
+      const styleSQ = attrs.match(/style='([^']*)'/i)
       if (styleDQ) styleValue = styleDQ[1]
       else if (styleSQ) styleValue = styleSQ[1]
-      
+
       if (styleValue && stack.length > 1) {
-        // Extrair URL de background-image:url(...)
-        // Suporta: url('...'), url("..."), url(...)
         const urlMatch = styleValue.match(/url\s*\(\s*['"]?([^)'"]+?)['"]?\s*\)/)
-        
+
         if (urlMatch) {
           const url = urlMatch[1].trim()
           if (url && (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("//"))) {
@@ -107,7 +102,7 @@ function parseNavHtml(html: string): Node {
       }
     }
   }
-  
+
   return root
 }
 
@@ -120,20 +115,19 @@ function slugify(s: string, maxLen = 60): string {
 }
 
 interface FlatRow {
-  id: string // UUID
-  parent_id: string | null // UUID
+  id: string
+  parent_id: string | null
   name: string
   icon: string | null
   href: string | null
   sort_order: number
   is_leaf: boolean
-  slug: string // slug para referência
+  slug: string
 }
 
 function flattenTree(root: Node): FlatRow[] {
   const usedSlugs = new Set<string>()
   const rows: FlatRow[] = []
-  // Mapeamento de slug para UUID
   const slugToUuid = new Map<string, string>()
 
   function makeSlug(node: Node, path: string[]): string {
@@ -159,20 +153,17 @@ function flattenTree(root: Node): FlatRow[] {
     let order = 0
     for (const child of node.children) {
       if (!child.name) {
-        // skip e desce direto
         walk(child, parentSlug, path)
         continue
       }
       const newPath = [...path, child.name]
       const slug = makeSlug(child, newPath)
       const uuid = randomUUID()
-      
-      // Mapear slug para UUID
+
       slugToUuid.set(slug, uuid)
-      
-      // Obter UUID do pai
+
       const parentUuid = parentSlug ? slugToUuid.get(parentSlug) ?? null : null
-      
+
       const namedChildren = child.children.filter((c) => c.name)
       const isLeaf = !!child.href && namedChildren.length === 0
       rows.push({
@@ -194,36 +185,25 @@ function flattenTree(root: Node): FlatRow[] {
 }
 
 export async function POST(req: Request) {
-  const supabase = await createClient()
-
-  // Verificação de admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado" }, { status: 401 })
-  }
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin")
-    .eq("id", user.id)
-    .single()
-  if (!profile?.is_admin) {
+  // Verificação de admin via JWT
+  const adminCheck = await isAdmin()
+  if (!adminCheck) {
     return NextResponse.json({ error: "Acesso negado" }, { status: 403 })
   }
 
   // Aceita HTML colado no body { html: "..." }; requerido
   let html: string | null = null
-  
-  // Ler o body da request
+
   try {
     const text = await req.text()
-    
+
     if (text && text.trim().length > 0) {
       const body = JSON.parse(text)
       if (body && typeof body.html === "string" && body.html.trim().length > 0) {
         html = body.html
       }
     }
-  } catch (parseErr) {
+  } catch {
     // ignora erro de parse
   }
 
@@ -239,31 +219,28 @@ export async function POST(req: Request) {
   const tree = parseNavHtml(html)
   const rows = flattenTree(tree)
 
-  // Limpar e reinserir (cascade remove filhos automaticamente)
-  const { error: deleteErr } = await supabase
-    .from("menu_items")
-    .delete()
-    .is("parent_id", null)
-  if (deleteErr) {
+  // Limpar menu items existentes via backend API
+  const deleteResult = await apiRequest("/api/menu/admin/clear", { method: "DELETE" })
+  if (deleteResult.error) {
     return NextResponse.json(
-      { error: `Erro ao limpar: ${deleteErr.message}` },
+      { error: `Erro ao limpar: ${deleteResult.error}` },
       { status: 500 },
     )
   }
 
-  // Inserir em chunks. IMPORTANTE: inserir respeitando hierarquia (raízes primeiro)
-  // Como já estão em ordem de DFS, os pais vêm antes dos filhos, então OK.
+  // Inserir em chunks via backend API
   const chunkSize = 200
   let inserted = 0
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize)
-    const { error } = await supabase
-      .from("menu_items")
-      .insert(chunk)
-    if (error) {
+    const insertResult = await apiRequest("/api/menu/admin/bulk", {
+      method: "POST",
+      body: JSON.stringify({ items: chunk }),
+    })
+    if (insertResult.error) {
       return NextResponse.json(
         {
-          error: `Erro ao inserir chunk ${i}: ${error.message}`,
+          error: `Erro ao inserir chunk ${i}: ${insertResult.error}`,
           inserted,
           total: rows.length,
         },

@@ -1,47 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { apiRequest, getUser } from "@/lib/auth/server"
 
-// Use environment variable for webhook URL or fallback to production URL
-const WEBHOOK_URL = process.env.NEXT_PUBLIC_APP_URL 
-  ? `${process.env.NEXT_PUBLIC_APP_URL}/api/webhook/nowpayments`
-  : "https://veriftools.works/api/webhook/nowpayments"
-
-// Get NOWPayments API key from database
-async function getNowPaymentsApiKey(): Promise<string | null> {
-  const configuredEnvKey = process.env.NOWPAYMENTS_API_KEY
-  if (configuredEnvKey?.trim()) return configuredEnvKey.trim()
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    console.error("Missing Supabase credentials")
-    return null
-  }
-
-  const supabaseAdmin = createAdminClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
-
-  const { data, error } = await supabaseAdmin
-    .from("settings")
-    .select("value")
-    .eq("key", "nowpayments_api_key")
-    .single()
-
-  if (error || !data) {
-    console.error("Error fetching API key:", error)
-    return null
-  }
-
-  // Parse JSON value (stored as quoted string)
-  try {
-    return JSON.parse(data.value)
-  } catch {
-    return data.value
-  }
-}
+export const dynamic = "force-dynamic"
 
 interface PaymentResult {
   success: boolean
@@ -61,114 +21,57 @@ interface PaymentResult {
   }
 }
 
-async function createPayment(amount: number, method: string): Promise<PaymentResult> {
+async function createPayment(rawAmount: unknown, method: unknown): Promise<PaymentResult> {
   try {
-    if (!amount || amount < 1) {
-      return { success: false, error: "Minimum amount is $1" }
+    // Validate amount client-side before calling backend
+    const amount = typeof rawAmount === "string" ? parseFloat(rawAmount) : Number(rawAmount)
+    if (!Number.isFinite(amount) || amount < 1 || amount > 10000) {
+      return { success: false, error: "Amount must be between $1 and $10,000" }
     }
 
-    // Get current user
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    // Round to 2 decimals
+    const roundedAmount = Math.round(amount * 100) / 100
 
+    // Check authentication
+    const user = await getUser()
     if (!user) {
       return { success: false, error: "You must be logged in" }
     }
 
-    // Map method to pay_currency
-    let pay_currency = "btc"
-    if (method === "bitcart_usdt" || method === "usdt" || method === "usdttrc20") {
-      pay_currency = "usdttrc20"
-    } else if (method === "Solana" || method === "sol") {
-      pay_currency = "sol"
-    } else if (method === "ltc" || method === "litecoin") {
-      pay_currency = "ltc"
-    } else if (method === "btc" || method === "bitcoin") {
-      pay_currency = "btc"
-    }
-
-    // Create deposit record in database
-    const { data: deposit, error: depositError } = await supabase
-      .from("deposits")
-      .insert({
-        user_id: user.id,
-        amount: amount,
-        status: "pending",
-        payment_method: pay_currency,
-      })
-      .select()
-      .single()
-
-    if (depositError) {
-      console.error("Deposit error:", depositError)
-      // Continue without deposit record if table doesn't exist
-    }
-
-    const orderId = deposit?.id || `order_${Date.now()}`
-
-    // Get API key from database
-    const apiKey = await getNowPaymentsApiKey()
-    if (!apiKey) {
-      return {
-        success: false,
-        error: "Payment system not configured. Add NOWPayments API key in Admin > Settings.",
-      }
-    }
-
-    // Create payment via NOWPayments API
-    const postData = {
-      price_amount: amount,
-      price_currency: "usd",
-      pay_currency: pay_currency,
-      order_id: orderId.toString(),
-      order_description: `Top up $${amount} - User ${user.email}`,
-      ipn_callback_url: WEBHOOK_URL,
-      is_fixed_rate: false,
-      is_fee_paid_by_user: false,
-    }
-
-    const response = await fetch("https://api.nowpayments.io/v1/payment", {
+    // Call backend to create deposit and NOWPayments payment
+    const { data, error } = await apiRequest<{
+      payment_id: string
+      pay_address: string
+      pay_amount: number
+      pay_currency: string
+      deposit_id: string
+    }>("/api/deposits", {
       method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(postData),
+      body: JSON.stringify({
+        amount: roundedAmount,
+        currency: String(method || "btc").toLowerCase(),
+      }),
     })
 
-    const apiData = await response.json()
-
-    if (!response.ok || !apiData.pay_address) {
-      return { success: false, error: apiData.message || "Failed to create payment" }
+    if (error || !data) {
+      return { success: false, error: error || "Failed to create payment" }
     }
 
-    // Update deposit with crypto details
-    if (deposit?.id) {
-      await supabase
-        .from("deposits")
-        .update({
-          crypto_amount: apiData.pay_amount,
-          crypto_currency: apiData.pay_currency.toUpperCase(),
-          crypto_address: apiData.pay_address,
-          payment_id: apiData.payment_id,
-        })
-        .eq("id", deposit.id)
-    }
-
-    // Get coin label and icon
+    // Get coin label and icon based on payment method
     let coinLabel = "Bitcoin"
     let coinSymbol = "BTC"
     let coinIcon = "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/120px-Bitcoin.svg.png"
 
-    if (pay_currency === "usdttrc20") {
+    const payCurrency = String(data.pay_currency || method).toLowerCase()
+    if (payCurrency === "usdttrc20" || payCurrency === "usdt") {
       coinLabel = "Tether"
       coinSymbol = "USDT"
       coinIcon = "https://cryptologos.cc/logos/tether-usdt-logo.svg"
-    } else if (pay_currency === "ltc") {
+    } else if (payCurrency === "ltc") {
       coinLabel = "Litecoin"
       coinSymbol = "LTC"
       coinIcon = "https://pay.veriftools.fans/imlegacy/litecoin.svg"
-    } else if (pay_currency === "sol") {
+    } else if (payCurrency === "sol") {
       coinLabel = "Solana"
       coinSymbol = "SOL"
       coinIcon = "https://cryptologos.cc/logos/solana-sol-logo.svg"
@@ -177,17 +80,17 @@ async function createPayment(amount: number, method: string): Promise<PaymentRes
     return {
       success: true,
       payment: {
-        payment_id: apiData.payment_id,
-        pay_address: apiData.pay_address,
-        pay_amount: apiData.pay_amount,
-        pay_currency: apiData.pay_currency,
-        price_amount: amount,
-        price_currency: "USD",
-        order_id: orderId.toString(),
+        payment_id: String(data.payment_id),
+        pay_address: data.pay_address,
+        pay_amount: data.pay_amount,
+        pay_currency: data.pay_currency,
+        price_amount: data.price_amount || roundedAmount,
+        price_currency: data.price_currency || "USD",
+        order_id: data.order_id || data.deposit_id,
         coin_label: coinLabel,
         coin_symbol: coinSymbol,
         coin_icon: coinIcon,
-        exchange_rate: (amount / apiData.pay_amount).toFixed(2),
+        exchange_rate: data.pay_amount ? (roundedAmount / data.pay_amount).toFixed(2) : "1.00",
       },
     }
   } catch (error) {
@@ -206,7 +109,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/cart", request.url))
   }
 
-  const result = await createPayment(parseFloat(amount), currency)
+  const result = await createPayment(amount, currency)
 
   if (!result.success || !result.payment) {
     return NextResponse.redirect(new URL(`/cart?error=${encodeURIComponent(result.error || "Payment failed")}`, request.url))
