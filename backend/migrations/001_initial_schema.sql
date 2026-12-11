@@ -142,11 +142,10 @@ CREATE TABLE IF NOT EXISTS public.settings (
 CREATE TABLE IF NOT EXISTS public.blog_categories (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT,
-  slug TEXT,
+  slug TEXT UNIQUE,
   description TEXT,
   sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  CONSTRAINT blog_posts_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.blog_categories(id) ON DELETE CASCADE
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- =============================================
@@ -155,9 +154,8 @@ CREATE TABLE IF NOT EXISTS public.blog_categories (
 CREATE TABLE IF NOT EXISTS public.blog_tags (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT,
-  slug TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  CONSTRAINT blog_post_tags_tag_id_fkey FOREIGN KEY (tag_id) REFERENCES public.blog_tags(id) ON DELETE CASCADE
+  slug TEXT UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- =============================================
@@ -182,8 +180,7 @@ CREATE TABLE IF NOT EXISTS public.blog_posts (
   published_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
-  CONSTRAINT blog_posts_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.blog_categories(id) ON DELETE CASCADE,
-  CONSTRAINT blog_post_tags_post_id_fkey FOREIGN KEY (post_id) REFERENCES public.blog_posts(id) ON DELETE CASCADE
+  CONSTRAINT blog_posts_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.blog_categories(id) ON DELETE SET NULL
 );
 
 -- =============================================
@@ -250,7 +247,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON public.orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON public.orders(status);
 CREATE INDEX IF NOT EXISTS idx_deposits_user ON public.deposits(user_id);
-CREATE INDEX IF NOT EXISTS idx_deposits_payment_id ON public.deposits(payment_id) WHERE payment_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_deposits_payment_id_unique ON public.deposits(payment_id) WHERE payment_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_balance_transactions_user ON public.balance_transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_blog_posts_slug ON public.blog_posts(slug);
 CREATE INDEX IF NOT EXISTS idx_blog_posts_published ON public.blog_posts(published);
