@@ -44,15 +44,12 @@ async function createPayment(rawAmount: unknown, method: unknown): Promise<Payme
       pay_address: string
       pay_amount: number
       pay_currency: string
-      price_amount: number
-      price_currency: string
-      order_id: string
       deposit_id: string
-    }>("/api/deposits/create-nowpayments-payment", {
+    }>("/api/deposits", {
       method: "POST",
       body: JSON.stringify({
         amount: roundedAmount,
-        payment_method: method,
+        currency: String(method || "btc").toLowerCase(),
       }),
     })
 

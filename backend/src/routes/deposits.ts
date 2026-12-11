@@ -60,10 +60,10 @@ export async function depositRoutes(app: FastifyInstance) {
 
     // Create deposit record first
     const depositResult = await query(
-      `INSERT INTO public.deposits (user_id, amount, status, payment_method, price_currency)
-       VALUES ($1, $2, 'pending', 'nowpayments', $3)
+      `INSERT INTO public.deposits (user_id, amount, status, payment_method)
+       VALUES ($1, $2, 'pending', $3)
        RETURNING id`,
-      [userId, amount, currency || 'usd']
+      [userId, amount, currency || 'btc']
     );
     const depositId = depositResult.rows[0].id;
 
@@ -77,8 +77,8 @@ export async function depositRoutes(app: FastifyInstance) {
         },
         body: JSON.stringify({
           price_amount: amount,
-          price_currency: currency || 'usd',
-          pay_currency: 'btc', // Default, can be made configurable
+          price_currency: 'usd',
+          pay_currency: currency || 'btc',
           order_id: depositId,
           ipn_callback_url: NOWPAYMENTS_CALLBACK_URL,
         }),
