@@ -76,7 +76,7 @@ export default async function CartPage() {
   // TODO: Get balance and referral info from user profile table
   const balance = 0
   const referralBalance = 0
-  const referralCode = `veriftools.blog?gn=${user.id.substring(0, 12).toUpperCase()}`
+  const referralCode = `veriftools.io?gn=${user.id.substring(0, 12).toUpperCase()}`
 
   return (
     <div className="default" dir="ltr">
