@@ -28,6 +28,7 @@ function CheckoutContent() {
   const [error, setError] = useState<string | null>(null)
   const [showDetails, setShowDetails] = useState(false)
   const [isPaid, setIsPaid] = useState(false)
+  const [switchingCurrency, setSwitchingCurrency] = useState(false)
 
   useEffect(() => {
     const paymentData = searchParams.get("data")
@@ -93,15 +94,39 @@ function CheckoutContent() {
     }
   }
 
-  const changeCurrency = (currency: string) => {
-    // Redirect to create new payment with different currency
-    // Use relative path via router or same-origin fetch to avoid localhost:3000 redirect in dev/prod mismatch
-    const amount = payment?.price_amount || 30
-    const url = new URL("/api/payment/create", window.location.origin)
-    url.searchParams.set("amount", String(amount))
-    url.searchParams.set("currency", currency)
-    url.searchParams.set("redirect", "true")
-    window.location.assign(url.toString())
+  const changeCurrency = async (currency: string) => {
+    // Prevent duplicate requests and skip if already on this currency or currently switching
+    if (switchingCurrency || isPaid || !payment) return
+    if (currency === payment.pay_currency) return
+
+    setSwitchingCurrency(true)
+    setError(null)
+
+    try {
+      const amount = payment.price_amount
+      const response = await fetch("/api/payment/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount, method: currency }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok || !data.success || !data.payment) {
+        throw new Error(data.error || "Failed to create payment")
+      }
+
+      // Update checkout state in-place without page reload
+      setPayment(data.payment)
+      setShowDetails(false)
+      setStatus("waiting")
+      setStatusText("Waiting for payment...")
+    } catch (err) {
+      console.error("Currency switch error:", err)
+      setError((err as Error).message || "Failed to switch currency")
+    } finally {
+      setSwitchingCurrency(false)
+    }
   }
 
   if (loading) {
@@ -234,11 +259,11 @@ function CheckoutContent() {
               <div className="pay-with-label">Pay with</div>
               <div className="currency-buttons">
                 {(payment.pay_currency === "usdttrc20" || payment.pay_currency === "usdt") ? (
-                  <button className="btn btn-pill btn-active">
+                  <button className="btn btn-pill btn-active" disabled={switchingCurrency}>
                     Tether (TRC20)
                   </button>
                 ) : (payment.pay_currency === "sol" || payment.pay_currency === "solana") ? (
-                  <button className="btn btn-pill btn-active">
+                  <button className="btn btn-pill btn-active" disabled={switchingCurrency}>
                     Solana
                   </button>
                 ) : (
@@ -246,18 +271,27 @@ function CheckoutContent() {
                     <button
                       className={`btn btn-pill ${payment.pay_currency === "btc" ? "btn-active" : "btn-inactive"}`}
                       onClick={() => changeCurrency("btc")}
+                      disabled={switchingCurrency}
                     >
-                      Bitcoin
+                      {switchingCurrency && payment.pay_currency !== "btc" ? "Loading..." : "Bitcoin"}
                     </button>
                     <button
                       className={`btn btn-pill ${payment.pay_currency === "ltc" ? "btn-active" : "btn-inactive"}`}
                       onClick={() => changeCurrency("ltc")}
+                      disabled={switchingCurrency}
                     >
-                      Litecoin
+                      {switchingCurrency && payment.pay_currency !== "ltc" ? "Loading..." : "Litecoin"}
                     </button>
                   </>
                 )}
               </div>
+
+              {switchingCurrency && (
+                <div className="checkout-loading" style={{ padding: "1rem 0" }}>
+                  <div className="spinner"></div>
+                  <p>Generating new payment...</p>
+                </div>
+              )}
 
               <div className="qr-area">
                 <img 
