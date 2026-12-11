@@ -7,6 +7,26 @@ import type { CreateDepositBody, AdjustBalanceBody, DepositsQuery, NowPaymentsIn
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY;
 const NOWPAYMENTS_CALLBACK_URL = process.env.NOWPAYMENTS_CALLBACK_URL || 'https://api.veriftools.info/api/webhook/nowpayments';
 
+// Maps user-facing currency names/codes to the exact pay_currency codes accepted by NOWPayments.
+// Keep in sync with lib/payments/nowpayments.ts PAY_CURRENCIES on the frontend.
+const PAY_CURRENCY_MAP: Record<string, string> = {
+  btc: 'btc',
+  bitcoin: 'btc',
+  usdt: 'usdttrc20',
+  usdttrc20: 'usdttrc20',
+  bitcart_usdt: 'usdttrc20',
+  sol: 'sol',
+  solana: 'sol',
+  ltc: 'ltc',
+  litecoin: 'ltc',
+};
+
+function resolvePayCurrency(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const key = input.trim().toLowerCase();
+  return PAY_CURRENCY_MAP[key] ?? null;
+}
+
 export async function depositRoutes(app: FastifyInstance) {
   // List user's deposits
   app.get('/', { preHandler: authenticate }, async (request) => {
@@ -54,6 +74,11 @@ export async function depositRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: 'Valid amount is required' });
     }
 
+    const payCurrency = resolvePayCurrency(currency);
+    if (!payCurrency) {
+      return reply.code(400).send({ error: `Unsupported payment currency: ${currency}` });
+    }
+
     if (!NOWPAYMENTS_API_KEY) {
       return reply.code(503).send({ error: 'Payment service unavailable' });
     }
@@ -63,7 +88,7 @@ export async function depositRoutes(app: FastifyInstance) {
       `INSERT INTO public.deposits (user_id, amount, status, payment_method)
        VALUES ($1, $2, 'pending', $3)
        RETURNING id`,
-      [userId, amount, currency || 'btc']
+      [userId, amount, payCurrency]
     );
     const depositId = depositResult.rows[0].id;
 
@@ -78,7 +103,7 @@ export async function depositRoutes(app: FastifyInstance) {
         body: JSON.stringify({
           price_amount: amount,
           price_currency: 'usd',
-          pay_currency: currency || 'btc',
+          pay_currency: payCurrency,
           order_id: depositId,
           order_description: 'Veriftools deposit',
           ipn_callback_url: NOWPAYMENTS_CALLBACK_URL,
