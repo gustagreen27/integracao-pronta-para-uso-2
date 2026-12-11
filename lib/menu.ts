@@ -1,5 +1,4 @@
 import "server-only"
-import { createClient } from "@/lib/supabase/server"
 import { flattenMenuTree } from "@/lib/menu-flatten"
 
 export interface MenuTreeNode {
@@ -54,17 +53,16 @@ function buildTree(rows: Row[]): MenuTreeNode[] {
 
 export async function getMenuTree(): Promise<MenuTreeNode[]> {
   try {
-    const supabase = await createClient()
-    const { data, error } = await supabase
-      .from("menu_items")
-      .select("id,parent_id,name,icon,href,sort_order,is_active")
-      .order("sort_order", { ascending: true })
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
+    const response = await fetch(`${apiUrl}/api/menu`, {
+      cache: 'no-store',
+    })
 
-    if (error) return []
+    if (!response.ok) return []
 
-    const rows = (data ?? []) as Row[]
+    const rows = (await response.json()) as Row[]
 
-    if (rows.length === 0) {
+    if (!Array.isArray(rows) || rows.length === 0) {
       return []
     }
 

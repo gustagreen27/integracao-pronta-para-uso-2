@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server"
+import "server-only"
 
 export type BlogPost = {
   id: string
@@ -39,6 +39,10 @@ export type BlogTag = {
   created_at: string
 }
 
+function getApiUrl(): string {
+  return process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
+}
+
 // Fetch all published posts
 export async function getBlogPosts(options?: {
   limit?: number
@@ -47,214 +51,97 @@ export async function getBlogPosts(options?: {
   tagSlug?: string
   featured?: boolean
 }): Promise<BlogPost[]> {
-  const supabase = await createClient()
-  
-  let query = supabase
-    .from("blog_posts")
-    .select(`
-      *,
-      category:blog_categories(*)
-    `)
-    .eq("published", true)
-    .order("published_at", { ascending: false })
+  try {
+    const params = new URLSearchParams()
+    if (options?.limit) params.set('limit', String(options.limit))
+    if (options?.offset) params.set('offset', String(options.offset))
+    if (options?.categorySlug) params.set('category', options.categorySlug)
+    if (options?.tagSlug) params.set('tag', options.tagSlug)
+    if (options?.featured) params.set('featured', 'true')
 
-  if (options?.featured) {
-    query = query.eq("featured", true)
-  }
+    const qs = params.toString()
+    const url = `${getApiUrl()}/api/blog/posts${qs ? `?${qs}` : ''}`
 
-  if (options?.categorySlug) {
-    const { data: category } = await supabase
-      .from("blog_categories")
-      .select("id")
-      .eq("slug", options.categorySlug)
-      .single()
-    
-    if (category) {
-      query = query.eq("category_id", category.id)
-    }
-  }
+    const response = await fetch(url, { cache: 'no-store' })
+    if (!response.ok) return []
 
-  if (options?.limit) {
-    query = query.limit(options.limit)
-  }
-
-  if (options?.offset) {
-    query = query.range(options.offset, options.offset + (options.limit || 10) - 1)
-  }
-
-  const { data, error } = await query
-
-  if (error) {
-    console.error("Error fetching blog posts:", error)
+    const data = await response.json()
+    return Array.isArray(data) ? data : (data.posts || [])
+  } catch {
     return []
   }
-
-  // Fetch tags for each post
-  const postsWithTags = await Promise.all(
-    (data || []).map(async (post) => {
-      const { data: postTags } = await supabase
-        .from("blog_post_tags")
-        .select("tag_id")
-        .eq("post_id", post.id)
-
-      if (postTags && postTags.length > 0) {
-        const tagIds = postTags.map((pt) => pt.tag_id)
-        const { data: tags } = await supabase
-          .from("blog_tags")
-          .select("*")
-          .in("id", tagIds)
-
-        return { ...post, tags: tags || [] }
-      }
-
-      return { ...post, tags: [] }
-    })
-  )
-
-  return postsWithTags
 }
 
 // Fetch single post by slug
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
-  const supabase = await createClient()
-
-  const { data: post, error } = await supabase
-    .from("blog_posts")
-    .select(`
-      *,
-      category:blog_categories(*)
-    `)
-    .eq("slug", slug)
-    .eq("published", true)
-    .single()
-
-  if (error || !post) {
+  try {
+    const response = await fetch(`${getApiUrl()}/api/blog/posts/${slug}`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
     return null
   }
-
-  // Fetch tags
-  const { data: postTags } = await supabase
-    .from("blog_post_tags")
-    .select("tag_id")
-    .eq("post_id", post.id)
-
-  let tags: BlogTag[] = []
-  if (postTags && postTags.length > 0) {
-    const tagIds = postTags.map((pt) => pt.tag_id)
-    const { data: tagData } = await supabase
-      .from("blog_tags")
-      .select("*")
-      .in("id", tagIds)
-    tags = tagData || []
-  }
-
-  // Increment views
-  await supabase
-    .from("blog_posts")
-    .update({ views: (post.views || 0) + 1 })
-    .eq("id", post.id)
-
-  return { ...post, tags }
 }
 
 // Fetch all categories
 export async function getBlogCategories(): Promise<BlogCategory[]> {
-  const supabase = await createClient()
-
-  const { data, error } = await supabase
-    .from("blog_categories")
-    .select("*")
-    .order("sort_order", { ascending: true })
-
-  if (error) {
-    console.error("Error fetching categories:", error)
+  try {
+    const response = await fetch(`${getApiUrl()}/api/blog/categories`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return []
+    const data = await response.json()
+    return Array.isArray(data) ? data : (data.categories || [])
+  } catch {
     return []
   }
-
-  return data || []
 }
 
 // Fetch all tags
 export async function getBlogTags(): Promise<BlogTag[]> {
-  const supabase = await createClient()
-
-  const { data, error } = await supabase
-    .from("blog_tags")
-    .select("*")
-    .order("name", { ascending: true })
-
-  if (error) {
-    console.error("Error fetching tags:", error)
+  try {
+    const response = await fetch(`${getApiUrl()}/api/blog/tags`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return []
+    const data = await response.json()
+    return Array.isArray(data) ? data : (data.tags || [])
+  } catch {
     return []
   }
-
-  return data || []
 }
 
 // Get posts by tag
 export async function getPostsByTag(tagSlug: string): Promise<BlogPost[]> {
-  const supabase = await createClient()
-
-  // Get tag ID
-  const { data: tag } = await supabase
-    .from("blog_tags")
-    .select("id")
-    .eq("slug", tagSlug)
-    .single()
-
-  if (!tag) return []
-
-  // Get post IDs with this tag
-  const { data: postTags } = await supabase
-    .from("blog_post_tags")
-    .select("post_id")
-    .eq("tag_id", tag.id)
-
-  if (!postTags || postTags.length === 0) return []
-
-  const postIds = postTags.map((pt) => pt.post_id)
-
-  // Get posts
-  const { data: posts } = await supabase
-    .from("blog_posts")
-    .select(`
-      *,
-      category:blog_categories(*)
-    `)
-    .in("id", postIds)
-    .eq("published", true)
-    .order("published_at", { ascending: false })
-
-  return posts || []
+  return getBlogPosts({ tagSlug })
 }
 
 // Get related posts
 export async function getRelatedPosts(postId: string, categoryId: string | null, limit = 3): Promise<BlogPost[]> {
-  const supabase = await createClient()
+  try {
+    const params = new URLSearchParams()
+    params.set('exclude', postId)
+    params.set('limit', String(limit))
+    if (categoryId) params.set('category_id', categoryId)
 
-  let query = supabase
-    .from("blog_posts")
-    .select(`
-      *,
-      category:blog_categories(*)
-    `)
-    .eq("published", true)
-    .neq("id", postId)
-    .limit(limit)
-
-  if (categoryId) {
-    query = query.eq("category_id", categoryId)
+    const response = await fetch(
+      `${getApiUrl()}/api/blog/posts/related?${params.toString()}`,
+      { cache: 'no-store' }
+    )
+    if (!response.ok) return []
+    const data = await response.json()
+    return Array.isArray(data) ? data : (data.posts || [])
+  } catch {
+    return []
   }
-
-  const { data } = await query.order("published_at", { ascending: false })
-
-  return data || []
 }
 
 // Format date for display
 export function formatBlogDate(dateString: string | null): string {
   if (!dateString) return ""
-  
+
   const date = new Date(dateString)
   return date.toLocaleDateString("en-US", {
     year: "numeric",
@@ -265,12 +152,14 @@ export function formatBlogDate(dateString: string | null): string {
 
 // Get all post slugs for sitemap
 export async function getAllBlogSlugs(): Promise<string[]> {
-  const supabase = await createClient()
-
-  const { data } = await supabase
-    .from("blog_posts")
-    .select("slug")
-    .eq("published", true)
-
-  return (data || []).map((p) => p.slug)
+  try {
+    const response = await fetch(`${getApiUrl()}/api/blog/slugs`, {
+      cache: 'no-store',
+    })
+    if (!response.ok) return []
+    const data = await response.json()
+    return Array.isArray(data) ? data : (data.slugs || [])
+  } catch {
+    return []
+  }
 }
