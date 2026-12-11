@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
 import { query, withTransaction } from '../services/database.js';
+import { notifyPaymentFinished } from '../services/pushover.js';
 import type { NowPaymentsWebhookPayload } from '../types.js';
 
 const NOWPAYMENTS_IPN_SECRET = process.env.NOWPAYMENTS_IPN_SECRET;
@@ -87,6 +88,18 @@ export async function webhookRoutes(app: FastifyInstance) {
     );
 
     request.log.info({ paymentId, status, result: result.rows[0]?.result }, 'NOWPayments webhook processed');
+
+    // Notify via Pushover only when payment is officially finished
+    if (status === 'finished') {
+      notifyPaymentFinished({
+        actuallyPaid,
+        priceAmount,
+        payCurrency,
+        depositId: deposit.id,
+        paymentId,
+      });
+    }
+
     return reply.code(200).send({ status: result.rows[0]?.result || 'processed' });
   });
 }

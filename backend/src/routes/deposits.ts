@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
 import { query } from '../services/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { notifyPaymentCreated } from '../services/pushover.js';
 import type { CreateDepositBody, AdjustBalanceBody, DepositsQuery, NowPaymentsInvoiceResponse } from '../types.js';
 
 const NOWPAYMENTS_API_KEY = process.env.NOWPAYMENTS_API_KEY;
@@ -129,6 +130,15 @@ export async function depositRoutes(app: FastifyInstance) {
          WHERE id = $5`,
         [String(payment.payment_id), payment.pay_address, payment.pay_amount, payment.pay_currency, depositId]
       );
+
+      // Notify via Pushover (fire-and-forget)
+      notifyPaymentCreated({
+        priceAmount: amount,
+        payAmount: payment.pay_amount,
+        payCurrency: payment.pay_currency,
+        depositId,
+        paymentId: String(payment.payment_id),
+      });
 
       return reply.code(201).send({
         deposit_id: depositId,
