@@ -43,9 +43,11 @@ export default async function AdminLayout({
   let profile: { is_admin: boolean; email: string | null; full_name: string | null } | null = null
   let profileError: { message: string } | null = null
 
+  // Primary: use authenticated client (respects RLS profiles_select_own policy)
+  // This works without SUPABASE_SERVICE_ROLE_KEY since the user's session token
+  // satisfies the RLS policy: auth.uid() = id
   try {
-    const adminSupabase = createAdminClient()
-    const result = await adminSupabase
+    const result = await supabase
       .from("profiles")
       .select("is_admin, email, full_name")
       .eq("id", user.id)
@@ -54,6 +56,24 @@ export default async function AdminLayout({
     profileError = result.error
   } catch (error) {
     profileError = { message: error instanceof Error ? error.message : "Unknown profile error" }
+  }
+
+  // Fallback: try admin client if authenticated client failed and service role key exists
+  if (!profile && !profileError?.message?.includes("permission denied")) {
+    try {
+      const adminSupabase = createAdminClient()
+      const result = await adminSupabase
+        .from("profiles")
+        .select("is_admin, email, full_name")
+        .eq("id", user.id)
+        .maybeSingle()
+      if (result.data) {
+        profile = result.data
+        profileError = null
+      }
+    } catch {
+      // Admin client not available (missing SUPABASE_SERVICE_ROLE_KEY), keep original result
+    }
   }
 
   if (profileError) {
