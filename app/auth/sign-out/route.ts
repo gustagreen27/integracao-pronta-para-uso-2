@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+
+const AUTH_COOKIE_NAME = 'veriftools_auth_token'
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
   const url = new URL("/auth/login", request.url)
-  return NextResponse.redirect(url, { status: 303 })
+  const response = NextResponse.redirect(url, { status: 303 })
+
+  // Clear the JWT auth cookie
+  response.cookies.delete(AUTH_COOKIE_NAME)
+
+  return response
 }

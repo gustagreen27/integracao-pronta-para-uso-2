@@ -2,8 +2,6 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
 
 interface LoginModalProps {
   isOpen: boolean
@@ -20,7 +18,7 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
 
-  // Sincronizar mode quando initialMode muda (ex: clicou em "Sign up" ou "Log in" no header)
+  // Sync mode when initialMode changes
   useEffect(() => {
     setMode(initialMode)
     setEmail("")
@@ -45,14 +43,16 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
     setIsLoading(true)
 
     try {
-      const supabase = createClient()
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       })
 
-      if (error) {
-        setError(error.message)
+      const result = await response.json()
+
+      if (!response.ok) {
+        setError(result.error || 'Login failed')
         return
       }
 
@@ -75,44 +75,30 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
       return
     }
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters long")
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long")
       return
     }
 
     setIsLoading(true)
 
     try {
-      const supabase = createClient()
-      
-      // Use admin API to create user without email confirmation
-      const signupResponse = await fetch('/api/auth/signup', {
+      const response = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       })
 
-      const signupResult = await signupResponse.json()
+      const result = await response.json()
 
-      if (!signupResponse.ok) {
-        setError(signupResult.error || 'Failed to create account')
-        return
-      }
-
-      // User created and auto-confirmed, now sign in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
-      
-      if (signInError) {
-        setError(signInError.message)
+      if (!response.ok) {
+        setError(result.error || 'Failed to create account')
         return
       }
 
       if (onSuccess) onSuccess(email)
       onClose()
-      
+
       // Reload page to reflect logged in state
       window.location.reload()
     } catch {
@@ -152,10 +138,10 @@ export function LoginModal({ isOpen, onClose, mode: initialMode = "login", onSuc
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={8}
+                    minLength={6}
                   />
                   <p className="rules">
-                    The password must be at least 8 characters long, contain numbers
+                    The password must be at least 6 characters long, contain numbers
                     and Latin letters, including capital letters, and must not
                     coincide with the login.
                   </p>
