@@ -5,7 +5,7 @@ RUN npm install
 COPY tsconfig.json ./
 COPY src ./src
 COPY migrations ./migrations
-RUN npm run build
+RUN npx tsc
 
 FROM node:22-alpine
 WORKDIR /app
