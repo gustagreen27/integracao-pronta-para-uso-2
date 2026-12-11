@@ -1,13 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient, createClient } from "@/lib/supabase/server"
-import {
-  ConfigError,
-  NOWPAYMENTS_API_BASE,
-  getApiKey,
-  getCallbackUrl,
-  parseDepositAmount,
-  resolvePayCurrency,
-} from "@/lib/payments/nowpayments"
+import { apiRequest, getUser } from "@/lib/auth/server"
 
 export const dynamic = "force-dynamic"
 
@@ -31,93 +23,58 @@ interface PaymentResult {
 
 async function createPayment(rawAmount: unknown, method: unknown): Promise<PaymentResult> {
   try {
-    const amount = parseDepositAmount(rawAmount)
-    if (amount === null) {
-      return { success: false, error: "Amount must be between $1 and $10,000 (max 2 decimals)" }
-    }
-    const pay_currency = resolvePayCurrency(method)
-    if (!pay_currency) return { success: false, error: "Unsupported payment method" }
-
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: "You must be logged in" }
-
-    let apiKey: string
-    let callbackUrl: string
-    try {
-      apiKey = getApiKey()
-      callbackUrl = getCallbackUrl()
-    } catch (e) {
-      if (e instanceof ConfigError) {
-        console.error("[payment/create] configuration error:", e.message)
-        return { success: false, error: "Payment system is temporarily unavailable" }
-      }
-      throw e
+    // Validate amount client-side before calling backend
+    const amount = typeof rawAmount === "string" ? parseFloat(rawAmount) : Number(rawAmount)
+    if (!Number.isFinite(amount) || amount < 1 || amount > 10000) {
+      return { success: false, error: "Amount must be between $1 and $10,000" }
     }
 
-    // Deposits are created by the backend only (users cannot insert them via RLS).
-    const admin = createAdminClient()
-    const { data: deposit, error: depositError } = await admin
-      .from("deposits")
-      .insert({ user_id: user.id, amount, status: "pending", payment_method: pay_currency, price_currency: "usd" })
-      .select("id")
-      .single()
-    if (depositError || !deposit) {
-      console.error("[payment/create] deposit insert failed:", depositError?.code)
-      return { success: false, error: "Failed to create payment" }
-    }
-    const orderId: string = deposit.id
+    // Round to 2 decimals
+    const roundedAmount = Math.round(amount * 100) / 100
 
-    const response = await fetch(`${NOWPAYMENTS_API_BASE}/payment`, {
+    // Check authentication
+    const user = await getUser()
+    if (!user) {
+      return { success: false, error: "You must be logged in" }
+    }
+
+    // Call backend to create deposit and NOWPayments payment
+    const { data, error } = await apiRequest<{
+      payment_id: string
+      pay_address: string
+      pay_amount: number
+      pay_currency: string
+      price_amount: number
+      price_currency: string
+      order_id: string
+      deposit_id: string
+    }>("/api/deposits/create-nowpayments-payment", {
       method: "POST",
-      headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        price_amount: amount,
-        price_currency: "usd",
-        pay_currency,
-        order_id: orderId,
-        order_description: `Top up $${amount} - Deposit ${orderId}`,
-        ipn_callback_url: callbackUrl,
-        is_fixed_rate: false,
-        is_fee_paid_by_user: false,
+        amount: roundedAmount,
+        payment_method: method,
       }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
     })
-    const apiData = await response.json().catch(() => ({}))
 
-    if (!response.ok || !apiData.pay_address || apiData.payment_id == null) {
-      await admin.from("deposits").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", orderId)
-      return { success: false, error: apiData.message || "Failed to create payment" }
+    if (error || !data) {
+      return { success: false, error: error || "Failed to create payment" }
     }
 
-    await admin
-      .from("deposits")
-      .update({
-        crypto_amount: apiData.pay_amount,
-        crypto_currency: String(apiData.pay_currency).toUpperCase(),
-        crypto_address: apiData.pay_address,
-        payment_id: String(apiData.payment_id),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", orderId)
-
-    // Get coin label and icon
+    // Get coin label and icon based on payment method
     let coinLabel = "Bitcoin"
     let coinSymbol = "BTC"
     let coinIcon = "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/120px-Bitcoin.svg.png"
 
-    if (pay_currency === "usdttrc20") {
+    const payCurrency = String(data.pay_currency || method).toLowerCase()
+    if (payCurrency === "usdttrc20" || payCurrency === "usdt") {
       coinLabel = "Tether"
       coinSymbol = "USDT"
       coinIcon = "https://cryptologos.cc/logos/tether-usdt-logo.svg"
-    } else if (pay_currency === "ltc") {
+    } else if (payCurrency === "ltc") {
       coinLabel = "Litecoin"
       coinSymbol = "LTC"
       coinIcon = "https://pay.veriftools.fans/imlegacy/litecoin.svg"
-    } else if (pay_currency === "sol") {
+    } else if (payCurrency === "sol") {
       coinLabel = "Solana"
       coinSymbol = "SOL"
       coinIcon = "https://cryptologos.cc/logos/solana-sol-logo.svg"
@@ -126,17 +83,17 @@ async function createPayment(rawAmount: unknown, method: unknown): Promise<Payme
     return {
       success: true,
       payment: {
-        payment_id: apiData.payment_id,
-        pay_address: apiData.pay_address,
-        pay_amount: apiData.pay_amount,
-        pay_currency: apiData.pay_currency,
-        price_amount: amount,
-        price_currency: "USD",
-        order_id: orderId,
+        payment_id: String(data.payment_id),
+        pay_address: data.pay_address,
+        pay_amount: data.pay_amount,
+        pay_currency: data.pay_currency,
+        price_amount: data.price_amount || roundedAmount,
+        price_currency: data.price_currency || "USD",
+        order_id: data.order_id || data.deposit_id,
         coin_label: coinLabel,
         coin_symbol: coinSymbol,
         coin_icon: coinIcon,
-        exchange_rate: (amount / apiData.pay_amount).toFixed(2),
+        exchange_rate: data.pay_amount ? (roundedAmount / data.pay_amount).toFixed(2) : "1.00",
       },
     }
   } catch (error) {

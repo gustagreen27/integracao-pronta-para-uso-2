@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server"
 import { Header } from "@/components/header"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -11,30 +10,26 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/news` },
 }
 
-export default async function NewsPage() {
-  const supabase = await createClient()
-  const [{ data: news }, { data: blogPosts }] = await Promise.all([
-    supabase
-      .from("news")
-      .select("id, slug, title, description, content, image_url, published, sort_order, updated_at")
-      .eq("published", true)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("blog_posts")
-      .select("id, slug, title, excerpt, content, cover_image, published, updated_at")
-      .eq("published", true)
-      .order("updated_at", { ascending: false }),
-  ])
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
 
-  const articles = [
-    ...(news || []),
-    ...(blogPosts || []).map((post) => ({
-      ...post,
-      description: post.excerpt,
-      image_url: post.cover_image,
-      sort_order: 999,
-    })),
-  ].sort((a, b) => a.sort_order - b.sort_order)
+export default async function NewsPage() {
+  let articles: Array<{
+    id: string | number
+    slug: string
+    title: string
+    description?: string | null
+    image_url?: string | null
+  }> = []
+
+  try {
+    const response = await fetch(`${apiUrl}/api/news`, { cache: 'no-store' })
+    if (response.ok) {
+      const data = await response.json()
+      articles = data.items || data || []
+    }
+  } catch (error) {
+    console.error("[news/page] Failed to fetch news:", error)
+  }
 
   return (
     <div className="default">
