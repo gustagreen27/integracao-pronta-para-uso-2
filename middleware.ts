@@ -1,4 +1,4 @@
-import { updateSession } from '@/lib/supabase/middleware'
+import { updateSession } from '@/lib/auth/middleware'
 import { type NextRequest, NextResponse } from 'next/server'
 
 // Supported locales - sync with lib/i18n.ts

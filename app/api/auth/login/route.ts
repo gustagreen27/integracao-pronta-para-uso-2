@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { serverLogin } from "@/lib/auth/server"
+
+const AUTH_COOKIE_NAME = 'veriftools_auth_token'
 
 export async function POST(request: Request) {
   try {
@@ -12,26 +14,34 @@ export async function POST(request: Request) {
       )
     }
 
-    const supabase = await createClient()
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    // Try new backend API first
+    const result = await serverLogin(email, password)
 
-    if (error) {
+    if ('error' in result) {
       return NextResponse.json(
-        { error: error.message },
+        { error: result.error },
         { status: 401 }
       )
     }
 
-    return NextResponse.json({
+    // Set auth cookie in response
+    const response = NextResponse.json({
       success: true,
       user: {
-        id: data.user?.id,
-        email: data.user?.email,
+        id: result.user.id,
+        email: result.user.email,
       },
     })
+
+    response.cookies.set(AUTH_COOKIE_NAME, result.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+    })
+
+    return response
   } catch {
     return NextResponse.json(
       { error: "An error occurred during login" },
