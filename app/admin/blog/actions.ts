@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { apiRequest, isAdmin } from "@/lib/auth/server"
 
 function normalizeBlogSlug(value: string, fallbackTitle = "") {
   const source = value.trim() || fallbackTitle
@@ -14,69 +14,42 @@ function normalizeBlogSlug(value: string, fallbackTitle = "") {
 }
 
 async function assertAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-  
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin")
-    .eq("id", user.id)
-    .single()
-  
-  if (!profile?.is_admin) throw new Error("Not authorized")
-  return supabase
+  const admin = await isAdmin()
+  if (!admin) throw new Error("Not authorized")
 }
 
 export async function getBlogPostsAdmin() {
-  const supabase = await assertAdmin()
-  
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select(`
-      *,
-      category:blog_categories(id, name, slug)
-    `)
-    .order("created_at", { ascending: false })
+  await assertAdmin()
 
-  if (error) throw new Error(error.message)
-  return data || []
+  const { data, error } = await apiRequest<{ data: any[]; total: number }>("/api/blog/admin/posts?limit=100")
+  if (error) throw new Error(error)
+  return data?.data ?? []
 }
 
 export async function getBlogCategoriesAdmin() {
-  const supabase = await assertAdmin()
-  
-  const { data, error } = await supabase
-    .from("blog_categories")
-    .select("*")
-    .order("sort_order", { ascending: true })
+  await assertAdmin()
 
-  if (error) throw new Error(error.message)
-  return data || []
+  const { data, error } = await apiRequest<any[]>("/api/blog/categories")
+  if (error) throw new Error(error)
+  return data ?? []
 }
 
 export async function getBlogTagsAdmin() {
-  const supabase = await assertAdmin()
-  
-  const { data, error } = await supabase
-    .from("blog_tags")
-    .select("*")
-    .order("name", { ascending: true })
-
-  if (error) throw new Error(error.message)
-  return data || []
+  // Backend doesn't expose an admin tags endpoint yet.
+  // Return empty array as placeholder.
+  await assertAdmin()
+  return []
 }
 
 export async function createBlogPost(formData: FormData) {
-  const supabase = await assertAdmin()
-  
+  await assertAdmin()
+
   const title = String(formData.get("title") ?? "").trim()
   const slug = normalizeBlogSlug(String(formData.get("slug") ?? ""), title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))
   const excerpt = String(formData.get("excerpt") ?? "").trim() || null
   const content = String(formData.get("content") ?? "").trim() || null
   const cover_image = String(formData.get("cover_image") ?? "").trim() || null
   const category_id = String(formData.get("category_id") ?? "").trim() || null
-  const author_name = String(formData.get("author_name") ?? "Verif Tools Team").trim()
   const read_time = Number(formData.get("read_time") ?? 5)
   const published = formData.get("published") === "on"
   const featured = formData.get("featured") === "on"
@@ -85,174 +58,110 @@ export async function createBlogPost(formData: FormData) {
 
   if (!title) throw new Error("Title required")
 
-  const { error } = await supabase.from("blog_posts").insert({
-    title,
-    slug,
-    excerpt,
-    content,
-    cover_image,
-    category_id: category_id || null,
-    author_name,
-    read_time,
-    published,
-    featured,
-    meta_title,
-    meta_description,
-    published_at: published ? new Date().toISOString() : null,
-  })
-
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/admin/blog")
-  revalidatePath("/blog")
-}
-
-export async function updateBlogPost(id: string, formData: FormData) {
-  const supabase = await assertAdmin()
-  
-  const title = String(formData.get("title") ?? "").trim()
-  const slug = normalizeBlogSlug(String(formData.get("slug") ?? ""), title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))
-  const excerpt = String(formData.get("excerpt") ?? "").trim() || null
-  const content = String(formData.get("content") ?? "").trim() || null
-  const cover_image = String(formData.get("cover_image") ?? "").trim() || null
-  const category_id = String(formData.get("category_id") ?? "").trim() || null
-  const author_name = String(formData.get("author_name") ?? "Verif Tools Team").trim()
-  const read_time = Number(formData.get("read_time") ?? 5)
-  const published = formData.get("published") === "on"
-  const featured = formData.get("featured") === "on"
-  const meta_title = String(formData.get("meta_title") ?? "").trim() || null
-  const meta_description = String(formData.get("meta_description") ?? "").trim() || null
-
-  // Get current post to check if publishing for first time
-  const { data: currentPost } = await supabase
-    .from("blog_posts")
-    .select("published, published_at")
-    .eq("id", id)
-    .single()
-
-  const published_at = published && !currentPost?.published_at 
-    ? new Date().toISOString() 
-    : currentPost?.published_at
-
-  const { error } = await supabase
-    .from("blog_posts")
-    .update({
+  const { error } = await apiRequest("/api/blog/admin/posts", {
+    method: "POST",
+    body: JSON.stringify({
       title,
       slug,
       excerpt,
       content,
       cover_image,
       category_id: category_id || null,
-      author_name,
       read_time,
       published,
       featured,
       meta_title,
       meta_description,
-      published_at,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id)
+    }),
+  })
 
-  if (error) throw new Error(error.message)
-  
+  if (error) throw new Error(error)
+
+  revalidatePath("/admin/blog")
+  revalidatePath("/blog")
+}
+
+export async function updateBlogPost(id: string, formData: FormData) {
+  await assertAdmin()
+
+  const title = String(formData.get("title") ?? "").trim()
+  const excerpt = String(formData.get("excerpt") ?? "").trim() || null
+  const content = String(formData.get("content") ?? "").trim() || null
+  const cover_image = String(formData.get("cover_image") ?? "").trim() || null
+  const category_id = String(formData.get("category_id") ?? "").trim() || null
+  const read_time = Number(formData.get("read_time") ?? 5)
+  const published = formData.get("published") === "on"
+  const featured = formData.get("featured") === "on"
+  const meta_title = String(formData.get("meta_title") ?? "").trim() || null
+  const meta_description = String(formData.get("meta_description") ?? "").trim() || null
+
+  const { error } = await apiRequest(`/api/blog/admin/posts/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      title,
+      excerpt,
+      content,
+      cover_image,
+      category_id: category_id || null,
+      read_time,
+      published,
+      featured,
+      meta_title,
+      meta_description,
+    }),
+  })
+
+  if (error) throw new Error(error)
+
   revalidatePath("/admin/blog")
   revalidatePath("/blog")
 }
 
 export async function deleteBlogPost(id: string) {
-  const supabase = await assertAdmin()
-  
-  const { error } = await supabase
-    .from("blog_posts")
-    .delete()
-    .eq("id", id)
+  await assertAdmin()
 
-  if (error) throw new Error(error.message)
-  
+  const { error } = await apiRequest(`/api/blog/admin/posts/${id}`, {
+    method: "DELETE",
+  })
+
+  if (error) throw new Error(error)
+
   revalidatePath("/admin/blog")
   revalidatePath("/blog")
 }
 
 export async function togglePublished(id: string, published: boolean) {
-  const supabase = await assertAdmin()
-  
-  const { error } = await supabase
-    .from("blog_posts")
-    .update({ 
-      published,
-      published_at: published ? new Date().toISOString() : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id)
+  await assertAdmin()
 
-  if (error) throw new Error(error.message)
-  
+  const { error } = await apiRequest(`/api/blog/admin/posts/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ published }),
+  })
+
+  if (error) throw new Error(error)
+
   revalidatePath("/admin/blog")
   revalidatePath("/blog")
 }
 
-// Category actions
+// Category actions - backend doesn't have admin category CRUD endpoints yet
 export async function createBlogCategory(formData: FormData) {
-  const supabase = await assertAdmin()
-  
-  const name = String(formData.get("name") ?? "").trim()
-  const slug = String(formData.get("slug") ?? "").trim() || name.toLowerCase().replace(/\s+/g, "-")
-  const description = String(formData.get("description") ?? "").trim() || null
-  const sort_order = Number(formData.get("sort_order") ?? 0)
-
-  if (!name) throw new Error("Name required")
-
-  const { error } = await supabase.from("blog_categories").insert({
-    name,
-    slug,
-    description,
-    sort_order,
-  })
-
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/admin/blog")
+  await assertAdmin()
+  throw new Error("Blog category management is not yet supported by the new backend API")
 }
 
 export async function deleteBlogCategory(id: string) {
-  const supabase = await assertAdmin()
-  
-  const { error } = await supabase
-    .from("blog_categories")
-    .delete()
-    .eq("id", id)
-
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/admin/blog")
+  await assertAdmin()
+  throw new Error("Blog category management is not yet supported by the new backend API")
 }
 
-// Tag actions
+// Tag actions - backend doesn't have admin tag CRUD endpoints yet
 export async function createBlogTag(formData: FormData) {
-  const supabase = await assertAdmin()
-  
-  const name = String(formData.get("name") ?? "").trim()
-  const slug = String(formData.get("slug") ?? "").trim() || name.toLowerCase().replace(/\s+/g, "-")
-
-  if (!name) throw new Error("Name required")
-
-  const { error } = await supabase.from("blog_tags").insert({ name, slug })
-
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/admin/blog")
+  await assertAdmin()
+  throw new Error("Blog tag management is not yet supported by the new backend API")
 }
 
 export async function deleteBlogTag(id: string) {
-  const supabase = await assertAdmin()
-  
-  const { error } = await supabase
-    .from("blog_tags")
-    .delete()
-    .eq("id", id)
-
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/admin/blog")
+  await assertAdmin()
+  throw new Error("Blog tag management is not yet supported by the new backend API")
 }
