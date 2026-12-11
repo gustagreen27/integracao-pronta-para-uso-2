@@ -1,45 +1,36 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/server"
-import { fetchPayment, handleIpn, type ProcessArgs } from "@/lib/payments/nowpayments"
 
 export const dynamic = "force-dynamic"
 
-// NOWPayments IPN endpoint. Path kept unchanged so callbacks of existing payments keep working.
-// Every notification must carry a valid x-nowpayments-sig (HMAC-SHA512 with NOWPAYMENTS_IPN_SECRET);
-// the payment is then re-fetched from the NOWPayments API and applied atomically in the database.
+// NOWPayments webhook proxy: delegates HMAC-SHA512 verification and processing
+// to the Fastify backend which has direct access to PostgreSQL 17 and the IPN secret.
+// The frontend route exists only to maintain backward-compatible callback URLs.
 export async function POST(request: NextRequest) {
-  const secret = process.env.NOWPAYMENTS_IPN_SECRET?.trim() ?? ""
-  if (!secret) {
-    console.error("[nowpayments] NOWPAYMENTS_IPN_SECRET is not configured; rejecting IPN")
-  }
+ const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
 
-  try {
-    const rawBody = await request.text()
-    const result = await handleIpn(rawBody, request.headers.get("x-nowpayments-sig"), {
-      secret,
-      fetchPayment: (paymentId) => fetchPayment(paymentId),
-      processPayment: async (a: ProcessArgs) => {
-        const { data, error } = await createAdminClient().rpc("process_nowpayments_payment", {
-          p_deposit_id: a.depositId,
-          p_payment_id: a.paymentId,
-          p_status: a.status,
-          p_price_amount: a.priceAmount,
-          p_price_currency: a.priceCurrency,
-          p_actually_paid: a.actuallyPaid,
-          p_pay_currency: a.payCurrency,
-        })
-        if (error) throw new Error(`process_nowpayments_payment failed: ${error.code ?? ""}`)
-        return String(data)
-      },
-      log: (msg, data) => console.log(`[nowpayments] ${msg}`, data ?? ""),
-    })
-    return NextResponse.json(result.body, { status: result.status })
-  } catch (error) {
-    console.error("[nowpayments] webhook error:", (error as Error).message)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
-  }
+ try {
+ const rawBody = await request.text()
+ const signature = request.headers.get("x-nowpayments-sig") || ""
+
+ // Forward the raw body and signature to the backend webhook endpoint
+ const response = await fetch(`${apiUrl}/api/webhook/nowpayments`, {
+ method: 'POST',
+ headers: {
+ 'Content-Type': 'application/json',
+ 'x-nowpayments-sig': signature,
+ },
+ body: rawBody,
+ cache: 'no-store',
+ })
+
+ const result = await response.json().catch(() => ({ error: 'Invalid response' }))
+ return NextResponse.json(result, { status: response.status })
+ } catch (error) {
+ console.error("[nowpayments-proxy] webhook proxy error:", (error as Error).message)
+ return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+ }
 }
 
 export async function GET() {
-  return NextResponse.json({ status: "ok" })
+ return NextResponse.json({ status: "ok" })
 }

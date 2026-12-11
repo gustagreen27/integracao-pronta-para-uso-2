@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { isValidLocale, BASE_URL, locales } from "@/lib/i18n"
 import { Header } from "@/components/header"
@@ -10,17 +9,23 @@ interface PageProps {
   params: Promise<{ lang: string; slug: string }>
 }
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
+
+async function getNewsArticle(slug: string) {
+  try {
+    const response = await fetch(`${apiUrl}/api/news/${encodeURIComponent(slug)}`, { cache: 'no-store' })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang, slug } = await params
   const locale = isValidLocale(lang) ? lang : "en"
 
-  const supabase = await createClient()
-  const { data: article } = await supabase
-    .from("news")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .single()
+  const article = await getNewsArticle(slug)
 
   if (!article) {
     return {
@@ -53,13 +58,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
     notFound()
   }
 
-  const supabase = await createClient()
-  const { data: article } = await supabase
-    .from("news")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .single()
+  const article = await getNewsArticle(slug)
 
   if (!article) {
     notFound()
@@ -73,12 +72,12 @@ export default async function NewsArticlePage({ params }: PageProps) {
           <Link href={`/${lang}/news`} className="article-page__back">
             ← Back to News
           </Link>
-          
+
           <article className="article">
             {article.image_url && (
               <div className="article__image">
-                <Image 
-                  src={article.image_url} 
+                <Image
+                  src={article.image_url}
                   alt={article.title}
                   width={800}
                   height={400}
@@ -86,18 +85,18 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 />
               </div>
             )}
-            
+
             <h1 className="article__title">{article.title}</h1>
-            
+
             {article.description && (
               <p className="article__description">{article.description}</p>
             )}
-            
+
             {article.content && (
               <div className="article__content" dangerouslySetInnerHTML={{ __html: article.content.replace(/\n/g, '<br />') }} />
             )}
           </article>
-          
+
           <div className="article-page__cta">
             <Link href={`/${lang}`} className="button orange">
               Try Verif Tools

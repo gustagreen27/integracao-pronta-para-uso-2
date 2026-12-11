@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { isValidLocale, Locale, seoMetadata, BASE_URL, locales } from "@/lib/i18n"
 import { Header } from "@/components/header"
@@ -8,6 +7,8 @@ import Link from "next/link"
 interface PageProps {
   params: Promise<{ lang: string }>
 }
+
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params
@@ -33,12 +34,22 @@ export default async function FaqPage({ params }: PageProps) {
     notFound()
   }
 
-  const supabase = await createClient()
-  const { data: items } = await supabase
-    .from("faq_items")
-    .select("*")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true })
+  let items: Array<{
+    id: string | number
+    label: string
+    answer?: string | null
+    href?: string | null
+  }> = []
+
+  try {
+    const response = await fetch(`${apiUrl}/api/faq`, { cache: 'no-store' })
+    if (response.ok) {
+      const data = await response.json()
+      items = data.items || data || []
+    }
+  } catch (error) {
+    console.error(`[faq/${lang}] Failed to fetch FAQ:`, error)
+  }
 
   return (
     <div className="default">
@@ -47,7 +58,7 @@ export default async function FaqPage({ params }: PageProps) {
         <div className="faq-page__container">
           <h1 className="faq-page__title">Frequently Asked Questions</h1>
           <p className="faq-page__subtitle">Find answers to common questions about our document generation service.</p>
-          
+
           <div className="faq-page__list">
             {items && items.length > 0 ? (
               items.map((item) => (
@@ -67,7 +78,7 @@ export default async function FaqPage({ params }: PageProps) {
               <p className="faq-page__empty">No FAQ items available yet.</p>
             )}
           </div>
-          
+
           <div className="faq-page__cta">
             <h2>Still have questions?</h2>
             <p>Contact our support team for assistance.</p>

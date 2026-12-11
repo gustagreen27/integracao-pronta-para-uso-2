@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
 import { BASE_URL } from "@/lib/i18n"
 import { Header } from "@/components/header"
@@ -10,33 +9,16 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.veriftools.info'
+
 async function getNewsArticle(slug: string) {
-  const supabase = await createClient()
-  const { data: newsArticle } = await supabase
-    .from("news")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle()
-
-  if (newsArticle) return newsArticle
-
-  const { data: blogPost } = await supabase
-    .from("blog_posts")
-    .select("id, slug, title, excerpt, content, cover_image, published")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle()
-
-  if (!blogPost) return null
-
-  return {
-    id: blogPost.id,
-    slug: blogPost.slug,
-    title: blogPost.title,
-    description: blogPost.excerpt,
-    content: blogPost.content,
-    image_url: blogPost.cover_image,
+  try {
+    const response = await fetch(`${apiUrl}/api/news/${encodeURIComponent(slug)}`, { cache: 'no-store' })
+    if (!response.ok) return null
+    const article = await response.json()
+    return article
+  } catch {
+    return null
   }
 }
 

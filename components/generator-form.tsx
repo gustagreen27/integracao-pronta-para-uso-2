@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { createClient } from "@/lib/supabase/client"
 import { LoginModal } from "./login-modal"
 
 interface FieldOption {
@@ -56,12 +55,15 @@ export function GeneratorForm({ generatorId, generatorName, fields, steps, defau
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [showLoginModal, setShowLoginModal] = useState(false)
 
-  // Check if user is logged in
+  // Check if user is logged in via JWT auth
   useEffect(() => {
     const checkUser = async () => {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      setIsLoggedIn(!!user)
+      try {
+        const response = await fetch('/api/auth/me', { credentials: 'include' })
+        setIsLoggedIn(response.ok)
+      } catch {
+        setIsLoggedIn(false)
+      }
     }
     checkUser()
   }, [])
