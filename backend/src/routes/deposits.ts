@@ -119,6 +119,40 @@ export async function depositRoutes(app: FastifyInstance) {
     }
   });
 
+  // Get deposit status by payment_id (NOWPayments numeric ID)
+  app.get('/:paymentId/status', { preHandler: authenticate }, async (request, reply) => {
+    const { paymentId } = request.params as { paymentId: string };
+    const userId = request.user!.sub;
+    const isAdmin = request.user!.is_admin;
+
+    // Validate paymentId is numeric (NOWPayments ID format)
+    if (!/^\d{1,20}$/.test(paymentId)) {
+      return reply.code(400).send({ error: 'Invalid payment ID format' });
+    }
+
+    const result = await query(
+      'SELECT id, status, payment_id, crypto_amount, actually_paid FROM public.deposits WHERE payment_id = $1',
+      [paymentId]
+    );
+
+    if (result.rows.length === 0) {
+      return reply.code(404).send({ error: 'Deposit not found' });
+    }
+
+    const deposit = result.rows[0];
+    if (deposit.user_id !== userId && !isAdmin) {
+      return reply.code(403).send({ error: 'Access denied' });
+    }
+
+    return {
+      id: deposit.id,
+      status: deposit.status,
+      payment_id: deposit.payment_id,
+      crypto_amount: deposit.crypto_amount,
+      actually_paid: deposit.actually_paid,
+    };
+  });
+
   // Admin: adjust balance manually
   app.post('/adjust-balance', { preHandler: requireAdmin }, async (request, reply) => {
     const { user_id, amount, reason } = request.body as AdjustBalanceBody;
