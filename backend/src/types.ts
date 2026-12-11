@@ -254,16 +254,19 @@ export interface NowPaymentsPaymentResponse {
  updated_at: string;
 }
 
-// NOWPayments API response for invoice creation
+// NOWPayments API response for /v1/payment
 export interface NowPaymentsInvoiceResponse {
- id: number;
- invoice_id: number;
- payment_id?: number;
+ id?: number;
+ invoice_id?: number;
+ payment_id: number;
+ payment_status: string;
  pay_address: string;
  pay_amount: number;
  pay_currency: string;
  price_amount: number;
  price_currency: string;
+ order_id?: string;
+ order_description?: string;
  created_at: string;
  updated_at: string;
 }

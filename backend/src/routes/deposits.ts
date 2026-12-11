@@ -67,12 +67,12 @@ export async function depositRoutes(app: FastifyInstance) {
     );
     const depositId = depositResult.rows[0].id;
 
-    // Create payment via NOWPayments API
+    // Create payment via NOWPayments API (POST /v1/payment)
     try {
-      const res = await fetch('https://api.nowpayments.io/v1/invoice', {
+      const res = await fetch('https://api.nowpayments.io/v1/payment', {
         method: 'POST',
         headers: {
-          'x-api-key': NOWPAYMENTS_API_KEY,
+          'x-api-key': NOWPAYMENTS_API_KEY!,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -80,13 +80,14 @@ export async function depositRoutes(app: FastifyInstance) {
           price_currency: 'usd',
           pay_currency: currency || 'btc',
           order_id: depositId,
+          order_description: 'Veriftools deposit',
           ipn_callback_url: NOWPAYMENTS_CALLBACK_URL,
         }),
       });
 
       if (!res.ok) {
         const errBody = await res.text();
-        request.log.error({ status: res.status, body: errBody }, 'NOWPayments invoice creation failed');
+        request.log.error({ status: res.status, body: errBody }, 'NOWPayments payment creation failed');
         await query("UPDATE public.deposits SET status = 'failed', updated_at = NOW() WHERE id = $1", [depositId]);
         return reply.code(502).send({ error: 'Payment provider error' });
       }
@@ -101,12 +102,12 @@ export async function depositRoutes(app: FastifyInstance) {
            crypto_currency = $4,
            updated_at = NOW()
          WHERE id = $5`,
-        [String(payment.invoice_id || payment.payment_id), payment.pay_address, payment.pay_amount, payment.pay_currency, depositId]
+        [String(payment.payment_id), payment.pay_address, payment.pay_amount, payment.pay_currency, depositId]
       );
 
       return reply.code(201).send({
         deposit_id: depositId,
-        payment_id: String(payment.invoice_id || payment.payment_id),
+        payment_id: String(payment.payment_id),
         pay_address: payment.pay_address,
         pay_amount: payment.pay_amount,
         pay_currency: payment.pay_currency,
