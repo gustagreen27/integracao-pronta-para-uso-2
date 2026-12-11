@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { LanguageDropdown } from "./language-dropdown"
 import { LoginModal } from "./login-modal"
-import { createClient } from "@/lib/supabase/client"
 
 // Cart SVG icon component (matches original design)
 function CartIcon() {
@@ -24,40 +23,29 @@ export function Header() {
   const [cartCount] = useState(0)
 
   useEffect(() => {
-    // Verificar sessão do Supabase
+    // Check auth state via backend API using httpOnly cookie
     const checkSession = async () => {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      if (user) {
-        setIsLoggedIn(true)
-        setUserEmail(user.email || "")
-      } else {
+      try {
+        const response = await fetch('/api/auth/me', {
+          credentials: 'include',
+        })
+
+        if (response.ok) {
+          const user = await response.json()
+          setIsLoggedIn(true)
+          setUserEmail(user.email || "")
+        } else {
+          setIsLoggedIn(false)
+          setUserEmail("")
+        }
+      } catch {
         setIsLoggedIn(false)
         setUserEmail("")
       }
     }
-    
+
     checkSession()
-
-    // Ouvir mudanças de autenticação
-    const supabase = createClient()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        setIsLoggedIn(true)
-        setUserEmail(session.user.email || "")
-      } else {
-        setIsLoggedIn(false)
-        setUserEmail("")
-      }
-    })
-
-    return () => {
-      subscription.unsubscribe()
-    }
   }, [])
-
-
 
   const handleSignup = () => {
     setLoginMode("signup")
@@ -70,8 +58,11 @@ export function Header() {
   }
 
   const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
+    try {
+      await fetch('/api/auth/sign-out', { method: 'POST' })
+    } catch {
+      // Ignore errors, still clear local state
+    }
     setIsLoggedIn(false)
     setUserEmail("")
     router.refresh()
