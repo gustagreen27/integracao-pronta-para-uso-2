@@ -43,8 +43,11 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
     )
   }
 
-  // Fetch cart items from backend  let cartItems: unknown[] = []
-  let paidItems: unknown[] = []
+  // Fetch cart items from backend
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let cartItems: any[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let paidItems: any[] = []
   const token = await getTokenFromCookie()
 
   try {
@@ -59,7 +62,8 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
     }
 
     // Get paid items (history)
-    const historyResponse = await fetch(`${apiUrl}/api/carts?status=paid headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+    const historyResponse = await fetch(`${apiUrl}/api/carts?status=paid`, {
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       cache: 'no-store',
     })
     if (historyResponse.ok) {

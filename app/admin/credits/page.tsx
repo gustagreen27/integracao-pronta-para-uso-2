@@ -50,7 +50,7 @@ export default async function CreditsPage() {
   const depositEvents: CreditEvent[] = (deposits as DepositRow[]).map((d) => ({
     id: d.id,
     type: "deposit" as const,
-    userLabel: d.user_email || profileMap.get(d.user_id) ?? "Usuário desconhecido",
+    userLabel: d.user_email || (profileMap.get(d.user_id) ?? "Usuário desconhecido"),
     amount: Number(d.amount),
     status: d.status,
     detail: d.payment_method ? `Depósito via ${d.payment_method}` : "Depósito",

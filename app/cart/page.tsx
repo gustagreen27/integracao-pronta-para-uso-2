@@ -43,8 +43,10 @@ export default async function CartPage() {
   }
 
   // Fetch cart items from backend API
-  let cartItems: unknown[] = []
-  let paidItems: unknown[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let cartItems: any[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let paidItems: any[] = []
 
   try {
     // Get unpaid items (cart)
